@@ -1,0 +1,6 @@
+{
+  "name": "Kotonoha JFT A2",
+  "description": "JFT-Basic A2 Japanese study tool with SM-2 spaced-repetition vocabulary drills, contextual grammar practice, automated session feedback, offline synchronization, and Tryout JFT 2 exam simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

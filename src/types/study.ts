@@ -1,0 +1,228 @@
+export type ThemeMode = 'light' | 'dark';
+
+export type VocabCategory =
+  | 'Workplace'
+  | 'Daily Life'
+  | 'Shopping & Dining'
+  | 'Health & Safety'
+  | 'Transit & Procedures'
+  | 'Time & Numbers'
+  | 'Daily Verbs & Adjectives';
+
+export interface VocabItem {
+  id: string;
+  kanji: string;
+  reading: string;
+  romaji: string;
+  meaning: string;
+  pos: string;
+  category: VocabCategory;
+  level?: 'A1' | 'A2';
+  exampleJp: string;
+  exampleReading: string;
+  exampleEn: string;
+  contextNote: string;
+  commonMistake?: string;
+}
+
+export interface KanaChar {
+  char: string;
+  romaji: string;
+  group: 'gojuon' | 'dakuten' | 'yoon';
+  row: string;
+  exampleJp: string;
+  exampleReading: string;
+  exampleMeaning: string;
+}
+
+export interface KanjiCompound {
+  word: string;
+  reading: string;
+  meaning: string;
+}
+
+export interface KanjiItem {
+  id: string;
+  kanji: string;
+  onyomi: string;
+  kunyomi: string;
+  meaning: string;
+  strokes: number;
+  level: 'A1' | 'A2';
+  theme:
+    | 'Angka & Waktu'
+    | 'Orang & Tubuh'
+    | 'Alam & Cuaca'
+    | 'Arah & Sifat'
+    | 'Kata Kerja Dasar'
+    | 'Tempat & Transportasi'
+    | 'Kerja & Prosedur';
+  compounds: KanjiCompound[];
+}
+
+export type GrammarCategory =
+  | 'Particles & Basics'
+  | 'Permission & Rules'
+  | 'Requests & Offers'
+  | 'Reasons & Conditions'
+  | 'Experience & Ability'
+  | 'Time & Sequence'
+  | 'Comparison & Nuance';
+
+export interface GrammarExample {
+  jp: string;
+  reading: string;
+  en: string;
+  scenario: string;
+}
+
+export interface GrammarExercise {
+  id: string;
+  grammarId: string;
+  promptBefore: string;
+  promptAfter: string;
+  promptReading: string;
+  promptEn: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface GrammarItem {
+  id: string;
+  pattern: string;
+  title: string;
+  category: GrammarCategory;
+  level?: 'A1' | 'A2';
+  formation: string;
+  explanation: string;
+  contextNote: string;
+  examples: GrammarExample[];
+  exercises: GrammarExercise[];
+}
+
+export type JftSection =
+  | 'Script & Vocabulary'
+  | 'Conversation & Expression'
+  | 'Listening Comprehension'
+  | 'Reading Comprehension';
+
+export type TryoutQuestionType =
+  | 'kanji-reading'
+  | 'context-vocab'
+  | 'sign-notice'
+  | 'dialogue-response'
+  | 'listening-qa'
+  | 'reading-passage';
+
+export interface TryoutOption {
+  label: string;
+  jp: string;
+  reading?: string;
+  en?: string;
+}
+
+export interface TryoutQuestion {
+  id: string;
+  section: JftSection;
+  questionType: TryoutQuestionType;
+  promptInstruction: string;
+  stemJp: string;
+  stemReading?: string;
+  highlightTerm?: string;
+  noticeBox?: {
+    title: string;
+    lines: string[];
+  };
+  passageTitle?: string;
+  passageJp?: string;
+  passageEn?: string;
+  audioDialogue?: {
+    speaker: 'A' | 'B' | 'Narration';
+    jp: string;
+    en: string;
+  }[];
+  options: TryoutOption[];
+  correctIndex: number;
+  explanation: string;
+  takeaway: string;
+}
+
+export type SRSQuality = 1 | 2 | 3 | 4; // 1: Again, 2: Hard, 3: Good, 4: Easy
+
+export interface SRSState {
+  itemId: string;
+  itemType: 'vocab' | 'grammar' | 'kanji';
+  repetitions: number;
+  intervalDays: number;
+  easeFactor: number;
+  lapses: number;
+  lastReviewedAt: number;
+  nextReviewAt: number;
+  updatedAt: number;
+}
+
+export interface CategoryBreakdown {
+  category: string;
+  total: number;
+  correct: number;
+  accuracyPct: number;
+}
+
+export interface SessionRecord {
+  id: string;
+  mode:
+    | 'vocab-srs'
+    | 'vocab-quiz'
+    | 'grammar-drill'
+    | 'kana-quiz'
+    | 'kanji-srs'
+    | 'kanji-quiz'
+    | 'tryout-jft-1'
+    | 'tryout-jft-2'
+    | 'tryout-jft-3'
+    | 'tryout-jft-4'
+    | 'tryout-jft-5';
+  tryoutId?: string;
+  title: string;
+  startedAt: number;
+  completedAt: number;
+  totalItems: number;
+  correctItems: number;
+  accuracyPct: number;
+  durationSec: number;
+  scaledScore?: number; // JFT-Basic 0-250 scale
+  passed?: boolean; // 200+ on JFT-Basic
+  sectionBreakdowns: CategoryBreakdown[];
+  strengths: string[];
+  focusAreas: string[];
+  feedbackSummary: string;
+  recommendations: string[];
+  missedItemIds: string[];
+  updatedAt: number;
+}
+
+export interface UserPreferences {
+  theme: ThemeMode;
+  showFurigana: boolean;
+  showRomaji: boolean;
+  dailyGoal: number;
+  updatedAt: number;
+}
+
+export interface SyncQueueEntry {
+  id: string;
+  entityType: 'srs' | 'session' | 'bookmark' | 'preferences';
+  entityId: string;
+  timestamp: number;
+}
+
+export interface StudyDatabaseSnapshot {
+  version: number;
+  deviceId: string;
+  exportedAt: number;
+  preferences: UserPreferences;
+  srsStates: Record<string, SRSState>;
+  sessions: SessionRecord[];
+  bookmarks: string[];
+}

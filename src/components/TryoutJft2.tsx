@@ -1,0 +1,763 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  Flag,
+  Play,
+  Square,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { TRYOUT_EXAMS, TryoutExamConfig } from '../data/tryoutsIndex';
+import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
+import { generateSessionRecord } from '../lib/feedbackEngine';
+import { JftSection, SessionRecord, TryoutQuestion } from '../types/study';
+import { SessionFeedbackCard } from './SessionFeedbackCard';
+
+interface TryoutJft2Props {
+  showFurigana: boolean;
+  sessions: SessionRecord[];
+  onSaveSession: (session: SessionRecord) => void;
+  onFocusModeChange: (focus: boolean) => void;
+  onBackToOverview: () => void;
+}
+
+type ExamPhase = 'briefing' | 'active' | 'results';
+
+const SECTION_LABELS: Record<JftSection, string> = {
+  'Script & Vocabulary': 'Kosakata & Tata Bahasa (Moji/Goi/Bunpo)',
+  'Conversation & Expression': 'Percakapan & Ekspresi (Kaiwa/Hyogen)',
+  'Listening Comprehension': 'Mendengarkan (Choukai)',
+  'Reading Comprehension': 'Membaca (Dokkai)',
+};
+
+const SECTION_ORDER: JftSection[] = [
+  'Script & Vocabulary',
+  'Conversation & Expression',
+  'Listening Comprehension',
+  'Reading Comprehension',
+];
+
+export const TryoutJft2: React.FC<TryoutJft2Props> = ({
+  showFurigana,
+  sessions,
+  onSaveSession,
+  onFocusModeChange,
+  onBackToOverview,
+}) => {
+  const [selectedExamId, setSelectedExamId] = useState<TryoutExamConfig['id']>('tryout-jft-2');
+  const [phase, setPhase] = useState<ExamPhase>('briefing');
+  const [timedMode, setTimedMode] = useState(true);
+  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [audioPlays, setAudioPlays] = useState<Record<string, number>>({});
+  const [showScriptHint, setShowScriptHint] = useState<Record<string, boolean>>({});
+  const [startedAt, setStartedAt] = useState<number>(Date.now());
+  const [completedSession, setCompletedSession] = useState<SessionRecord | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect'>('all');
+
+  const { speakDialogue, stop, isSpeaking, activeKey } = useJapaneseAudio();
+
+  const activeExam = useMemo(
+    () => TRYOUT_EXAMS.find((e) => e.id === selectedExamId) ?? TRYOUT_EXAMS[0],
+    [selectedExamId]
+  );
+
+  const questions = activeExam.questions;
+  const currentQuestion: TryoutQuestion = questions[currentIndex] ?? questions[0];
+
+  const finishExam = useCallback(() => {
+    stop();
+    const results = questions.map((q) => ({
+      itemId: q.id,
+      category: SECTION_LABELS[q.section],
+      isCorrect: answers[q.id] === q.correctIndex,
+    }));
+    const record = generateSessionRecord({
+      mode: activeExam.id,
+      title: activeExam.title,
+      startedAt,
+      completedAt: Date.now(),
+      results,
+      isTryout: true,
+    });
+    record.tryoutId = activeExam.id;
+    onSaveSession(record);
+    setCompletedSession(record);
+    setPhase('results');
+    onFocusModeChange(false);
+  }, [activeExam.id, activeExam.title, answers, onFocusModeChange, onSaveSession, questions, startedAt, stop]);
+
+  // 60-minute CBT Countdown Timer
+  useEffect(() => {
+    if (phase !== 'active' || !timedMode) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          finishExam();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [finishExam, phase, timedMode]);
+
+  useEffect(() => {
+    return () => {
+      stop();
+      onFocusModeChange(false);
+    };
+  }, [onFocusModeChange, stop]);
+
+  const startExam = (isTimed: boolean, examId: TryoutExamConfig['id'] = selectedExamId) => {
+    stop();
+    const targetExam = TRYOUT_EXAMS.find((e) => e.id === examId) ?? activeExam;
+    setSelectedExamId(targetExam.id);
+    setTimedMode(isTimed);
+    setSecondsLeft(targetExam.durationMinutes * 60);
+    setCurrentIndex(0);
+    setAnswers({});
+    setFlagged({});
+    setAudioPlays({});
+    setShowScriptHint({});
+    setStartedAt(Date.now());
+    setCompletedSession(null);
+    setReviewFilter('all');
+    setPhase('active');
+    onFocusModeChange(true);
+  };
+
+  const answeredCount = Object.keys(answers).length;
+  const totalCount = questions.length;
+
+  const formatTimer = (totalSec: number) => {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  const handlePlayListening = (q: TryoutQuestion) => {
+    if (!q.audioDialogue) return;
+    const key = `tryout-${q.id}`;
+    if (isSpeaking && activeKey === key) {
+      stop();
+      return;
+    }
+    const playsUsed = audioPlays[q.id] ?? 0;
+    const maxPlays = timedMode ? 2 : 99;
+    if (playsUsed >= maxPlays) return;
+
+    setAudioPlays((prev) => ({ ...prev, [q.id]: playsUsed + 1 }));
+    speakDialogue(q.audioDialogue, key);
+  };
+
+  const sectionCounts = useMemo(() => {
+    return SECTION_ORDER.map((sec) => ({
+      section: sec,
+      label: SECTION_LABELS[sec],
+      items: questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => q.section === sec),
+    }));
+  }, [questions]);
+
+  // ==========================================
+  // PHASE 1: BRIEFING & 5 TRYOUT PACKAGES
+  // ==========================================
+  if (phase === 'briefing') {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4 dark:border-zinc-800">
+          <div>
+            <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+              JFT-Basic Official Simulation · Computer-Based Testing (CBT)
+            </p>
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-zinc-100">
+              Tryout JFT A2 (Paket 1 – {TRYOUT_EXAMS.length})
+            </h1>
+          </div>
+          <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
+            {TRYOUT_EXAMS.length} paket × 50 soal · 60 menit · Skala 0–250 (Lulus 200)
+          </span>
+        </div>
+
+        {/* Tryout Selector Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TRYOUT_EXAMS.map((exam) => {
+            const isSelected = exam.id === selectedExamId;
+            const latest = sessions.find(
+              (s) => s.mode === exam.id || s.tryoutId === exam.id
+            );
+            return (
+              <button
+                key={exam.id}
+                type="button"
+                onClick={() => setSelectedExamId(exam.id)}
+                className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-colors ${
+                  isSelected
+                    ? 'border-indigo-600 bg-white ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-[#14171E] dark:ring-indigo-500'
+                    : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-zinc-800 dark:bg-[#14171E] dark:hover:bg-zinc-800/40'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                      {exam.shortLabel}
+                    </span>
+                    <span className="font-mono-num text-stone-500 dark:text-zinc-400">
+                      {exam.questions.length} soal
+                    </span>
+                  </div>
+                  <h2 className="mt-2 font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                    {exam.title.replace(`${exam.shortLabel} — `, '')}
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
+                    {exam.focusDescription}
+                  </p>
+                </div>
+
+                <div className="mt-4 border-t border-stone-100 pt-3 text-xs dark:border-zinc-800">
+                  {latest ? (
+                    <span
+                      className={`font-mono-num font-semibold ${
+                        latest.passed
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-400'
+                      }`}
+                    >
+                      Skor terakhir: {latest.scaledScore}/250{' '}
+                      {latest.passed ? '(Lulus)' : '(Belum 200)'}
+                    </span>
+                  ) : (
+                    <span className="text-stone-500 dark:text-zinc-500">
+                      Belum dikerjakan
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected Exam Details */}
+        <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
+          <h2 className="font-display text-xl font-bold text-stone-900 dark:text-zinc-100">
+            {activeExam.title}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-zinc-300">
+            {activeExam.focusDescription}
+          </p>
+
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-stone-100 py-4 sm:grid-cols-4 dark:border-zinc-800">
+            <div>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Jumlah Soal</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
+                {activeExam.questions.length} soal
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Durasi CBT</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
+                {activeExam.durationMinutes} menit
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Skala Skor</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
+                0 – {activeExam.maxScore}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Batas Lulus</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">
+                {activeExam.passingScore} poin
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {sectionCounts.map((sec, idx) => (
+              <div
+                key={sec.section}
+                className="flex items-center justify-between rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-4 py-2.5 dark:border-zinc-800 dark:bg-[#10131A]"
+              >
+                <span className="text-xs font-medium text-stone-800 dark:text-zinc-200">
+                  0{idx + 1}. {sec.label}
+                </span>
+                <span className="font-mono-num shrink-0 text-xs font-semibold text-stone-600 dark:text-zinc-400">
+                  {sec.items.length} soal
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => startExam(true, activeExam.id)}
+              className="rounded-lg bg-indigo-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            >
+              Mulai {activeExam.shortLabel} (CBT 60 Menit)
+            </button>
+            <button
+              type="button"
+              onClick={() => startExam(false, activeExam.id)}
+              className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              Mode Latihan (Tanpa Timer)
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // PHASE 3: INSTANT RESULTS & REVIEW
+  // ==========================================
+  if (phase === 'results' && completedSession) {
+    const displayedQuestions =
+      reviewFilter === 'incorrect'
+        ? questions.filter((q) => answers[q.id] !== q.correctIndex)
+        : questions;
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+        <SessionFeedbackCard
+          session={completedSession}
+          onRetry={() => setPhase('briefing')}
+          onBackToOverview={onBackToOverview}
+        >
+          <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4 dark:border-zinc-800">
+              <div>
+                <h3 className="font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
+                  Pembahasan Soal ({displayedQuestions.length})
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-zinc-400">
+                  Tinjau jawaban Anda beserta penjelasan konteks dan transkrip audio Choukai.
+                </p>
+              </div>
+              <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900">
+                <button
+                  type="button"
+                  onClick={() => setReviewFilter('all')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    reviewFilter === 'all'
+                      ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                      : 'text-stone-600 dark:text-zinc-400'
+                  }`}
+                >
+                  Semua ({questions.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewFilter('incorrect')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    reviewFilter === 'incorrect'
+                      ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                      : 'text-stone-600 dark:text-zinc-400'
+                  }`}
+                >
+                  Salah / Kosong ({questions.length - completedSession.correctItems})
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 divide-y divide-stone-200 dark:divide-zinc-800">
+              {displayedQuestions.map((q) => {
+                const chosen = answers[q.id];
+                const isCorrect = chosen === q.correctIndex;
+                const qNum = questions.findIndex((item) => item.id === q.id) + 1;
+
+                return (
+                  <div key={q.id} className="py-5 first:pt-2 last:pb-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-mono-num font-semibold text-stone-700 dark:text-zinc-300">
+                        Soal {qNum} · {SECTION_LABELS[q.section]}
+                      </span>
+                      {isCorrect ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Benar
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-semibold text-red-700 dark:text-red-400">
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          {chosen === undefined ? 'Tidak dijawab' : 'Kurang tepat'}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="font-jp whitespace-pre-line text-sm font-medium text-stone-900 dark:text-zinc-100">
+                      {q.stemJp}
+                    </p>
+
+                    {q.audioDialogue && (
+                      <div className="rounded-lg bg-[#FAF9F6] p-3 text-xs space-y-1 dark:bg-[#10131A]">
+                        <div className="flex items-center justify-between font-medium text-stone-500 dark:text-zinc-400">
+                          <span>Transkrip Audio Choukai</span>
+                          <button
+                            type="button"
+                            onClick={() => speakDialogue(q.audioDialogue!, `rev-${q.id}`)}
+                            className="inline-flex items-center gap-1 text-indigo-700 hover:underline dark:text-indigo-400"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Putar Ulang
+                          </button>
+                        </div>
+                        {q.audioDialogue.map((turn, i) => (
+                          <p key={i} className="font-jp text-stone-800 dark:text-zinc-200">
+                            <span className="font-mono-num mr-1.5 text-stone-500">{turn.speaker}:</span>
+                            {turn.jp}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="grid gap-2 text-xs sm:grid-cols-2">
+                      <div className="rounded-md bg-emerald-50/80 px-3 py-2 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200">
+                        <span className="font-semibold">Jawaban benar:</span>{' '}
+                        <span className="font-jp">{q.options[q.correctIndex].jp}</span>
+                        {q.options[q.correctIndex].en ? ` (${q.options[q.correctIndex].en})` : ''}
+                      </div>
+                      {!isCorrect && chosen !== undefined && (
+                        <div className="rounded-md bg-red-50/80 px-3 py-2 text-red-950 dark:bg-red-950/30 dark:text-red-200">
+                          <span className="font-semibold">Pilihan Anda:</span>{' '}
+                          <span className="font-jp">{q.options[chosen].jp}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <p className="text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
+                      {q.explanation}{' '}
+                      <span className="font-medium text-stone-800 dark:text-zinc-200">
+                        Tip: {q.takeaway}
+                      </span>
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </SessionFeedbackCard>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // PHASE 2: ACTIVE CBT EXAM WORKSPACE
+  // ==========================================
+  const playsUsed = audioPlays[currentQuestion.id] ?? 0;
+  const maxPlays = timedMode ? 2 : 99;
+  const isPlayingThis = isSpeaking && activeKey === `tryout-${currentQuestion.id}`;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6">
+      {/* Exam Top Control Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white px-5 py-3.5 dark:border-zinc-800 dark:bg-[#14171E]">
+        <div>
+          <div className="text-xs text-stone-500 dark:text-zinc-400">
+            {activeExam.shortLabel} · {SECTION_LABELS[currentQuestion.section]}
+          </div>
+          <div className="font-mono-num text-sm font-semibold text-stone-900 dark:text-zinc-100">
+            Soal {currentIndex + 1} / {totalCount} · Terjawab {answeredCount}/{totalCount}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {timedMode ? (
+            <div
+              className={`font-mono-num inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                secondsLeft <= 300
+                  ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'
+                  : 'border-stone-200 bg-[#FAF9F6] text-stone-900 dark:border-zinc-700 dark:bg-[#10131A] dark:text-zinc-100'
+              }`}
+            >
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              {formatTimer(secondsLeft)}
+            </div>
+          ) : (
+            <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+              Mode Tanpa Timer
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={finishExam}
+            className="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
+          >
+            Selesai & Hitung Skor
+          </button>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* Main Question Stage */}
+        <div className="lg:col-span-8 space-y-5 rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
+          <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3 dark:border-zinc-800">
+            <span className="text-xs font-medium text-stone-600 dark:text-zinc-300">
+              {currentQuestion.promptInstruction}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setFlagged((prev) => ({
+                  ...prev,
+                  [currentQuestion.id]: !prev[currentQuestion.id],
+                }))
+              }
+              aria-pressed={!!flagged[currentQuestion.id]}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors shrink-0 ${
+                flagged[currentQuestion.id]
+                  ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200'
+                  : 'border-stone-200 text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+              {flagged[currentQuestion.id] ? 'Ditandai' : 'Tandai'}
+            </button>
+          </div>
+
+          {/* Reading Passage (Dokkai) */}
+          {currentQuestion.passageJp && (
+            <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-5 dark:border-zinc-800 dark:bg-[#10131A]">
+              {currentQuestion.passageTitle && (
+                <h2 className="font-jp text-sm font-bold text-stone-900 dark:text-zinc-100 border-b border-stone-200 pb-2 mb-3 dark:border-zinc-800">
+                  {currentQuestion.passageTitle}
+                </h2>
+              )}
+              <p className="font-jp whitespace-pre-line text-sm sm:text-base leading-relaxed text-stone-900 dark:text-zinc-100">
+                {currentQuestion.passageJp}
+              </p>
+            </div>
+          )}
+
+          {/* Sign / Notice Box */}
+          {currentQuestion.noticeBox && (
+            <div className="mx-auto max-w-md rounded-lg border-2 border-stone-800 bg-white p-5 text-center dark:border-zinc-300 dark:bg-[#10131A]">
+              <div className="font-jp text-xl font-bold tracking-wide text-stone-900 dark:text-white">
+                {currentQuestion.noticeBox.title}
+              </div>
+              {currentQuestion.noticeBox.lines.map((line, i) => (
+                <div key={i} className="font-jp mt-1.5 text-xs text-stone-600 dark:text-zinc-400">
+                  {line}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Audio Player (Choukai) */}
+          {currentQuestion.audioDialogue && (
+            <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 space-y-3 dark:border-zinc-800 dark:bg-[#10131A]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={!isPlayingThis && playsUsed >= maxPlays}
+                    onClick={() => handlePlayListening(currentQuestion)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-45 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  >
+                    {isPlayingThis ? (
+                      <>
+                        <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                        Stop Audio
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        Putar Audio Choukai
+                      </>
+                    )}
+                  </button>
+                  <span className="font-mono-num text-xs text-stone-600 dark:text-zinc-400">
+                    {timedMode
+                      ? `Pemutaran: ${playsUsed} / 2`
+                      : `Diputar: ${playsUsed}x (Bebas)`}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowScriptHint((prev) => ({
+                      ...prev,
+                      [currentQuestion.id]: !prev[currentQuestion.id],
+                    }))
+                  }
+                  className="text-xs font-medium text-stone-600 hover:text-stone-900 underline dark:text-zinc-400 dark:hover:text-zinc-200"
+                >
+                  {showScriptHint[currentQuestion.id]
+                    ? 'Sembunyikan Teks Audio'
+                    : 'Buka Teks Audio (Jika Audio Perangkat Mati)'}
+                </button>
+              </div>
+
+              {showScriptHint[currentQuestion.id] && (
+                <div className="border-t border-stone-200 pt-3 space-y-1 text-xs dark:border-zinc-800">
+                  {currentQuestion.audioDialogue.map((t, idx) => (
+                    <p key={idx} className="font-jp text-stone-800 dark:text-zinc-200">
+                      <span className="font-mono-num mr-1.5 text-stone-500">{t.speaker}:</span>
+                      {t.jp}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Question Stem */}
+          <div>
+            <p className="font-jp whitespace-pre-line text-lg font-semibold leading-relaxed text-stone-900 dark:text-white">
+              {currentQuestion.stemJp}
+            </p>
+            {showFurigana && currentQuestion.stemReading && (
+              <p className="font-jp mt-1.5 text-xs text-stone-500 dark:text-zinc-400">
+                {currentQuestion.stemReading}
+              </p>
+            )}
+          </div>
+
+          {/* Options */}
+          <div className="space-y-2.5">
+            {currentQuestion.options.map((opt, idx) => {
+              const isSelected = answers[currentQuestion.id] === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))
+                  }
+                  className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
+                    isSelected
+                      ? 'border-indigo-600 bg-indigo-50/80 text-stone-950 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-white'
+                      : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-800 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70 dark:text-zinc-200'
+                  }`}
+                >
+                  <span
+                    className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                      isSelected
+                        ? 'bg-indigo-700 text-white dark:bg-indigo-500'
+                        : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                  <div>
+                    <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
+                    {showFurigana && opt.reading && (
+                      <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                        {opt.reading}
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Prev / Next Navigation */}
+          <div className="flex items-center justify-between border-t border-stone-100 pt-4 dark:border-zinc-800">
+            <button
+              type="button"
+              disabled={currentIndex === 0}
+              onClick={() => {
+                stop();
+                setCurrentIndex((i) => Math.max(0, i - 1));
+              }}
+              className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              Sebelumnya
+            </button>
+            {currentIndex + 1 < totalCount ? (
+              <button
+                type="button"
+                onClick={() => {
+                  stop();
+                  setCurrentIndex((i) => Math.min(totalCount - 1, i + 1));
+                }}
+                className="rounded-lg bg-stone-900 px-5 py-2 text-xs font-semibold text-white hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                Soal Berikutnya
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={finishExam}
+                className="rounded-lg bg-indigo-700 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+              >
+                Kumpulkan Ujian
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Question Navigator Sidebar */}
+        <aside className="lg:col-span-4 rounded-xl border border-stone-200 bg-white p-5 space-y-4 dark:border-zinc-800 dark:bg-[#14171E]">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
+              Navigasi {totalCount} Soal
+            </h2>
+            <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
+              {answeredCount}/{totalCount}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {sectionCounts.map((sec) => (
+              <div key={sec.section}>
+                <div className="mb-1.5 text-[11px] font-medium text-stone-500 dark:text-zinc-400">
+                  {sec.label}
+                </div>
+                <div className="grid grid-cols-6 gap-1.5">
+                  {sec.items.map(({ q, idx }) => {
+                    const isCurrent = idx === currentIndex;
+                    const isAns = answers[q.id] !== undefined;
+                    const isFlag = !!flagged[q.id];
+
+                    let cellCls =
+                      'border-stone-200 bg-[#FAF9F6] text-stone-700 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300 dark:hover:bg-zinc-800';
+                    if (isCurrent) {
+                      cellCls =
+                        'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600';
+                    } else if (isFlag) {
+                      cellCls =
+                        'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200';
+                    } else if (isAns) {
+                      cellCls =
+                        'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200';
+                    }
+
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => {
+                          stop();
+                          setCurrentIndex(idx);
+                        }}
+                        className={`font-mono-num h-8 rounded-md border text-xs font-medium transition-colors ${cellCls}`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t border-stone-100 pt-3 text-[11px] text-stone-500 space-y-1 dark:border-zinc-800 dark:text-zinc-400">
+            <p>Hijau: Sudah dijawab · Kuning: Ditandai · Biru: Aktif</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+};
