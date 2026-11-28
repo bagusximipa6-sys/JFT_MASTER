@@ -1,13 +1,17 @@
 import {
+  GrammarExample,
+  GrammarExercise,
   GrammarItem,
+  KanaChar,
   KanjiItem,
   ScheduleDay,
   ScheduleTrackId,
+  TryoutOption,
   TryoutQuestion,
   VocabItem,
 } from '../types/study';
 import { GRAMMAR_DATA } from './grammarData';
-import { KANJI_250_DATA } from './scriptData';
+import { HIRAGANA_DATA, KANJI_250_DATA, KATAKANA_DATA } from './scriptData';
 import { TRYOUT_EXAMS } from './tryoutsIndex';
 import { VOCAB_DATA } from './vocabData';
 
@@ -33,10 +37,13 @@ const GRAMMAR_BY_ID: Record<string, GrammarItem> = Object.fromEntries(
 );
 
 const ALL_TRYOUT_QUESTIONS: TryoutQuestion[] = TRYOUT_EXAMS.flatMap((exam) => exam.questions);
+const ALL_GRAMMAR_EXAMPLES: GrammarExample[] = GRAMMAR_DATA.flatMap((g) => g.examples);
 
-export const TRYOUT_QUESTION_MAP: Record<string, TryoutQuestion> = Object.fromEntries(
-  ALL_TRYOUT_QUESTIONS.map((q) => [q.id, q])
-);
+const DAILY_QUESTION_MAP: Record<string, TryoutQuestion> = {};
+
+export const TRYOUT_QUESTION_MAP: Record<string, TryoutQuestion> = {
+  ...Object.fromEntries(ALL_TRYOUT_QUESTIONS.map((q) => [q.id, q])),
+};
 
 function chunkIds<T extends { id: string }>(items: T[], dayIndex: number, totalBuckets: number): string[] {
   const start = Math.floor((dayIndex * items.length) / totalBuckets);
@@ -46,7 +53,268 @@ function chunkIds<T extends { id: string }>(items: T[], dayIndex: number, totalB
 
 const KANJI_CHAR_RE = /[\u4e00-\u9faf]/;
 
-function getVocabSearchTokens(v: VocabItem): string[] {
+function extractKanjiChars(s: string): string[] {
+  return [...new Set(s.match(/[\u4e00-\u9faf]/g) || [])];
+}
+
+function cleanPrimaryTerm(s: string): string {
+  return s
+    .split(/[／/,、]+/)[0]
+    .replace(/[〜～・（）()\s]/g, '')
+    .trim();
+}
+
+// Lookup of exact kanji vocabulary strings (>= 2 chars) to VocabItem for auto-linking supporting words
+const VOCAB_EXACT_KANJI_ENTRIES: [string, VocabItem][] = (() => {
+  const map = new Map<string, VocabItem>();
+  for (const v of VOCAB_DATA) {
+    for (const part of v.kanji.split(/[／/,、]+/)) {
+      const clean = part.replace(/[〜～・（）()\s]/g, '');
+      if (clean.length >= 2 && KANJI_CHAR_RE.test(clean) && !map.has(clean)) {
+        map.set(clean, v);
+      }
+    }
+  }
+  return [...map.entries()].sort((a, b) => b[0].length - a[0].length);
+})();
+
+const KANJI_BY_CHAR = new Map<string, KanjiItem>(
+  KANJI_250_DATA.map((k) => [k.kanji, k])
+);
+
+// Accurate readings for grammar exercise option stems and non-syllabus words in grammar sentences
+const STEM_READING_PAIRS: [string, string][] = [
+  ['乗り過ごして', 'のりすごして'],
+  ['乗り過ごす', 'のりすごす'],
+  ['持っていか', 'もっていか'],
+  ['持っていき', 'もっていき'],
+  ['持って', 'もって'],
+  ['新幹線', 'しんかんせん'],
+  ['警察官', 'けいさつかん'],
+  ['読まれ', 'よまれ'],
+  ['読ませ', 'よませ'],
+  ['読め', 'よめ'],
+  ['読み', 'よみ'],
+  ['読む', 'よむ'],
+  ['読んで', 'よんで'],
+  ['聞かれ', 'きかれ'],
+  ['聞こえ', 'きこえ'],
+  ['聞いて', 'きいて'],
+  ['書き', 'かき'],
+  ['書く', 'かく'],
+  ['書いて', 'かいて'],
+  ['書いた', 'かいた'],
+  ['書か', 'かか'],
+  ['運転', 'うんてん'],
+  ['勉強', 'べんきょう'],
+  ['掃除', 'そうじ'],
+  ['印刷', 'いんさつ'],
+  ['入って', 'はいって'],
+  ['入った', 'はいった'],
+  ['入ら', 'はいら'],
+  ['入る', 'はいる'],
+  ['入り', 'はいり'],
+  ['入ろう', 'はいろう'],
+  ['起き', 'おき'],
+  ['置いて', 'おいて'],
+  ['置いた', 'おいた'],
+  ['置か', 'おか'],
+  ['閉めて', 'しめて'],
+  ['閉め', 'しめ'],
+  ['食べて', 'たべて'],
+  ['食べた', 'たべた'],
+  ['食べる', 'たべる'],
+  ['食べ', 'たべ'],
+  ['作って', 'つくって'],
+  ['作っ', 'つくっ'],
+  ['作ら', 'つくら'],
+  ['作り', 'つくり'],
+  ['作る', 'つくる'],
+  ['行って', 'いって'],
+  ['行った', 'いった'],
+  ['行く', 'いく'],
+  ['行か', 'いか'],
+  ['割って', 'わって'],
+  ['割ら', 'わら'],
+  ['話し', 'はなし'],
+  ['話して', 'はなして'],
+  ['話す', 'はなす'],
+  ['話した', 'はなした'],
+  ['思って', 'おもって'],
+  ['思い', 'おもい'],
+  ['言って', 'いって'],
+  ['言い', 'いい'],
+  ['着て', 'きて'],
+  ['着ます', 'きます'],
+  ['着ました', 'きました'],
+  ['着たい', 'きたい'],
+  ['着', 'き'],
+  ['来て', 'きて'],
+  ['来た', 'きた'],
+  ['来る', 'くる'],
+  ['知って', 'しって'],
+  ['知り', 'しり'],
+  ['知る', 'しる'],
+  ['帰って', 'かえって'],
+  ['帰った', 'かえった'],
+  ['帰る', 'かえる'],
+  ['帰り', 'かえり'],
+  ['帰', 'かえ'],
+  ['飲んで', 'のんで'],
+  ['飲ま', 'のま'],
+  ['飲む', 'のむ'],
+  ['教えて', 'おしえて'],
+  ['教え', 'おしえ'],
+  ['終わったら', 'おわったら'],
+  ['終わると', 'おわると'],
+  ['終わる', 'おわる'],
+  ['終わっ', 'おわっ'],
+  ['運んで', 'はこんで'],
+  ['運び', 'はこび'],
+  ['暑かった', 'あつかった'],
+  ['暑い', 'あつい'],
+  ['暑く', 'あつく'],
+  ['高い', 'たかい'],
+  ['高く', 'たかく'],
+  ['重い', 'おもい'],
+  ['重く', 'おもく'],
+  ['重', 'おも'],
+  ['前に', 'まえに'],
+  ['許可', 'きょか'],
+  ['温泉', 'おんせん'],
+  ['納豆', 'なっとう'],
+  ['生活', 'せいかつ'],
+  ['混んで', 'こんで'],
+  ['佐藤', 'さとう'],
+  ['田中', 'たなか'],
+  ['漢字', 'かんじ'],
+  ['書類', 'しょるい'],
+  ['東京', 'とうきょう'],
+  ['細い', 'ほそい'],
+  ['細くて', 'ほそくて'],
+  ['一緒', 'いっしょ'],
+  ['桜', 'さくら'],
+  ['咲きます', 'さきます'],
+  ['普通', 'ふつう'],
+  ['日本語', 'にほんご'],
+  ['教室', 'きょうしつ'],
+  ['冷蔵庫', 'れいぞうこ'],
+  ['会議室', 'かいぎしつ'],
+  ['電話番号', 'でんわばんごう'],
+  ['一番', 'いちばん'],
+  ['一度', 'いちど'],
+  ['日曜日', 'にちようび'],
+  ['交番', 'こうばん'],
+  ['工場', 'こうじょう'],
+  ['写真', 'しゃしん'],
+  ['受付', 'うけつけ'],
+  ['店員', 'てんいん'],
+  ['危ない', 'あぶない'],
+  ['朝七時', 'あさしちじ'],
+  ['金曜日', 'きんようび'],
+  ['部屋', 'へや'],
+  ['友達', 'ともだち'],
+  ['料理', 'りょうり'],
+  ['休み', 'やすみ'],
+  ['読み方', 'よみかた'],
+  ['日本', 'にほん'],
+  ['仕事', 'しごと'],
+  ['春', 'はる'],
+  ['冬', 'ふゆ'],
+  ['国', 'くに'],
+  ['道', 'みち'],
+  ['中', 'なか'],
+  ['私', 'わたし'],
+  ['日', 'ひ'],
+  ['朝', 'あさ'],
+  ['次', 'つぎ'],
+  ['意味', 'いみ'],
+  ['電車', 'でんしゃ'],
+  ['テスト', 'テスト'],
+];
+
+function toOptionReading(text: string): string {
+  let out = text;
+  for (const [k, r] of STEM_READING_PAIRS) {
+    if (out.includes(k)) {
+      out = out.split(k).join(r);
+    }
+  }
+  return out;
+}
+
+function annotateUnknownKanjiInline(text: string, knownKanji: Set<string>): string {
+  let out = text;
+  for (const [term, reading] of STEM_READING_PAIRS) {
+    if (!out.includes(term)) continue;
+    const termKanji = extractKanjiChars(term);
+    if (termKanji.some((ch) => !knownKanji.has(ch))) {
+      // Avoid double-annotating if already followed by （
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(`${escaped}(?!（)`, 'g'), `${term}（${reading}）`);
+    }
+  }
+  return out;
+}
+
+function buildOptionsDeterministic(
+  correct: TryoutOption,
+  distractors: TryoutOption[],
+  seed: number
+): { options: TryoutOption[]; correctIndex: number } {
+  const unique: TryoutOption[] = [correct];
+  const seen = new Set([correct.jp.trim()]);
+
+  for (const d of distractors) {
+    const key = d.jp.trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(d);
+    if (unique.length === 4) break;
+  }
+
+  // Fallback pad if less than 4 unique distractors were available
+  const padPool = ['わかりません', 'ありません', 'ちがいます', 'そうです'];
+  for (const p of padPool) {
+    if (unique.length >= 4) break;
+    if (!seen.has(p)) {
+      seen.add(p);
+      unique.push({ label: '', jp: p, reading: p });
+    }
+  }
+
+  const targetIndex = Math.abs(seed) % unique.length;
+  const arranged = [...unique];
+  if (targetIndex !== 0) {
+    const tmp = arranged[targetIndex];
+    arranged[targetIndex] = arranged[0];
+    arranged[0] = tmp;
+  }
+
+  const labels = ['A', 'B', 'C', 'D'];
+  return {
+    options: arranged.map((opt, idx) => ({
+      ...opt,
+      label: labels[idx] ?? String(idx + 1),
+    })),
+    correctIndex: targetIndex,
+  };
+}
+
+function getKanaPoolForTarget(target?: ScheduleDay['kanaTarget']): KanaChar[] {
+  if (!target) return HIRAGANA_DATA;
+  const base =
+    target.script === 'katakana'
+      ? KATAKANA_DATA
+      : target.script === 'mixed'
+        ? [...HIRAGANA_DATA, ...KATAKANA_DATA]
+        : HIRAGANA_DATA;
+  if (target.group === 'all') return base;
+  const filtered = base.filter((k) => k.group === target.group);
+  return filtered.length >= 8 ? filtered : base;
+}
+
+function getVocabTokens(v: VocabItem): string[] {
   const tokens = new Set<string>();
   const addClean = (raw: string, isReading: boolean) => {
     const cleaned = raw.replace(/[〜～・\s]/g, '');
@@ -62,21 +330,14 @@ function getVocabSearchTokens(v: VocabItem): string[] {
           tokens.add(base.slice(0, -3));
         } else if (base.endsWith('ます') && base.length >= 3) {
           const stem = base.slice(0, -2);
-          if (stem.length >= 2) {
-            tokens.add(stem);
-          } else {
+          if (stem.length >= 2) tokens.add(stem);
+          else {
             tokens.add(`${stem}ま`);
             tokens.add(`${stem}て`);
             tokens.add(`${stem}た`);
-            tokens.add(`${stem}ない`);
           }
         } else if (base.endsWith('する') && base.length >= 4) {
           tokens.add(base.slice(0, -2));
-        } else if (base.endsWith('い') && base.length >= 3 && KANJI_CHAR_RE.test(base[0])) {
-          const adjStem = base.slice(0, -1);
-          tokens.add(`${adjStem}い`);
-          tokens.add(`${adjStem}く`);
-          tokens.add(`${adjStem}かっ`);
         }
       } else {
         const plainKanji = v.kanji.replace(/[〜～・（）()\s]/g, '');
@@ -86,74 +347,9 @@ function getVocabSearchTokens(v: VocabItem): string[] {
       }
     }
   };
-
   for (const part of v.kanji.split(/[／/,、]+/)) addClean(part, false);
   for (const part of v.reading.split(/[／/,、]+/)) addClean(part, true);
   return [...tokens];
-}
-
-const GRAMMAR_PATTERNS: Record<string, RegExp> = {
-  g_01: /てはいけません|ではいけません|ちゃだめ/,
-  g_02: /なければなりません|なくてはいけません|ないといけません/,
-  g_03: /なくてもいい/,
-  g_04: /てもいいですか|てもいいです|でもいいですか/,
-  g_05: /たことがあり|たことがある/,
-  g_06: /たり.*たり/,
-  g_07: /ので|から[。、\s]/,
-  g_08: /てみま|てみる|てみて/,
-  g_09: /てしまい|てしまっ|ちゃいま|ちゃった/,
-  g_10: /ほうがいい/,
-  g_11: /ておき|ておく|ておいて/,
-  g_12: /ながら/,
-  g_13: /と言ってい|っていま/,
-  g_14: /やすい|にくい/,
-  g_15: /あります|います/,
-  g_16: /[をでにへ]/,
-  g_17: /から.*まで|までに/,
-  g_18: /ています|ていま/,
-  g_19: /たいです|てほしい/,
-  g_20: /てください|ないでください/,
-  g_21: /ましょう|ませんか/,
-  g_22: /ことができ/,
-  g_23: /てから|前に/,
-  g_24: /とき[、。\s]/,
-  g_25: /たら[、。\s]|と[、。\s]/,
-  g_26: /のに|ても/,
-  g_27: /より.*ほう|一番/,
-  g_28: /と思いま|でしょうか/,
-  g_29: /てあげ|てもら|てくれ/,
-  g_30: /そうです|そう[だで]/,
-};
-
-function getQuestionTextParts(q: TryoutQuestion) {
-  const primary = [q.stemJp, ...q.options.map((o) => o.jp)].join(' ');
-  const secondary = [
-    q.stemReading || '',
-    q.passageJp || '',
-    q.noticeBox ? [q.noticeBox.title, ...q.noticeBox.lines].join(' ') : '',
-    ...(q.audioDialogue || []).map((d) => d.jp),
-  ].join(' ');
-  return { primary, full: `${primary} ${secondary}` };
-}
-
-const QUESTION_TEXT_CACHE = new Map<string, { primary: string; full: string }>();
-function getCachedQuestionText(q: TryoutQuestion) {
-  let cached = QUESTION_TEXT_CACHE.get(q.id);
-  if (!cached) {
-    cached = getQuestionTextParts(q);
-    QUESTION_TEXT_CACHE.set(q.id, cached);
-  }
-  return cached;
-}
-
-const VOCAB_TOKEN_CACHE = new Map<string, string[]>();
-function getCachedVocabTokens(v: VocabItem): string[] {
-  let cached = VOCAB_TOKEN_CACHE.get(v.id);
-  if (!cached) {
-    cached = getVocabSearchTokens(v);
-    VOCAB_TOKEN_CACHE.set(v.id, cached);
-  }
-  return cached;
 }
 
 export function getQuestionDailyConnections(
@@ -166,160 +362,576 @@ export function getQuestionDailyConnections(
   matchedKanji: KanjiItem[];
   matchedGrammar: GrammarItem[];
 } {
-  const { full } = getCachedQuestionText(q);
+  const full = [
+    q.stemJp,
+    q.stemReading || '',
+    q.passageJp || '',
+    ...q.options.map((o) => `${o.jp} ${o.reading || ''} ${o.en || ''}`),
+    ...(q.audioDialogue || []).map((d) => `${d.jp} ${d.reading || ''}`),
+  ].join(' ');
+
   const matchedVocab = dayVocabs.filter((v) =>
-    getCachedVocabTokens(v).some((tok) => full.includes(tok))
+    getVocabTokens(v).some((tok) => full.includes(tok)) ||
+    full.includes(v.meaning)
   );
   const matchedKanji = dayKanji.filter((k) => full.includes(k.kanji));
   const matchedGrammar = dayGrammar.filter((g) => {
-    const re = GRAMMAR_PATTERNS[g.id];
-    return re ? re.test(full) : false;
+    const core = g.pattern.replace(/[〜～（）()]/g, '').split('/')[0].trim();
+    return (
+      (core && full.includes(core)) ||
+      (q.explanation && q.explanation.includes(g.pattern)) ||
+      (q.takeaway && q.takeaway.includes(g.pattern))
+    );
   });
   return { matchedVocab, matchedKanji, matchedGrammar };
 }
 
-const DAILY_SAMPLE_TARGET = 10;
+function buildDailyScheduleArtifacts(params: {
+  dayId: string;
+  dayIndex: number;
+  baseVocabIds: string[];
+  baseKanjiIds: string[];
+  grammarIds: string[];
+  kanaTarget?: ScheduleDay['kanaTarget'];
+}): {
+  vocabIds: string[];
+  kanjiIds: string[];
+  sampleQuestionIds: string[];
+} {
+  const { dayId, dayIndex, baseVocabIds, baseKanjiIds, grammarIds, kanaTarget } = params;
+  const isKanaOnlyDay = baseKanjiIds.length === 0;
 
-/**
- * Picks at least 10 JFT-Basic questions per day from Tryouts 1–5 that directly
- * feature today's vocabulary (plus kanji & grammar), balanced across sections
- * and rotated across the schedule to avoid repeating the same items on consecutive days.
- */
-function pickDailyConnectedQuestions(
-  vocabIds: string[],
-  kanjiIds: string[],
-  grammarIds: string[],
-  stage: 'early' | 'mid' | 'late',
-  dayIndex: number,
-  usageCounts: Map<string, number>,
-  prevDayIds: Set<string>
-): string[] {
-  const dayVocabs = vocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
-  const dayKanji = kanjiIds.map((id) => KANJI_BY_ID[id]).filter(Boolean);
-  const dayGrammar = grammarIds.map((id) => GRAMMAR_BY_ID[id]).filter(Boolean);
+  const baseVocabs = baseVocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
+  const baseKanjis = baseKanjiIds.map((id) => KANJI_BY_ID[id]).filter(Boolean);
+  const dayGrammars = grammarIds.map((id) => GRAMMAR_BY_ID[id]).filter(Boolean);
 
-  const scored = ALL_TRYOUT_QUESTIONS.map((q, qOrder) => {
-    const { primary, full } = getCachedQuestionText(q);
-    let fullVocabHits = 0;
-    let primaryVocabHits = 0;
+  // Pick 2 grammar exercises for today
+  const grammarExercisePool: { grammar: GrammarItem; ex: GrammarExercise }[] = [];
+  for (const g of dayGrammars) {
+    for (const ex of g.exercises) {
+      grammarExercisePool.push({ grammar: g, ex });
+    }
+  }
+  const chosenGrammarExercises: { grammar: GrammarItem; ex: GrammarExercise }[] = [];
+  if (dayGrammars.length >= 2) {
+    chosenGrammarExercises.push({
+      grammar: dayGrammars[0],
+      ex: dayGrammars[0].exercises[dayIndex % dayGrammars[0].exercises.length],
+    });
+    chosenGrammarExercises.push({
+      grammar: dayGrammars[1],
+      ex: dayGrammars[1].exercises[(dayIndex + 1) % dayGrammars[1].exercises.length],
+    });
+  } else if (grammarExercisePool.length >= 2) {
+    chosenGrammarExercises.push(grammarExercisePool[0], grammarExercisePool[1]);
+  } else if (grammarExercisePool.length === 1) {
+    chosenGrammarExercises.push(grammarExercisePool[0]);
+  }
 
-    for (const v of dayVocabs) {
-      const toks = getCachedVocabTokens(v);
-      if (toks.some((tok) => full.includes(tok))) {
-        fullVocabHits++;
-        if (toks.some((tok) => primary.includes(tok))) primaryVocabHits++;
+  // Pick 1 grammar/vocab listening example
+  const listenGrammar = dayGrammars[dayIndex % dayGrammars.length];
+  const listenEx =
+    listenGrammar?.examples[dayIndex % listenGrammar.examples.length] ??
+    ALL_GRAMMAR_EXAMPLES[dayIndex % ALL_GRAMMAR_EXAMPLES.length];
+
+  // Auto-link supporting VOCAB_DATA & KANJI_250_DATA from the selected grammar & context sentences on kanji-enabled days
+  const effectiveVocabIds = [...baseVocabIds];
+  const effectiveVocabSet = new Set(baseVocabIds);
+  const effectiveKanjiIds = [...baseKanjiIds];
+  const effectiveKanjiSet = new Set(baseKanjiIds);
+
+  const registerKanjiFromText = (text: string) => {
+    if (isKanaOnlyDay) return;
+    for (const [kWord, vItem] of VOCAB_EXACT_KANJI_ENTRIES) {
+      if (text.includes(kWord) && !effectiveVocabSet.has(vItem.id)) {
+        effectiveVocabSet.add(vItem.id);
+        effectiveVocabIds.push(vItem.id);
       }
     }
-
-    const kanjiHits = dayKanji.filter((k) => full.includes(k.kanji)).length;
-    const grammarHits = dayGrammar.filter((g) => {
-      const re = GRAMMAR_PATTERNS[g.id];
-      return re ? re.test(full) : false;
-    }).length;
-
-    const usedCount = usageCounts.get(q.id) ?? 0;
-    const consecutivePenalty = prevDayIds.has(q.id) ? 16 : 0;
-    const repeatPenalty = usedCount * 4 + consecutivePenalty;
-
-    const stageBonus =
-      stage === 'early' && q.section !== 'Reading Comprehension'
-        ? 1.5
-        : stage === 'late' && q.section === 'Reading Comprehension'
-          ? 1.5
-          : 0;
-
-    const score =
-      fullVocabHits * 6 +
-      primaryVocabHits * 3 +
-      Math.min(kanjiHits, 3) * 1.5 +
-      grammarHits * 2 +
-      stageBonus -
-      repeatPenalty;
-
-    // Deterministic day-seeded tie breaker
-    const tieSeed = ((qOrder * 31 + dayIndex * 17) % 97) / 1000;
-
-    return {
-      q,
-      fullVocabHits,
-      score: score + tieSeed,
-    };
-  });
-
-  const quotas: Record<TryoutQuestion['section'], number> =
-    stage === 'early'
-      ? {
-          'Script & Vocabulary': 4,
-          'Conversation & Expression': 3,
-          'Listening Comprehension': 2,
-          'Reading Comprehension': 1,
-        }
-      : {
-          'Script & Vocabulary': 3,
-          'Conversation & Expression': 3,
-          'Listening Comprehension': 2,
-          'Reading Comprehension': 2,
-        };
-
-  const chosenIds = new Set<string>();
-  const chosen: typeof scored = [];
-
-  // Pass 1: Fill balanced section quotas ONLY from questions that match today's vocab
-  (Object.keys(quotas) as TryoutQuestion['section'][]).forEach((sec) => {
-    const pool = scored
-      .filter(
-        (item) =>
-          item.q.section === sec &&
-          item.fullVocabHits > 0 &&
-          !chosenIds.has(item.q.id)
-      )
-      .sort((a, b) => b.score - a.score || b.fullVocabHits - a.fullVocabHits);
-
-    for (const item of pool.slice(0, quotas[sec])) {
-      chosen.push(item);
-      chosenIds.add(item.q.id);
+    for (const ch of extractKanjiChars(text)) {
+      const kItem = KANJI_BY_CHAR.get(ch);
+      if (kItem && !effectiveKanjiSet.has(kItem.id)) {
+        effectiveKanjiSet.add(kItem.id);
+        effectiveKanjiIds.push(kItem.id);
+      }
     }
-  });
-
-  // Pass 2: Top up to 10 from any section that still matches today's vocab
-  if (chosen.length < DAILY_SAMPLE_TARGET) {
-    const vocabOverflow = scored
-      .filter((item) => item.fullVocabHits > 0 && !chosenIds.has(item.q.id))
-      .sort((a, b) => b.score - a.score || b.fullVocabHits - a.fullVocabHits);
-
-    for (const item of vocabOverflow.slice(0, DAILY_SAMPLE_TARGET - chosen.length)) {
-      chosen.push(item);
-      chosenIds.add(item.q.id);
-    }
-  }
-
-  // Pass 3: Fallback if ever under 10 (e.g., match by kanji/grammar/stage)
-  if (chosen.length < DAILY_SAMPLE_TARGET) {
-    const rest = scored
-      .filter((item) => !chosenIds.has(item.q.id))
-      .sort((a, b) => b.score - a.score);
-
-    for (const item of rest.slice(0, DAILY_SAMPLE_TARGET - chosen.length)) {
-      chosen.push(item);
-      chosenIds.add(item.q.id);
-    }
-  }
-
-  // Order nicely by JFT section order (Moji/Goi -> Kaiwa -> Choukai -> Dokkai)
-  const sectionOrder: Record<TryoutQuestion['section'], number> = {
-    'Script & Vocabulary': 0,
-    'Conversation & Expression': 1,
-    'Listening Comprehension': 2,
-    'Reading Comprehension': 3,
   };
 
-  chosen.sort((a, b) => sectionOrder[a.q.section] - sectionOrder[b.q.section]);
+  // Pick 2 cleanest VocabItem context examples (blankable verbatim & fewest external kanji)
+  const initialKnownKanji = new Set<string>([
+    ...baseKanjis.map((k) => k.kanji),
+    ...baseVocabs.flatMap((v) => extractKanjiChars(v.kanji)),
+  ]);
 
-  const resultIds = chosen.map((c) => c.q.id);
-  for (const id of resultIds) {
-    usageCounts.set(id, (usageCounts.get(id) ?? 0) + 1);
+  const contextCandidates = baseVocabs
+    .map((v) => {
+      const term = isKanaOnlyDay ? cleanPrimaryTerm(v.reading) : cleanPrimaryTerm(v.kanji);
+      const sentence = isKanaOnlyDay ? v.exampleReading : v.exampleJp;
+      const canBlank = term.length >= 2 && sentence.includes(term);
+      const unknownCount = isKanaOnlyDay
+        ? 0
+        : extractKanjiChars(v.exampleJp).filter((c) => !initialKnownKanji.has(c)).length;
+      return { v, term, sentence, canBlank, unknownCount };
+    })
+    .sort((a, b) => {
+      if (a.canBlank !== b.canBlank) return a.canBlank ? -1 : 1;
+      return a.unknownCount - b.unknownCount;
+    });
+
+  const chosenContextItems = contextCandidates.slice(0, 2);
+
+  if (!isKanaOnlyDay) {
+    for (const item of chosenContextItems) {
+      registerKanjiFromText(item.v.exampleJp);
+    }
+    for (const { ex } of chosenGrammarExercises) {
+      registerKanjiFromText(`${ex.promptBefore}${ex.promptAfter}${ex.options.join(' ')}`);
+    }
   }
-  return resultIds;
+
+  const finalVocabs = effectiveVocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
+  const finalKanjis = effectiveKanjiIds.map((id) => KANJI_BY_ID[id]).filter(Boolean);
+
+  const finalKnownKanji = new Set<string>([
+    ...finalKanjis.map((k) => k.kanji),
+    ...finalVocabs.flatMap((v) => extractKanjiChars(v.kanji)),
+  ]);
+
+  const questions: TryoutQuestion[] = [];
+  const pushQ = (q: TryoutQuestion) => {
+    DAILY_QUESTION_MAP[q.id] = q;
+    TRYOUT_QUESTION_MAP[q.id] = q;
+    questions.push(q);
+  };
+
+  // Helper to get distractors from today's vocab
+  const pickVocabDistractors = (target: VocabItem, count = 6): VocabItem[] => {
+    const others = baseVocabs.filter((v) => v.id !== target.id);
+    const samePos = others.filter((v) => v.pos === target.pos);
+    const ordered = [...samePos, ...others.filter((v) => v.pos !== target.pos)];
+    const start = (dayIndex * 3) % Math.max(ordered.length, 1);
+    const rotated = [...ordered.slice(start), ...ordered.slice(0, start)];
+    return rotated.slice(0, count);
+  };
+
+  // ---------------------------------------------------------------------------
+  // SLOTS 1–3: Kotoba Harian (Reading & Meaning strictly from today's baseVocabs)
+  // ---------------------------------------------------------------------------
+  const q1Vocab = baseVocabs[dayIndex % baseVocabs.length];
+  const q2Vocab = baseVocabs[(dayIndex + 3) % baseVocabs.length];
+  const q3Vocab = baseVocabs[(dayIndex + 6) % baseVocabs.length];
+
+  if (isKanaOnlyDay) {
+    // Q1: Pure Kana Kotoba Meaning
+    const d1 = pickVocabDistractors(q1Vocab).map((v) => ({
+      label: '',
+      jp: v.meaning,
+    }));
+    const o1 = buildOptionsDeterministic({ label: '', jp: q1Vocab.meaning }, d1, dayIndex + 1);
+    pushQ({
+      id: `${dayId}-q1`,
+      section: 'Script & Vocabulary',
+      questionType: 'context-vocab',
+      promptInstruction: 'Pilih arti yang tepat untuk kosakata harian berikut (ditulis dalam Kana).',
+      stemJp: `「${q1Vocab.reading}」の いみは どれですか。`,
+      stemReading: `${q1Vocab.reading}（${q1Vocab.romaji}）`,
+      options: o1.options,
+      correctIndex: o1.correctIndex,
+      explanation: `「${q1Vocab.reading}」(${q1Vocab.romaji}) berarti "${q1Vocab.meaning}". Contoh: ${q1Vocab.exampleReading} (${q1Vocab.exampleEn})`,
+      takeaway: `Kosakata hari ini: ${q1Vocab.reading} = ${q1Vocab.meaning}.`,
+    });
+
+    // Q2: Pure Kana Kotoba Meaning 2
+    const d2 = pickVocabDistractors(q2Vocab).map((v) => ({
+      label: '',
+      jp: v.meaning,
+    }));
+    const o2 = buildOptionsDeterministic({ label: '', jp: q2Vocab.meaning }, d2, dayIndex + 2);
+    pushQ({
+      id: `${dayId}-q2`,
+      section: 'Script & Vocabulary',
+      questionType: 'context-vocab',
+      promptInstruction: 'Pilih arti yang tepat untuk kosakata harian berikut.',
+      stemJp: `「${q2Vocab.reading}」は インドネシアごで なんですか。`,
+      stemReading: `${q2Vocab.reading}（${q2Vocab.romaji}）`,
+      options: o2.options,
+      correctIndex: o2.correctIndex,
+      explanation: `「${q2Vocab.reading}」(${q2Vocab.romaji}) artinya "${q2Vocab.meaning}".`,
+      takeaway: `Latih pengucapan ${q2Vocab.reading} agar langsung ingat artinya saat Choukai.`,
+    });
+
+    // Q3: Reverse Indonesian -> Kana
+    const d3 = pickVocabDistractors(q3Vocab).map((v) => ({
+      label: '',
+      jp: v.reading,
+      en: v.meaning,
+    }));
+    const o3 = buildOptionsDeterministic(
+      { label: '', jp: q3Vocab.reading, en: q3Vocab.meaning },
+      d3,
+      dayIndex + 3
+    );
+    pushQ({
+      id: `${dayId}-q3`,
+      section: 'Script & Vocabulary',
+      questionType: 'context-vocab',
+      promptInstruction: 'Pilih kosakata Jepang (dalam Kana) yang sesuai dengan arti berikut.',
+      stemJp: `「${q3Vocab.meaning}」は にほんごで どれですか。`,
+      options: o3.options,
+      correctIndex: o3.correctIndex,
+      explanation: `Bahasa Jepang untuk "${q3Vocab.meaning}" adalah ${q3Vocab.reading} (${q3Vocab.romaji}).`,
+      takeaway: `Hafalkan bentuk kana ${q3Vocab.reading} = ${q3Vocab.meaning}.`,
+    });
+  } else {
+    // Q1: Reading of today's Kanji Vocab
+    const d1 = pickVocabDistractors(q1Vocab).map((v) => ({
+      label: '',
+      jp: v.reading,
+      en: v.meaning,
+    }));
+    const o1 = buildOptionsDeterministic(
+      { label: '', jp: q1Vocab.reading, en: q1Vocab.meaning },
+      d1,
+      dayIndex + 1
+    );
+    pushQ({
+      id: `${dayId}-q1`,
+      section: 'Script & Vocabulary',
+      questionType: 'kanji-reading',
+      promptInstruction: 'Pilih cara baca Hiragana yang tepat untuk kosakata harian berikut.',
+      stemJp: `「${q1Vocab.kanji}」の よみかたは どれですか。`,
+      options: o1.options,
+      correctIndex: o1.correctIndex,
+      explanation: `「${q1Vocab.kanji}」dibaca ${q1Vocab.reading} (${q1Vocab.romaji}) dan berarti "${q1Vocab.meaning}".`,
+      takeaway: `Kosakata hari ini: ${q1Vocab.kanji} (${q1Vocab.reading}) = ${q1Vocab.meaning}.`,
+    });
+
+    // Q2: Meaning of today's Vocab
+    const d2 = pickVocabDistractors(q2Vocab).map((v) => ({
+      label: '',
+      jp: v.meaning,
+    }));
+    const o2 = buildOptionsDeterministic({ label: '', jp: q2Vocab.meaning }, d2, dayIndex + 2);
+    pushQ({
+      id: `${dayId}-q2`,
+      section: 'Script & Vocabulary',
+      questionType: 'context-vocab',
+      promptInstruction: 'Pilih arti bahasa Indonesia yang tepat untuk kosakata harian berikut.',
+      stemJp: `「${q2Vocab.kanji}」の いみは どれですか。`,
+      stemReading: q2Vocab.reading,
+      options: o2.options,
+      correctIndex: o2.correctIndex,
+      explanation: `「${q2Vocab.kanji}」(${q2Vocab.reading}) berarti "${q2Vocab.meaning}". Contoh: ${q2Vocab.exampleJp} (${q2Vocab.exampleEn})`,
+      takeaway: `Ingat pasangan kata ${q2Vocab.kanji} = ${q2Vocab.meaning}.`,
+    });
+
+    // Q3: Reverse Indonesian -> Japanese Vocab (with furigana reading on options!)
+    const d3 = pickVocabDistractors(q3Vocab).map((v) => ({
+      label: '',
+      jp: v.kanji,
+      reading: v.reading,
+      en: v.meaning,
+    }));
+    const o3 = buildOptionsDeterministic(
+      { label: '', jp: q3Vocab.kanji, reading: q3Vocab.reading, en: q3Vocab.meaning },
+      d3,
+      dayIndex + 3
+    );
+    pushQ({
+      id: `${dayId}-q3`,
+      section: 'Script & Vocabulary',
+      questionType: 'context-vocab',
+      promptInstruction: 'Pilih kosakata harian yang paling tepat untuk arti berikut.',
+      stemJp: `「${q3Vocab.meaning}」は にほんごで どれですか。`,
+      options: o3.options,
+      correctIndex: o3.correctIndex,
+      explanation: `Kata yang berarti "${q3Vocab.meaning}" adalah ${q3Vocab.kanji} (${q3Vocab.reading}).`,
+      takeaway: `Cocokkan arti "${q3Vocab.meaning}" dengan kanji ${q3Vocab.kanji}.`,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // SLOTS 4–5: Huruf Kana Harian (if isKanaOnlyDay) OR Kanji Harian
+  // ---------------------------------------------------------------------------
+  if (isKanaOnlyDay) {
+    const kanaPool = getKanaPoolForTarget(kanaTarget);
+    const k1 = kanaPool[dayIndex % kanaPool.length];
+    const k2 = kanaPool[(dayIndex + 5) % kanaPool.length];
+
+    const kd1 = kanaPool
+      .filter((k) => k.char !== k1.char)
+      .slice(0, 6)
+      .map((k) => ({ label: '', jp: k.romaji, en: k.exampleMeaning }));
+    const ko1 = buildOptionsDeterministic(
+      { label: '', jp: k1.romaji, en: k1.exampleMeaning },
+      kd1,
+      dayIndex + 4
+    );
+    pushQ({
+      id: `${dayId}-q4`,
+      section: 'Script & Vocabulary',
+      questionType: 'kanji-reading',
+      promptInstruction: `Pilih cara baca romaji yang benar untuk huruf ${kanaTarget?.label ?? 'Kana'} hari ini.`,
+      stemJp: `「${k1.char}」の よみかたは どれですか。`,
+      stemReading: `Contoh kata: ${k1.exampleReading} (${k1.exampleMeaning})`,
+      options: ko1.options,
+      correctIndex: ko1.correctIndex,
+      explanation: `Huruf「${k1.char}」dibaca "${k1.romaji}", seperti pada kata ${k1.exampleReading} (${k1.exampleMeaning}).`,
+      takeaway: `Target Kana hari ini: ${k1.char} = ${k1.romaji}.`,
+    });
+
+    const kd2 = kanaPool
+      .filter((k) => k.char !== k2.char)
+      .slice(1, 7)
+      .map((k) => ({ label: '', jp: k.char, en: k.exampleMeaning }));
+    const ko2 = buildOptionsDeterministic(
+      { label: '', jp: k2.char, en: k2.exampleMeaning },
+      kd2,
+      dayIndex + 5
+    );
+    pushQ({
+      id: `${dayId}-q5`,
+      section: 'Script & Vocabulary',
+      questionType: 'kanji-reading',
+      promptInstruction: `Pilih huruf ${kanaTarget?.script === 'katakana' ? 'Katakana' : 'Hiragana'} yang dibaca "${k2.romaji}".`,
+      stemJp: `「${k2.romaji}」は どれですか。`,
+      options: ko2.options,
+      correctIndex: ko2.correctIndex,
+      explanation: `Bunyi "${k2.romaji}" ditulis dengan huruf「${k2.char}」(contoh: ${k2.exampleReading} = ${k2.exampleMeaning}).`,
+      takeaway: `Bedakan bentuk huruf「${k2.char}」(${k2.romaji}) dari huruf mirip lainnya.`,
+    });
+  } else {
+    const kj1 = baseKanjis[dayIndex % baseKanjis.length];
+    const kj2 = baseKanjis[(dayIndex + 2) % baseKanjis.length];
+
+    // Q4: Kanji meaning
+    const kjd1 = baseKanjis
+      .filter((k) => k.id !== kj1.id)
+      .slice(0, 6)
+      .map((k) => ({ label: '', jp: k.meaning }));
+    const kjo1 = buildOptionsDeterministic({ label: '', jp: kj1.meaning }, kjd1, dayIndex + 4);
+    pushQ({
+      id: `${dayId}-q4`,
+      section: 'Script & Vocabulary',
+      questionType: 'kanji-reading',
+      promptInstruction: 'Pilih arti yang tepat untuk kanji harian berikut.',
+      stemJp: `漢字（かんじ）「${kj1.kanji}」の いみは どれですか。`,
+      stemReading: `Onyomi: ${kj1.onyomi} · Kunyomi: ${kj1.kunyomi}`,
+      options: kjo1.options,
+      correctIndex: kjo1.correctIndex,
+      explanation: `Kanji「${kj1.kanji}」berarti "${kj1.meaning}" (On: ${kj1.onyomi}, Kun: ${kj1.kunyomi}). Contoh kata: ${kj1.compounds[0]?.word ?? kj1.kanji} (${kj1.compounds[0]?.reading ?? ''} = ${kj1.compounds[0]?.meaning ?? kj1.meaning}).`,
+      takeaway: `Kanji hari ini: ${kj1.kanji} = ${kj1.meaning}.`,
+    });
+
+    // Q5: Kanji compound reading (strictly pick a compound whose kanji are all in finalKnownKanji, or test single kanji)
+    const rotatedKanjis = [
+      ...baseKanjis.slice((dayIndex + 2) % baseKanjis.length),
+      ...baseKanjis.slice(0, (dayIndex + 2) % baseKanjis.length),
+    ];
+    let q5Kanji = kj2;
+    let comp = kj2.compounds.find((c) =>
+      extractKanjiChars(c.word).every((ch) => finalKnownKanji.has(ch))
+    );
+    if (!comp) {
+      for (const candidate of rotatedKanjis) {
+        const hit = candidate.compounds.find((c) =>
+          extractKanjiChars(c.word).every((ch) => finalKnownKanji.has(ch))
+        );
+        if (hit) {
+          q5Kanji = candidate;
+          comp = hit;
+          break;
+        }
+      }
+    }
+    const stemWord = comp ? comp.word : q5Kanji.kanji;
+    const singleReading =
+      q5Kanji.kunyomi && q5Kanji.kunyomi !== '—'
+        ? q5Kanji.kunyomi.split('・')[0]
+        : q5Kanji.onyomi.split('・')[0];
+    const correctCompReading = comp ? comp.reading : singleReading;
+    const compMeaning = comp ? comp.meaning : q5Kanji.meaning;
+
+    const kjd2 = baseKanjis
+      .filter((k) => k.id !== q5Kanji.id)
+      .map((k) => {
+        const c = k.compounds.find((cp) =>
+          extractKanjiChars(cp.word).every((ch) => finalKnownKanji.has(ch))
+        );
+        const fallbackR =
+          k.kunyomi && k.kunyomi !== '—'
+            ? k.kunyomi.split('・')[0]
+            : k.onyomi.split('・')[0];
+        return {
+          label: '',
+          jp: comp && c ? c.reading : fallbackR,
+          en: comp && c ? c.meaning : k.meaning,
+        };
+      });
+    const kjo2 = buildOptionsDeterministic(
+      { label: '', jp: correctCompReading, en: compMeaning },
+      kjd2,
+      dayIndex + 5
+    );
+    pushQ({
+      id: `${dayId}-q5`,
+      section: 'Script & Vocabulary',
+      questionType: 'kanji-reading',
+      promptInstruction: 'Pilih cara baca yang benar untuk kanji harian berikut.',
+      stemJp: `「${stemWord}」の よみかたは どれですか。`,
+      options: kjo2.options,
+      correctIndex: kjo2.correctIndex,
+      explanation: `「${stemWord}」dibaca ${correctCompReading} dan berarti "${compMeaning}" (dari kanji「${q5Kanji.kanji}」= ${q5Kanji.meaning}).`,
+      takeaway: `Hafalkan bacaan kanji「${stemWord}」(${correctCompReading}).`,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // SLOTS 6–7: Kalimat Konteks Kotoba Harian (Fill-in-blank / Sentence Comprehension)
+  // ---------------------------------------------------------------------------
+  chosenContextItems.forEach((item, idx) => {
+    const qSlot = 6 + idx;
+    const { v, term, sentence, canBlank } = item;
+
+    if (canBlank) {
+      const blankedRaw = sentence.replace(term, '[ ___ ]');
+      const stemJp = isKanaOnlyDay
+        ? blankedRaw
+        : annotateUnknownKanjiInline(blankedRaw, finalKnownKanji);
+      const stemReading = isKanaOnlyDay
+        ? undefined
+        : v.exampleReading.replace(cleanPrimaryTerm(v.reading), '[ ___ ]');
+
+      const distractors = pickVocabDistractors(v).map((dv) => ({
+        label: '',
+        jp: isKanaOnlyDay ? cleanPrimaryTerm(dv.reading) : cleanPrimaryTerm(dv.kanji),
+        reading: isKanaOnlyDay ? undefined : cleanPrimaryTerm(dv.reading),
+        en: dv.meaning,
+      }));
+      const correctOpt: TryoutOption = {
+        label: '',
+        jp: term,
+        reading: isKanaOnlyDay ? undefined : cleanPrimaryTerm(v.reading),
+        en: v.meaning,
+      };
+      const built = buildOptionsDeterministic(correctOpt, distractors, dayIndex + qSlot);
+
+      pushQ({
+        id: `${dayId}-q${qSlot}`,
+        section: 'Reading Comprehension',
+        questionType: 'context-vocab',
+        promptInstruction: 'Lengkapi kalimat berikut menggunakan kotoba harian yang tepat.',
+        stemJp,
+        stemReading,
+        options: built.options,
+        correctIndex: built.correctIndex,
+        explanation: `Jawaban yang tepat adalah「${term}」(${v.reading} = ${v.meaning}). Kalimat lengkap: ${isKanaOnlyDay ? v.exampleReading : v.exampleJp} — "${v.exampleEn}"`,
+        takeaway: `Gunakan kata ${term} (${v.meaning}) sesuai konteks kalimat harian.`,
+      });
+    } else {
+      // Clean sentence comprehension when verb is conjugated in exampleJp
+      const stemJp = isKanaOnlyDay
+        ? v.exampleReading
+        : annotateUnknownKanjiInline(v.exampleJp, finalKnownKanji);
+      const distractors = pickVocabDistractors(v).map((dv) => ({
+        label: '',
+        jp: dv.exampleEn,
+      }));
+      const built = buildOptionsDeterministic(
+        { label: '', jp: v.exampleEn },
+        distractors,
+        dayIndex + qSlot
+      );
+
+      pushQ({
+        id: `${dayId}-q${qSlot}`,
+        section: 'Reading Comprehension',
+        questionType: 'reading-passage',
+        promptInstruction: 'Pilih arti kalimat yang memakai kosakata harian berikut.',
+        stemJp,
+        stemReading: isKanaOnlyDay ? undefined : v.exampleReading,
+        options: built.options,
+        correctIndex: built.correctIndex,
+        explanation: `Kalimat "${isKanaOnlyDay ? v.exampleReading : v.exampleJp}" mengandung kotoba「${isKanaOnlyDay ? v.reading : v.kanji}」(${v.meaning}) dan berarti "${v.exampleEn}".`,
+        takeaway: `Pahami makna kalimat utuh dengan mengenali kata kunci ${isKanaOnlyDay ? v.reading : v.kanji}.`,
+      });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // SLOTS 8–9: Pola Tata Bahasa Harian (dari dayGrammar)
+  // ---------------------------------------------------------------------------
+  chosenGrammarExercises.forEach(({ grammar, ex }, idx) => {
+    const qSlot = 8 + idx;
+    const rawSentence = `${ex.promptBefore}[ ___ ]${ex.promptAfter}`;
+    const stemJp = isKanaOnlyDay
+      ? ex.promptReading
+      : annotateUnknownKanjiInline(rawSentence, finalKnownKanji);
+
+    const optItems: TryoutOption[] = ex.options.map((optStr, oIdx) => {
+      const optReading = toOptionReading(optStr);
+      return {
+        label: ['A', 'B', 'C', 'D'][oIdx] ?? String(oIdx + 1),
+        jp: isKanaOnlyDay ? optReading : optStr,
+        reading: isKanaOnlyDay ? undefined : optReading,
+      };
+    });
+
+    pushQ({
+      id: `${dayId}-q${qSlot}`,
+      section: 'Conversation & Expression',
+      questionType: 'dialogue-response',
+      promptInstruction: `Pilih bentuk yang tepat sesuai pola tata bahasa hari ini (${grammar.pattern}).`,
+      stemJp,
+      stemReading: isKanaOnlyDay ? undefined : ex.promptReading,
+      options: optItems,
+      correctIndex: ex.correctIndex,
+      explanation: `${ex.explanation} (${ex.promptEn})`,
+      takeaway: `Pola hari ini: ${grammar.pattern} — ${grammar.title}.`,
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // SLOT 10: Choukai Harian (Audio Kalimat dari Tata Bahasa / Kotoba Hari Ini)
+  // ---------------------------------------------------------------------------
+  const listenSpeechJp = isKanaOnlyDay ? listenEx.reading : listenEx.jp;
+  const listenDistractors = ALL_GRAMMAR_EXAMPLES.filter((e) => e.en !== listenEx.en)
+    .slice((dayIndex * 2) % 20, ((dayIndex * 2) % 20) + 6)
+    .map((e) => ({ label: '', jp: e.en }));
+  const listenBuilt = buildOptionsDeterministic(
+    { label: '', jp: listenEx.en },
+    listenDistractors,
+    dayIndex + 10
+  );
+
+  pushQ({
+    id: `${dayId}-q10`,
+    section: 'Listening Comprehension',
+    questionType: 'listening-qa',
+    promptInstruction:
+      'Putar audio kalimat berikut (dibuat dari tata bahasa & kosakata materi hari ini), lalu pilih arti yang tepat.',
+    stemJp: isKanaOnlyDay
+      ? 'おんせいを きいて、ただしい いみを えらんで ください。'
+      : '音声（おんせい）を きいて、ただしい いみを えらんで ください。',
+    audioDialogue: [
+      {
+        speaker: 'A',
+        jp: listenSpeechJp,
+        reading: listenEx.reading,
+        en: listenEx.en,
+      },
+    ],
+    options: listenBuilt.options,
+    correctIndex: listenBuilt.correctIndex,
+    explanation: `Audio mengatakan: "${listenSpeechJp}" (${listenEx.reading}) yang berarti "${listenEx.en}". Situasi: ${listenEx.scenario}.`,
+    takeaway: `Latih telinga menangkap pola ${listenGrammar?.pattern ?? 'tata bahasa hari ini'} dalam kalimat lisan.`,
+  });
+
+  return {
+    vocabIds: effectiveVocabIds,
+    kanjiIds: effectiveKanjiIds,
+    sampleQuestionIds: questions.map((q) => q.id),
+  };
 }
 
 // ============================================================================
@@ -529,49 +1141,44 @@ const PLAN_20_META: Plan20Meta[] = [
   },
 ];
 
-const track20Usage = new Map<string, number>();
-let prevTrack20Ids = new Set<string>();
-
 export const SCHEDULE_20_DAYS: ScheduleDay[] = PLAN_20_META.map((meta, idx) => {
   // Distribute all 680 vocab across days 1..18; days 19..20 use high-value review slice
-  const vocabIds =
+  const baseVocabIds =
     idx < 18
       ? chunkIds(VOCAB_ORDERED, idx, 18)
       : VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
 
   // Distribute all 250 kanji across days 1..18; days 19..20 focus on key A2 review kanji
-  const kanjiIds =
+  const baseKanjiIds =
     idx < 18
       ? chunkIds(KANJI_ORDERED, idx, 18)
       : KANJI_ORDERED.slice(-20).map((k) => k.id);
 
-  const sampleQuestionIds = pickDailyConnectedQuestions(
-    vocabIds,
-    kanjiIds,
-    meta.grammarIds,
-    meta.stage,
-    idx,
-    track20Usage,
-    prevTrack20Ids
-  );
-  prevTrack20Ids = new Set(sampleQuestionIds);
+  const dayId = `20d-${idx + 1}`;
+  const built = buildDailyScheduleArtifacts({
+    dayId,
+    dayIndex: idx,
+    baseVocabIds,
+    baseKanjiIds,
+    grammarIds: meta.grammarIds,
+  });
 
   return {
-    id: `20d-${idx + 1}`,
+    id: dayId,
     track: '20d',
     dayNumber: idx + 1,
     phase: meta.phase,
     title: meta.title,
     focusSummary: meta.focusSummary,
     estimatedMinutes: meta.minutes,
-    vocabIds,
-    kanjiIds,
+    vocabIds: built.vocabIds,
+    kanjiIds: built.kanjiIds,
     grammarIds: meta.grammarIds,
-    sampleQuestionIds,
+    sampleQuestionIds: built.sampleQuestionIds,
     recommendedTryoutId: meta.tryoutId,
     checklistTasks: [
-      `Pelajari & review ${vocabIds.length} kotoba hari ini (SRS / Quiz)`,
-      `Tinjau ${kanjiIds.length} kanji & ${meta.grammarIds.length} pola tata bahasa`,
+      `Pelajari & review ${built.vocabIds.length} kotoba hari ini (SRS / Quiz)`,
+      `Tinjau ${built.kanjiIds.length} kanji & ${meta.grammarIds.length} pola tata bahasa`,
       ...meta.extraTasks,
     ],
   };
@@ -887,42 +1494,38 @@ const PLAN_30_META: Plan30Meta[] = [
 
 // Days 1..7 cover 15 foundational A1 words/day (105 words); Days 8..28 distribute remaining 575 words across 21 buckets -> total 680/680!
 // Days 8..28 distribute all 250 kanji across 21 buckets -> total 250/250!
-const track30Usage = new Map<string, number>();
-let prevTrack30Ids = new Set<string>();
-
 export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
   const earlyVocabSlice = VOCAB_ORDERED.slice(0, 105);
   const mainVocabSlice = VOCAB_ORDERED.slice(105);
 
-  let vocabIds: string[] = [];
+  let baseVocabIds: string[] = [];
   if (idx < 7) {
-    vocabIds = chunkIds(earlyVocabSlice, idx, 7);
+    baseVocabIds = chunkIds(earlyVocabSlice, idx, 7);
   } else if (idx < 28) {
-    vocabIds = chunkIds(mainVocabSlice, idx - 7, 21);
+    baseVocabIds = chunkIds(mainVocabSlice, idx - 7, 21);
   } else {
-    vocabIds = VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
+    baseVocabIds = VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
   }
 
-  let kanjiIds: string[] = [];
+  let baseKanjiIds: string[] = [];
   if (idx >= 7 && idx < 28) {
-    kanjiIds = chunkIds(KANJI_ORDERED, idx - 7, 21);
+    baseKanjiIds = chunkIds(KANJI_ORDERED, idx - 7, 21);
   } else if (idx >= 28) {
-    kanjiIds = KANJI_ORDERED.slice(-20).map((k) => k.id);
+    baseKanjiIds = KANJI_ORDERED.slice(-20).map((k) => k.id);
   }
 
-  const sampleQuestionIds = pickDailyConnectedQuestions(
-    vocabIds,
-    kanjiIds,
-    meta.grammarIds,
-    meta.stage,
-    idx + 3,
-    track30Usage,
-    prevTrack30Ids
-  );
-  prevTrack30Ids = new Set(sampleQuestionIds);
+  const dayId = `30d-${idx + 1}`;
+  const built = buildDailyScheduleArtifacts({
+    dayId,
+    dayIndex: idx + 100,
+    baseVocabIds,
+    baseKanjiIds,
+    grammarIds: meta.grammarIds,
+    kanaTarget: meta.kanaTarget,
+  });
 
   return {
-    id: `30d-${idx + 1}`,
+    id: dayId,
     track: '30d',
     dayNumber: idx + 1,
     phase: meta.phase,
@@ -930,15 +1533,15 @@ export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
     focusSummary: meta.focusSummary,
     estimatedMinutes: meta.minutes,
     kanaTarget: meta.kanaTarget,
-    vocabIds,
-    kanjiIds,
+    vocabIds: built.vocabIds,
+    kanjiIds: built.kanjiIds,
     grammarIds: meta.grammarIds,
-    sampleQuestionIds,
+    sampleQuestionIds: built.sampleQuestionIds,
     recommendedTryoutId: meta.tryoutId,
     checklistTasks: [
       ...(meta.kanaTarget ? [`Latih ${meta.kanaTarget.label}`] : []),
-      `Pelajari ${vocabIds.length} kotoba terhubung hari ini`,
-      ...(kanjiIds.length > 0 ? [`Pelajari ${kanjiIds.length} kanji dasar`] : []),
+      `Pelajari ${built.vocabIds.length} kotoba terhubung hari ini`,
+      ...(built.kanjiIds.length > 0 ? [`Pelajari ${built.kanjiIds.length} kanji dasar`] : []),
       ...meta.extraTasks,
     ],
   };

@@ -709,7 +709,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4 dark:border-zinc-800">
               <div>
                 <p className="text-xs text-stone-500 dark:text-zinc-400">
-                  Dipilih otomatis sesuai kotoba, kanji & tata bahasa hari ini (Moji/Goi · Kaiwa · Choukai · Dokkai)
+                  Soal khusus dari kotoba, kanji/kana & tata bahasa hari ini — dilengkapi furigana agar mudah dibaca
                 </p>
                 <div className="mt-1 flex flex-wrap items-baseline gap-3">
                   <h3 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
@@ -899,12 +899,19 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                         {scriptVisible && (
                           <div className="mt-3 space-y-1.5 border-t border-stone-100 pt-2.5 text-xs dark:border-zinc-800">
                             {q.audioDialogue.map((line, li) => (
-                              <p key={li} className="font-jp text-stone-800 dark:text-zinc-200">
-                                <span className="font-semibold text-indigo-700 dark:text-indigo-400">
-                                  {line.speaker}:{' '}
-                                </span>
-                                {line.jp}
-                              </p>
+                              <div key={li}>
+                                <p className="font-jp text-stone-800 dark:text-zinc-200">
+                                  <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                                    {line.speaker}:{' '}
+                                  </span>
+                                  {line.jp}
+                                </p>
+                                {showFurigana && line.reading && line.reading !== line.jp && (
+                                  <p className="font-jp mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                                    {line.reading}
+                                  </p>
+                                )}
+                              </div>
                             ))}
                           </div>
                         )}
@@ -960,6 +967,11 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                                 <span className="font-jp font-medium">
                                   {opt.label}. {opt.jp}
                                 </span>
+                                {showFurigana && opt.reading && opt.reading !== opt.jp && (
+                                  <span className="font-jp mt-0.5 block text-[11px] text-stone-500 dark:text-zinc-400">
+                                    {opt.reading}
+                                  </span>
+                                )}
                                 {opt.en && isAnswered && (
                                   <span className="mt-0.5 block text-[11px] opacity-80">
                                     {opt.en}

@@ -189,6 +189,7 @@ export interface TryoutQuestion {
   audioDialogue?: {
     speaker: 'A' | 'B' | 'Narration';
     jp: string;
+    reading?: string;
     en: string;
   }[];
   options: TryoutOption[];
