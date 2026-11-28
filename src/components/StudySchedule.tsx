@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  getQuestionDailyConnections,
   GRAMMAR_LOOKUP,
   KANJI_LOOKUP,
   SCHEDULE_TRACKS,
@@ -130,6 +131,19 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
         .filter((q): q is TryoutQuestion => Boolean(q)),
     [activeDay.sampleQuestionIds]
   );
+
+  const sampleStats = useMemo(() => {
+    let answered = 0;
+    let correct = 0;
+    for (const q of daySampleQuestions) {
+      const chosen = sampleAnswers[`${activeDay.id}_${q.id}`];
+      if (chosen !== undefined) {
+        answered++;
+        if (chosen === q.correctIndex) correct++;
+      }
+    }
+    return { answered, correct, total: daySampleQuestions.length };
+  }, [activeDay.id, daySampleQuestions, sampleAnswers]);
 
   const recommendedExam = useMemo(
     () =>
@@ -695,11 +709,18 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4 dark:border-zinc-800">
               <div>
                 <p className="text-xs text-stone-500 dark:text-zinc-400">
-                  Latihan Langsung dari Bank Soal JFT-Basic (Moji/Goi · Kaiwa · Choukai · Dokkai)
+                  Dipilih otomatis sesuai kotoba, kanji & tata bahasa hari ini (Moji/Goi · Kaiwa · Choukai · Dokkai)
                 </p>
-                <h3 className="mt-1 font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-                  Contoh Soal Terhubung Hari ke-{activeDay.dayNumber} ({daySampleQuestions.length} Soal)
-                </h3>
+                <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                  <h3 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                    Contoh Soal Terhubung Hari ke-{activeDay.dayNumber} ({daySampleQuestions.length} Soal)
+                  </h3>
+                  {sampleStats.answered > 0 && (
+                    <span className="font-mono-num text-xs font-semibold text-indigo-700 dark:text-indigo-400">
+                      Terjawab {sampleStats.answered}/{sampleStats.total} · Benar {sampleStats.correct}/{sampleStats.answered}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <button
@@ -729,6 +750,12 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                 const audioKey = `sched-q-${ansKey}`;
                 const isPlayingQ = isSpeaking && activeKey === audioKey;
                 const scriptVisible = showTranscript[ansKey] ?? false;
+                const connections = getQuestionDailyConnections(
+                  q,
+                  dayVocab,
+                  dayKanji,
+                  dayGrammar
+                );
 
                 return (
                   <div
@@ -737,7 +764,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
                       <span className="font-mono-num font-semibold text-stone-700 dark:text-zinc-300">
-                        Soal {qIdx + 1} · {q.section}
+                        Soal {qIdx + 1}/{daySampleQuestions.length} · {q.section}
                       </span>
                       <button
                         type="button"
@@ -748,6 +775,49 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                         Baca Soal
                       </button>
                     </div>
+
+                    {(connections.matchedVocab.length > 0 ||
+                      connections.matchedKanji.length > 0 ||
+                      connections.matchedGrammar.length > 0) && (
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-indigo-800/90 dark:text-indigo-300/90">
+                        {connections.matchedVocab.length > 0 && (
+                          <span>
+                            <strong className="font-semibold">Kotoba hari ini:</strong>{' '}
+                            <span className="font-jp">
+                              {connections.matchedVocab
+                                .slice(0, 4)
+                                .map((v) => `${v.kanji} (${v.meaning})`)
+                                .join(' · ')}
+                              {connections.matchedVocab.length > 4
+                                ? ` +${connections.matchedVocab.length - 4} lainnya`
+                                : ''}
+                            </span>
+                          </span>
+                        )}
+                        {connections.matchedVocab.length === 0 &&
+                          connections.matchedKanji.length > 0 && (
+                            <span>
+                              <strong className="font-semibold">Kanji hari ini:</strong>{' '}
+                              <span className="font-jp">
+                                {connections.matchedKanji
+                                  .slice(0, 4)
+                                  .map((k) => `${k.kanji} (${k.meaning})`)
+                                  .join(' · ')}
+                              </span>
+                            </span>
+                          )}
+                        {connections.matchedVocab.length === 0 &&
+                          connections.matchedKanji.length === 0 &&
+                          connections.matchedGrammar.length > 0 && (
+                            <span>
+                              <strong className="font-semibold">Pola hari ini:</strong>{' '}
+                              <span className="font-jp">
+                                {connections.matchedGrammar.map((g) => g.pattern).join(' · ')}
+                              </span>
+                            </span>
+                          )}
+                      </p>
+                    )}
 
                     <p className="mt-2 text-xs font-medium text-stone-600 dark:text-zinc-300">
                       {q.promptInstruction}

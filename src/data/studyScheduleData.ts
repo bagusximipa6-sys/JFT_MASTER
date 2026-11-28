@@ -1,4 +1,11 @@
-import { ScheduleDay, ScheduleTrackId, TryoutQuestion } from '../types/study';
+import {
+  GrammarItem,
+  KanjiItem,
+  ScheduleDay,
+  ScheduleTrackId,
+  TryoutQuestion,
+  VocabItem,
+} from '../types/study';
 import { GRAMMAR_DATA } from './grammarData';
 import { KANJI_250_DATA } from './scriptData';
 import { TRYOUT_EXAMS } from './tryoutsIndex';
@@ -15,6 +22,16 @@ const KANJI_ORDERED = [
   ...KANJI_250_DATA.filter((k) => k.level !== 'A1'),
 ];
 
+const VOCAB_BY_ID: Record<string, VocabItem> = Object.fromEntries(
+  VOCAB_DATA.map((v) => [v.id, v])
+);
+const KANJI_BY_ID: Record<string, KanjiItem> = Object.fromEntries(
+  KANJI_250_DATA.map((k) => [k.id, k])
+);
+const GRAMMAR_BY_ID: Record<string, GrammarItem> = Object.fromEntries(
+  GRAMMAR_DATA.map((g) => [g.id, g])
+);
+
 const ALL_TRYOUT_QUESTIONS: TryoutQuestion[] = TRYOUT_EXAMS.flatMap((exam) => exam.questions);
 
 export const TRYOUT_QUESTION_MAP: Record<string, TryoutQuestion> = Object.fromEntries(
@@ -27,44 +44,282 @@ function chunkIds<T extends { id: string }>(items: T[], dayIndex: number, totalB
   return items.slice(start, end).map((x) => x.id);
 }
 
+const KANJI_CHAR_RE = /[\u4e00-\u9faf]/;
+
+function getVocabSearchTokens(v: VocabItem): string[] {
+  const tokens = new Set<string>();
+  const addClean = (raw: string, isReading: boolean) => {
+    const cleaned = raw.replace(/[〜～・\s]/g, '');
+    const variants = [
+      cleaned.replace(/[（）()]/g, ''),
+      cleaned.replace(/[（(][^）)]*[）)]/g, ''),
+    ];
+    for (const base of variants) {
+      if (!base) continue;
+      if (!isReading) {
+        if (base.length >= 2 || KANJI_CHAR_RE.test(base)) tokens.add(base);
+        if (base.endsWith('します') && base.length >= 5) {
+          tokens.add(base.slice(0, -3));
+        } else if (base.endsWith('ます') && base.length >= 3) {
+          const stem = base.slice(0, -2);
+          if (stem.length >= 2) {
+            tokens.add(stem);
+          } else {
+            tokens.add(`${stem}ま`);
+            tokens.add(`${stem}て`);
+            tokens.add(`${stem}た`);
+            tokens.add(`${stem}ない`);
+          }
+        } else if (base.endsWith('する') && base.length >= 4) {
+          tokens.add(base.slice(0, -2));
+        } else if (base.endsWith('い') && base.length >= 3 && KANJI_CHAR_RE.test(base[0])) {
+          const adjStem = base.slice(0, -1);
+          tokens.add(`${adjStem}い`);
+          tokens.add(`${adjStem}く`);
+          tokens.add(`${adjStem}かっ`);
+        }
+      } else {
+        const plainKanji = v.kanji.replace(/[〜～・（）()\s]/g, '');
+        if (plainKanji === base ? base.length >= 2 : base.length >= 3) {
+          tokens.add(base);
+        }
+      }
+    }
+  };
+
+  for (const part of v.kanji.split(/[／/,、]+/)) addClean(part, false);
+  for (const part of v.reading.split(/[／/,、]+/)) addClean(part, true);
+  return [...tokens];
+}
+
+const GRAMMAR_PATTERNS: Record<string, RegExp> = {
+  g_01: /てはいけません|ではいけません|ちゃだめ/,
+  g_02: /なければなりません|なくてはいけません|ないといけません/,
+  g_03: /なくてもいい/,
+  g_04: /てもいいですか|てもいいです|でもいいですか/,
+  g_05: /たことがあり|たことがある/,
+  g_06: /たり.*たり/,
+  g_07: /ので|から[。、\s]/,
+  g_08: /てみま|てみる|てみて/,
+  g_09: /てしまい|てしまっ|ちゃいま|ちゃった/,
+  g_10: /ほうがいい/,
+  g_11: /ておき|ておく|ておいて/,
+  g_12: /ながら/,
+  g_13: /と言ってい|っていま/,
+  g_14: /やすい|にくい/,
+  g_15: /あります|います/,
+  g_16: /[をでにへ]/,
+  g_17: /から.*まで|までに/,
+  g_18: /ています|ていま/,
+  g_19: /たいです|てほしい/,
+  g_20: /てください|ないでください/,
+  g_21: /ましょう|ませんか/,
+  g_22: /ことができ/,
+  g_23: /てから|前に/,
+  g_24: /とき[、。\s]/,
+  g_25: /たら[、。\s]|と[、。\s]/,
+  g_26: /のに|ても/,
+  g_27: /より.*ほう|一番/,
+  g_28: /と思いま|でしょうか/,
+  g_29: /てあげ|てもら|てくれ/,
+  g_30: /そうです|そう[だで]/,
+};
+
+function getQuestionTextParts(q: TryoutQuestion) {
+  const primary = [q.stemJp, ...q.options.map((o) => o.jp)].join(' ');
+  const secondary = [
+    q.stemReading || '',
+    q.passageJp || '',
+    q.noticeBox ? [q.noticeBox.title, ...q.noticeBox.lines].join(' ') : '',
+    ...(q.audioDialogue || []).map((d) => d.jp),
+  ].join(' ');
+  return { primary, full: `${primary} ${secondary}` };
+}
+
+const QUESTION_TEXT_CACHE = new Map<string, { primary: string; full: string }>();
+function getCachedQuestionText(q: TryoutQuestion) {
+  let cached = QUESTION_TEXT_CACHE.get(q.id);
+  if (!cached) {
+    cached = getQuestionTextParts(q);
+    QUESTION_TEXT_CACHE.set(q.id, cached);
+  }
+  return cached;
+}
+
+const VOCAB_TOKEN_CACHE = new Map<string, string[]>();
+function getCachedVocabTokens(v: VocabItem): string[] {
+  let cached = VOCAB_TOKEN_CACHE.get(v.id);
+  if (!cached) {
+    cached = getVocabSearchTokens(v);
+    VOCAB_TOKEN_CACHE.set(v.id, cached);
+  }
+  return cached;
+}
+
+export function getQuestionDailyConnections(
+  q: TryoutQuestion,
+  dayVocabs: VocabItem[],
+  dayKanji: KanjiItem[],
+  dayGrammar: GrammarItem[]
+): {
+  matchedVocab: VocabItem[];
+  matchedKanji: KanjiItem[];
+  matchedGrammar: GrammarItem[];
+} {
+  const { full } = getCachedQuestionText(q);
+  const matchedVocab = dayVocabs.filter((v) =>
+    getCachedVocabTokens(v).some((tok) => full.includes(tok))
+  );
+  const matchedKanji = dayKanji.filter((k) => full.includes(k.kanji));
+  const matchedGrammar = dayGrammar.filter((g) => {
+    const re = GRAMMAR_PATTERNS[g.id];
+    return re ? re.test(full) : false;
+  });
+  return { matchedVocab, matchedKanji, matchedGrammar };
+}
+
+const DAILY_SAMPLE_TARGET = 10;
+
 /**
- * Picks 4 real JFT-Basic questions per day from across Tryouts 1–5
- * matching the stage of study (early days focus on Moji/Goi/Kaiwa; mid-late mix Choukai & Dokkai).
+ * Picks at least 10 JFT-Basic questions per day from Tryouts 1–5 that directly
+ * feature today's vocabulary (plus kanji & grammar), balanced across sections
+ * and rotated across the schedule to avoid repeating the same items on consecutive days.
  */
-function pickSampleQuestions(
-  bucketIdx: number,
-  stage: 'early' | 'mid' | 'late'
+function pickDailyConnectedQuestions(
+  vocabIds: string[],
+  kanjiIds: string[],
+  grammarIds: string[],
+  stage: 'early' | 'mid' | 'late',
+  dayIndex: number,
+  usageCounts: Map<string, number>,
+  prevDayIds: Set<string>
 ): string[] {
-  const scriptQs = ALL_TRYOUT_QUESTIONS.filter((q) => q.section === 'Script & Vocabulary');
-  const convQs = ALL_TRYOUT_QUESTIONS.filter((q) => q.section === 'Conversation & Expression');
-  const listenQs = ALL_TRYOUT_QUESTIONS.filter((q) => q.section === 'Listening Comprehension');
-  const readQs = ALL_TRYOUT_QUESTIONS.filter((q) => q.section === 'Reading Comprehension');
+  const dayVocabs = vocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
+  const dayKanji = kanjiIds.map((id) => KANJI_BY_ID[id]).filter(Boolean);
+  const dayGrammar = grammarIds.map((id) => GRAMMAR_BY_ID[id]).filter(Boolean);
 
-  const pick = (arr: TryoutQuestion[], offset: number) =>
-    arr[(bucketIdx + offset) % arr.length]?.id;
+  const scored = ALL_TRYOUT_QUESTIONS.map((q, qOrder) => {
+    const { primary, full } = getCachedQuestionText(q);
+    let fullVocabHits = 0;
+    let primaryVocabHits = 0;
 
-  if (stage === 'early') {
-    return [
-      pick(scriptQs, 0),
-      pick(scriptQs, 11),
-      pick(convQs, 0),
-      pick(listenQs, 0),
-    ].filter((id): id is string => Boolean(id));
+    for (const v of dayVocabs) {
+      const toks = getCachedVocabTokens(v);
+      if (toks.some((tok) => full.includes(tok))) {
+        fullVocabHits++;
+        if (toks.some((tok) => primary.includes(tok))) primaryVocabHits++;
+      }
+    }
+
+    const kanjiHits = dayKanji.filter((k) => full.includes(k.kanji)).length;
+    const grammarHits = dayGrammar.filter((g) => {
+      const re = GRAMMAR_PATTERNS[g.id];
+      return re ? re.test(full) : false;
+    }).length;
+
+    const usedCount = usageCounts.get(q.id) ?? 0;
+    const consecutivePenalty = prevDayIds.has(q.id) ? 16 : 0;
+    const repeatPenalty = usedCount * 4 + consecutivePenalty;
+
+    const stageBonus =
+      stage === 'early' && q.section !== 'Reading Comprehension'
+        ? 1.5
+        : stage === 'late' && q.section === 'Reading Comprehension'
+          ? 1.5
+          : 0;
+
+    const score =
+      fullVocabHits * 6 +
+      primaryVocabHits * 3 +
+      Math.min(kanjiHits, 3) * 1.5 +
+      grammarHits * 2 +
+      stageBonus -
+      repeatPenalty;
+
+    // Deterministic day-seeded tie breaker
+    const tieSeed = ((qOrder * 31 + dayIndex * 17) % 97) / 1000;
+
+    return {
+      q,
+      fullVocabHits,
+      score: score + tieSeed,
+    };
+  });
+
+  const quotas: Record<TryoutQuestion['section'], number> =
+    stage === 'early'
+      ? {
+          'Script & Vocabulary': 4,
+          'Conversation & Expression': 3,
+          'Listening Comprehension': 2,
+          'Reading Comprehension': 1,
+        }
+      : {
+          'Script & Vocabulary': 3,
+          'Conversation & Expression': 3,
+          'Listening Comprehension': 2,
+          'Reading Comprehension': 2,
+        };
+
+  const chosenIds = new Set<string>();
+  const chosen: typeof scored = [];
+
+  // Pass 1: Fill balanced section quotas ONLY from questions that match today's vocab
+  (Object.keys(quotas) as TryoutQuestion['section'][]).forEach((sec) => {
+    const pool = scored
+      .filter(
+        (item) =>
+          item.q.section === sec &&
+          item.fullVocabHits > 0 &&
+          !chosenIds.has(item.q.id)
+      )
+      .sort((a, b) => b.score - a.score || b.fullVocabHits - a.fullVocabHits);
+
+    for (const item of pool.slice(0, quotas[sec])) {
+      chosen.push(item);
+      chosenIds.add(item.q.id);
+    }
+  });
+
+  // Pass 2: Top up to 10 from any section that still matches today's vocab
+  if (chosen.length < DAILY_SAMPLE_TARGET) {
+    const vocabOverflow = scored
+      .filter((item) => item.fullVocabHits > 0 && !chosenIds.has(item.q.id))
+      .sort((a, b) => b.score - a.score || b.fullVocabHits - a.fullVocabHits);
+
+    for (const item of vocabOverflow.slice(0, DAILY_SAMPLE_TARGET - chosen.length)) {
+      chosen.push(item);
+      chosenIds.add(item.q.id);
+    }
   }
-  if (stage === 'mid') {
-    return [
-      pick(scriptQs, 5),
-      pick(convQs, 4),
-      pick(listenQs, 3),
-      pick(readQs, 0),
-    ].filter((id): id is string => Boolean(id));
+
+  // Pass 3: Fallback if ever under 10 (e.g., match by kanji/grammar/stage)
+  if (chosen.length < DAILY_SAMPLE_TARGET) {
+    const rest = scored
+      .filter((item) => !chosenIds.has(item.q.id))
+      .sort((a, b) => b.score - a.score);
+
+    for (const item of rest.slice(0, DAILY_SAMPLE_TARGET - chosen.length)) {
+      chosen.push(item);
+      chosenIds.add(item.q.id);
+    }
   }
-  return [
-    pick(scriptQs, 9),
-    pick(convQs, 8),
-    pick(listenQs, 6),
-    pick(readQs, 5),
-  ].filter((id): id is string => Boolean(id));
+
+  // Order nicely by JFT section order (Moji/Goi -> Kaiwa -> Choukai -> Dokkai)
+  const sectionOrder: Record<TryoutQuestion['section'], number> = {
+    'Script & Vocabulary': 0,
+    'Conversation & Expression': 1,
+    'Listening Comprehension': 2,
+    'Reading Comprehension': 3,
+  };
+
+  chosen.sort((a, b) => sectionOrder[a.q.section] - sectionOrder[b.q.section]);
+
+  const resultIds = chosen.map((c) => c.q.id);
+  for (const id of resultIds) {
+    usageCounts.set(id, (usageCounts.get(id) ?? 0) + 1);
+  }
+  return resultIds;
 }
 
 // ============================================================================
@@ -90,7 +345,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 65,
     grammarIds: ['g_15', 'g_16'],
     stage: 'early',
-    extraTasks: ['Dengarkan audio seluruh kotoba waktu & angka hari ini', 'Kerjakan 4 contoh soal pengenalan kanji & partikel dasar'],
+    extraTasks: ['Dengarkan audio seluruh kotoba waktu & angka hari ini', 'Kerjakan 10 contoh soal terhubung pengenalan kanji & partikel dasar'],
   },
   {
     phase: 'Fase 1 · Fondasi A1 Kilat',
@@ -108,7 +363,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 65,
     grammarIds: ['g_19', 'g_21'],
     stage: 'early',
-    extraTasks: ['Uji 10 kata sifat harian lewat Quiz Kotoba', 'Latih 4 contoh soal percakapan ajakan'],
+    extraTasks: ['Uji 10 kata sifat harian lewat Quiz Kotoba', 'Latih 10 contoh soal terhubung percakapan & kotoba hari ini'],
   },
   {
     phase: 'Fase 1 · Fondasi A1 Kilat',
@@ -126,7 +381,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 70,
     grammarIds: ['g_23', 'g_24'],
     stage: 'early',
-    extraTasks: ['Review seluruh pola A1 (Hari 1–5) di Grammar Studio', 'Latih 4 contoh soal Choukai & Moji/Goi'],
+    extraTasks: ['Review seluruh pola A1 (Hari 1–5) di Grammar Studio', 'Latih 10 contoh soal Choukai, Kaiwa & Moji/Goi terhubung'],
   },
   {
     phase: 'Fase 1 · Fondasi A1 Kilat',
@@ -156,7 +411,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 70,
     grammarIds: ['g_03', 'g_04'],
     stage: 'mid',
-    extraTasks: ['Dengarkan contoh audio dialog meminta izin kerja', 'Kerjakan 4 contoh soal membaca memo klinik/toko'],
+    extraTasks: ['Dengarkan contoh audio dialog meminta izin kerja', 'Kerjakan 10 contoh soal terhubung termasuk membaca memo klinik/toko'],
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
@@ -165,7 +420,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 70,
     grammarIds: ['g_05', 'g_06'],
     stage: 'mid',
-    extraTasks: ['Drill 10 kotoba kategori Health & Safety dan Shopping', 'Selesaikan 4 contoh soal percakapan klinik & kasir'],
+    extraTasks: ['Drill 10 kotoba kategori Health & Safety dan Shopping', 'Selesaikan 10 contoh soal terhubung percakapan klinik & kasir'],
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
@@ -184,7 +439,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 75,
     grammarIds: ['g_08', 'g_09', 'g_25'],
     stage: 'mid',
-    extraTasks: ['Review kartu SM-2 kotoba yang jatuh tempo hari ini', 'Kerjakan 4 contoh soal syarat & petunjuk arah'],
+    extraTasks: ['Review kartu SM-2 kotoba yang jatuh tempo hari ini', 'Kerjakan 10 contoh soal terhubung syarat & petunjuk arah'],
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
@@ -193,7 +448,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 75,
     grammarIds: ['g_10', 'g_11'],
     stage: 'mid',
-    extraTasks: ['Hafalkan istilah stasiun (改札・乗り換え・特急)', 'Latih 4 contoh soal pengumuman kereta & bus'],
+    extraTasks: ['Hafalkan istilah stasiun (改札・乗り換え・特急)', 'Latih 10 contoh soal terhubung termasuk pengumuman kereta & bus'],
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
@@ -223,7 +478,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 75,
     grammarIds: ['g_27', 'g_28', 'g_29'],
     stage: 'late',
-    extraTasks: ['Tuntaskan seluruh sisa Kanji A2 dengan Kanji SRS', 'Kerjakan 4 contoh soal dialog kerja & berita'],
+    extraTasks: ['Tuntaskan seluruh sisa Kanji A2 dengan Kanji SRS', 'Kerjakan 10 contoh soal terhubung dialog kerja & berita'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
@@ -242,7 +497,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 70,
     grammarIds: ['g_14', 'g_29'],
     stage: 'late',
-    extraTasks: ['Habiskan antrean Review Due kotoba & kanji hari ini', 'Kerjakan 4 contoh soal rambu & label makanan'],
+    extraTasks: ['Habiskan antrean Review Due kotoba & kanji hari ini', 'Kerjakan 10 contoh soal terhubung rambu & label makanan'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
@@ -251,7 +506,7 @@ const PLAN_20_META: Plan20Meta[] = [
     minutes: 70,
     grammarIds: ['g_28', 'g_30'],
     stage: 'late',
-    extraTasks: ['Uji 10 soal Grammar Drill secara acak', 'Latih 4 contoh soal Choukai dengan batas putar audio 2x'],
+    extraTasks: ['Uji 10 soal Grammar Drill secara acak', 'Latih 10 contoh soal terhubung termasuk Choukai batas putar audio 2x'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
@@ -266,13 +521,16 @@ const PLAN_20_META: Plan20Meta[] = [
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
     title: 'Hari 20 — Review Kesalahan, Bookmark & Kesiapan Hari-H',
-    focusSummary: 'Tinjau ulang seluruh item yang di-bookmark, periksa metrik Progress Analytics, dan latih 4 soal pemanasan ringan.',
+    focusSummary: 'Tinjau ulang seluruh item yang di-bookmark, periksa metrik Progress Analytics, dan latih 10 soal pemanasan ringan.',
     minutes: 50,
     grammarIds: ['g_01', 'g_15', 'g_25'],
     stage: 'late',
     extraTasks: ['Buka halaman Progress & tinjau soal salah dari Tryout 1–5', 'Istirahat cukup sebelum hari ujian resmi JFT-Basic'],
   },
 ];
+
+const track20Usage = new Map<string, number>();
+let prevTrack20Ids = new Set<string>();
 
 export const SCHEDULE_20_DAYS: ScheduleDay[] = PLAN_20_META.map((meta, idx) => {
   // Distribute all 680 vocab across days 1..18; days 19..20 use high-value review slice
@@ -287,6 +545,17 @@ export const SCHEDULE_20_DAYS: ScheduleDay[] = PLAN_20_META.map((meta, idx) => {
       ? chunkIds(KANJI_ORDERED, idx, 18)
       : KANJI_ORDERED.slice(-20).map((k) => k.id);
 
+  const sampleQuestionIds = pickDailyConnectedQuestions(
+    vocabIds,
+    kanjiIds,
+    meta.grammarIds,
+    meta.stage,
+    idx,
+    track20Usage,
+    prevTrack20Ids
+  );
+  prevTrack20Ids = new Set(sampleQuestionIds);
+
   return {
     id: `20d-${idx + 1}`,
     track: '20d',
@@ -298,7 +567,7 @@ export const SCHEDULE_20_DAYS: ScheduleDay[] = PLAN_20_META.map((meta, idx) => {
     vocabIds,
     kanjiIds,
     grammarIds: meta.grammarIds,
-    sampleQuestionIds: pickSampleQuestions(idx * 2, meta.stage),
+    sampleQuestionIds,
     recommendedTryoutId: meta.tryoutId,
     checklistTasks: [
       `Pelajari & review ${vocabIds.length} kotoba hari ini (SRS / Quiz)`,
@@ -353,7 +622,7 @@ const PLAN_30_META: Plan30Meta[] = [
     kanaTarget: { script: 'hiragana', group: 'dakuten', label: 'Hiragana Dakuten (25 Huruf)' },
     grammarIds: ['g_16'],
     stage: 'early',
-    extraTasks: ['Bedakan bunyi ka/ga, sa/za, ha/ba/pa lewat audio', 'Latih 4 contoh soal kosakata sederhana'],
+    extraTasks: ['Bedakan bunyi ka/ga, sa/za, ha/ba/pa lewat audio', 'Latih 10 contoh soal terhubung kosakata sederhana'],
   },
   {
     phase: 'Fase 1 · Kuasai Hiragana & Katakana',
@@ -413,7 +682,7 @@ const PLAN_30_META: Plan30Meta[] = [
     kanaTarget: { script: 'mixed', group: 'all', label: 'Pemantapan Bacaan Kana + Kanji Waktu' },
     grammarIds: ['g_16', 'g_19'],
     stage: 'early',
-    extraTasks: ['Gunakan Kanji SRS untuk 12 kanji pertama', 'Kerjakan 4 contoh soal membaca jam & tanggal'],
+    extraTasks: ['Gunakan Kanji SRS untuk 12 kanji pertama', 'Kerjakan 10 contoh soal terhubung membaca jam & tanggal'],
   },
   {
     phase: 'Fase 1 · Kuasai Hiragana & Katakana',
@@ -423,7 +692,7 @@ const PLAN_30_META: Plan30Meta[] = [
     kanaTarget: { script: 'mixed', group: 'all', label: 'Evaluasi Akhir Hiragana & Katakana' },
     grammarIds: ['g_20', 'g_21'],
     stage: 'early',
-    extraTasks: ['Pastikan Romaji: Off dan baca hanya dengan Furigana', 'Kerjakan 4 contoh soal perintah & ajakan'],
+    extraTasks: ['Pastikan Romaji: Off dan baca hanya dengan Furigana', 'Kerjakan 10 contoh soal terhubung perintah & ajakan'],
   },
 
   // Fase 2: Fondasi A1 ke A2 & Tryout 1–2 (Hari 11–20)
@@ -443,7 +712,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 65,
     grammarIds: ['g_23'],
     stage: 'early',
-    extraTasks: ['Pelajari kanji kerja harian dengan Kanji SRS', 'Jawab 4 contoh soal urutan instruksi'],
+    extraTasks: ['Pelajari kanji kerja harian dengan Kanji SRS', 'Jawab 10 contoh soal terhubung urutan instruksi'],
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
@@ -452,7 +721,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 65,
     grammarIds: ['g_24'],
     stage: 'early',
-    extraTasks: ['Latih Quiz Kotoba kategori Daily Verbs & Adjectives', 'Dengarkan 2 contoh soal Choukai perbandingan'],
+    extraTasks: ['Latih Quiz Kotoba kategori Daily Verbs & Adjectives', 'Kerjakan 10 contoh soal terhubung termasuk Choukai perbandingan'],
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
@@ -461,7 +730,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 70,
     grammarIds: ['g_01', 'g_02'],
     stage: 'mid',
-    extraTasks: ['Hafalkan tanda larangan (立入禁止・撮影禁止)', 'Kerjakan 4 contoh soal membaca rambu'],
+    extraTasks: ['Hafalkan tanda larangan (立入禁止・撮影禁止)', 'Kerjakan 10 contoh soal terhubung termasuk membaca rambu'],
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
@@ -489,7 +758,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 70,
     grammarIds: ['g_05', 'g_06'],
     stage: 'mid',
-    extraTasks: ['Drill kotoba Shopping & Dining', 'Kerjakan 4 contoh soal percakapan toko & kasir'],
+    extraTasks: ['Drill kotoba Shopping & Dining', 'Kerjakan 10 contoh soal terhubung percakapan toko & kasir'],
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
@@ -498,7 +767,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 70,
     grammarIds: ['g_08', 'g_25'],
     stage: 'mid',
-    extraTasks: ['Dengarkan audio kotoba Health & Safety', 'Kerjakan 4 contoh soal dialog klinik & aturan obat'],
+    extraTasks: ['Dengarkan audio kotoba Health & Safety', 'Kerjakan 10 contoh soal terhubung dialog klinik & aturan obat'],
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
@@ -528,7 +797,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 70,
     grammarIds: ['g_10', 'g_11'],
     stage: 'late',
-    extraTasks: ['Baca contoh memo aturan apartemen', 'Kerjakan 4 contoh soal Daily Life'],
+    extraTasks: ['Baca contoh memo aturan apartemen', 'Kerjakan 10 contoh soal terhubung Daily Life'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
@@ -537,7 +806,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 70,
     grammarIds: ['g_12', 'g_13'],
     stage: 'late',
-    extraTasks: ['Pelajari kanji Transportasi & Arah', 'Kerjakan 4 contoh soal petunjuk jalan & stasiun'],
+    extraTasks: ['Pelajari kanji Transportasi & Arah', 'Kerjakan 10 contoh soal terhubung petunjuk jalan & stasiun'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
@@ -574,7 +843,7 @@ const PLAN_30_META: Plan30Meta[] = [
     minutes: 65,
     grammarIds: ['g_14'],
     stage: 'late',
-    extraTasks: ['Kerjakan 4 contoh soal audio Choukai tanpa lihat transkrip dulu', 'Catat kata kunci jebakan listening (waktu & perubahan)'],
+    extraTasks: ['Kerjakan 10 contoh soal terhubung termasuk audio Choukai tanpa lihat transkrip dulu', 'Catat kata kunci jebakan listening (waktu & perubahan)'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
@@ -618,6 +887,9 @@ const PLAN_30_META: Plan30Meta[] = [
 
 // Days 1..7 cover 15 foundational A1 words/day (105 words); Days 8..28 distribute remaining 575 words across 21 buckets -> total 680/680!
 // Days 8..28 distribute all 250 kanji across 21 buckets -> total 250/250!
+const track30Usage = new Map<string, number>();
+let prevTrack30Ids = new Set<string>();
+
 export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
   const earlyVocabSlice = VOCAB_ORDERED.slice(0, 105);
   const mainVocabSlice = VOCAB_ORDERED.slice(105);
@@ -638,6 +910,17 @@ export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
     kanjiIds = KANJI_ORDERED.slice(-20).map((k) => k.id);
   }
 
+  const sampleQuestionIds = pickDailyConnectedQuestions(
+    vocabIds,
+    kanjiIds,
+    meta.grammarIds,
+    meta.stage,
+    idx + 3,
+    track30Usage,
+    prevTrack30Ids
+  );
+  prevTrack30Ids = new Set(sampleQuestionIds);
+
   return {
     id: `30d-${idx + 1}`,
     track: '30d',
@@ -650,7 +933,7 @@ export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
     vocabIds,
     kanjiIds,
     grammarIds: meta.grammarIds,
-    sampleQuestionIds: pickSampleQuestions(idx + 3, meta.stage),
+    sampleQuestionIds,
     recommendedTryoutId: meta.tryoutId,
     checklistTasks: [
       ...(meta.kanaTarget ? [`Latih ${meta.kanaTarget.label}`] : []),
