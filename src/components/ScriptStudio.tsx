@@ -27,6 +27,11 @@ import { SessionFeedbackCard } from './SessionFeedbackCard';
 export type ScriptSubMode = 'hiragana' | 'katakana' | 'kanji' | 'kanji-srs' | 'drill';
 
 interface ScriptStudioProps {
+  initialMode?: ScriptSubMode;
+  initialKanaGroup?: KanaGroupFilter;
+  initialDrillKind?: DrillKind;
+  focusKanjiIds?: string[];
+  focusNonce?: number;
   srsMap: Record<string, SRSState>;
   bookmarks: string[];
   showRomaji: boolean;
@@ -37,8 +42,8 @@ interface ScriptStudioProps {
   onBackToOverview: () => void;
 }
 
-type KanaGroupFilter = 'all' | 'gojuon' | 'dakuten' | 'yoon';
-type DrillKind = 'hiragana' | 'katakana' | 'mixed-kana' | 'kanji';
+export type KanaGroupFilter = 'all' | 'gojuon' | 'dakuten' | 'yoon';
+export type DrillKind = 'hiragana' | 'katakana' | 'mixed-kana' | 'kanji';
 
 interface ScriptQuizItem {
   id: string;
@@ -122,6 +127,11 @@ function buildScriptQuiz(kind: DrillKind, srsMap: Record<string, SRSState>): Scr
 }
 
 export const ScriptStudio: React.FC<ScriptStudioProps> = ({
+  initialMode = 'hiragana',
+  initialKanaGroup = 'all',
+  initialDrillKind = 'hiragana',
+  focusKanjiIds,
+  focusNonce = 0,
   srsMap,
   bookmarks,
   showRomaji,
@@ -131,11 +141,11 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   onFocusModeChange,
   onBackToOverview,
 }) => {
-  const [mode, setMode] = useState<ScriptSubMode>('hiragana');
+  const [mode, setMode] = useState<ScriptSubMode>(initialMode);
   const { speak, activeKey } = useJapaneseAudio();
 
   // Kana explorer state
-  const [kanaGroup, setKanaGroup] = useState<KanaGroupFilter>('all');
+  const [kanaGroup, setKanaGroup] = useState<KanaGroupFilter>(initialKanaGroup);
   const [selectedKana, setSelectedKana] = useState<KanaChar>(HIRAGANA_DATA[0]);
 
   const activeKanaDataset = mode === 'katakana' ? KATAKANA_DATA : HIRAGANA_DATA;
@@ -258,6 +268,28 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
     },
     [drillKind, onFocusModeChange, srsMap]
   );
+
+  React.useEffect(() => {
+    if (focusNonce > 0) {
+      setMode(initialMode);
+      setKanaGroup(initialKanaGroup);
+      if (initialMode === 'katakana') {
+        onFocusModeChange(false);
+        setSelectedKana(KATAKANA_DATA[0]);
+      } else if (initialMode === 'hiragana') {
+        onFocusModeChange(false);
+        setSelectedKana(HIRAGANA_DATA[0]);
+      } else if (initialMode === 'kanji') {
+        onFocusModeChange(false);
+        if (focusKanjiIds?.length) setSelectedKanjiId(focusKanjiIds[0]);
+      } else if (initialMode === 'kanji-srs') {
+        startKanjiSrs(focusKanjiIds);
+      } else if (initialMode === 'drill') {
+        startDrill(initialDrillKind);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNonce]);
 
   const switchMode = (next: ScriptSubMode) => {
     setMode(next);

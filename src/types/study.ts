@@ -202,11 +202,41 @@ export interface SessionRecord {
   updatedAt: number;
 }
 
+export type ScheduleTrackId = '20d' | '30d';
+
+export interface ScheduleDay {
+  id: string;
+  track: ScheduleTrackId;
+  dayNumber: number;
+  phase: string;
+  title: string;
+  focusSummary: string;
+  estimatedMinutes: number;
+  kanaTarget?: {
+    script: 'hiragana' | 'katakana' | 'mixed';
+    group: 'all' | 'gojuon' | 'dakuten' | 'yoon';
+    label: string;
+  };
+  vocabIds: string[];
+  kanjiIds: string[];
+  grammarIds: string[];
+  sampleQuestionIds: string[];
+  recommendedTryoutId?:
+    | 'tryout-jft-1'
+    | 'tryout-jft-2'
+    | 'tryout-jft-3'
+    | 'tryout-jft-4'
+    | 'tryout-jft-5';
+  checklistTasks: string[];
+}
+
 export interface UserPreferences {
   theme: ThemeMode;
   showFurigana: boolean;
   showRomaji: boolean;
   dailyGoal: number;
+  scheduleTrack?: ScheduleTrackId;
+  completedScheduleDays?: string[];
   updatedAt: number;
 }
 

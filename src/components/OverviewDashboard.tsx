@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   ClipboardCheck,
   GraduationCap,
   Languages,
@@ -10,10 +11,11 @@ import {
 } from 'lucide-react';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { HIRAGANA_DATA, KANJI_250_DATA, KATAKANA_DATA } from '../data/scriptData';
+import { SCHEDULE_TRACKS } from '../data/studyScheduleData';
 import { isTryoutSession, TRYOUT_EXAMS } from '../data/tryoutsIndex';
 import { VOCAB_DATA } from '../data/vocabData';
 import { getMasteryTier, isDue } from '../lib/srs';
-import { SessionRecord, SRSState } from '../types/study';
+import { ScheduleTrackId, SessionRecord, SRSState } from '../types/study';
 import { AppSection } from './TopNav';
 
 interface OverviewDashboardProps {
@@ -22,11 +24,14 @@ interface OverviewDashboardProps {
   dailyGoal: number;
   reviewedToday: number;
   streak: number;
+  scheduleTrack: ScheduleTrackId;
+  completedScheduleDays: string[];
   onNavigate: (section: AppSection) => void;
   onStartDailyReview: () => void;
   onStartVocabQuiz: () => void;
   onStartGrammarDrill: () => void;
   onStartTryout: () => void;
+  onOpenScheduleTrack: (track: ScheduleTrackId) => void;
 }
 
 export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
@@ -35,11 +40,14 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   dailyGoal,
   reviewedToday,
   streak,
+  scheduleTrack,
+  completedScheduleDays,
   onNavigate,
   onStartDailyReview,
   onStartVocabQuiz,
   onStartGrammarDrill,
   onStartTryout,
+  onOpenScheduleTrack,
 }) => {
   const now = Date.now();
   const dueVocabCount = VOCAB_DATA.filter((v) => isDue(srsMap[v.id], now)).length;
@@ -99,6 +107,14 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             >
               Launch Tryout Center ({TRYOUT_EXAMS.length} Exams)
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('schedule')}
+              className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <CalendarDays className="h-4 w-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+              <span>Jadwal 20 & 30 Hari</span>
+            </button>
           </div>
         </div>
 
@@ -154,6 +170,50 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
               </dd>
             </div>
           </dl>
+        </div>
+      </section>
+
+      {/* Structured 20-Day & 30-Day Roadmap Strip */}
+      <section aria-labelledby="schedule-strip-heading" className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+              Jadwal Belajar Terpandu · Terhubung ke Kotoba, Kanji, Tata Bahasa & Contoh Soal
+            </p>
+            <h2 id="schedule-strip-heading" className="mt-1 font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
+              Pilih Jalur Persiapan JFT-Basic A2 Anda
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(['20d', '30d'] as ScheduleTrackId[]).map((trackId) => {
+              const t = SCHEDULE_TRACKS[trackId];
+              const done = t.days.filter((d) => completedScheduleDays.includes(d.id)).length;
+              const isCurrent = scheduleTrack === trackId;
+              return (
+                <button
+                  key={trackId}
+                  type="button"
+                  onClick={() => onOpenScheduleTrack(trackId)}
+                  className={`flex items-center gap-3 rounded-lg border px-4 py-2.5 text-left transition-colors ${
+                    isCurrent
+                      ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/30'
+                      : 'border-stone-200 bg-[#FAF9F6] hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70'
+                  }`}
+                >
+                  <div>
+                    <div className="text-xs font-bold text-stone-900 dark:text-zinc-100">
+                      {t.label} · {t.subtitle}
+                    </div>
+                    <div className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
+                      {done}/{t.days.length} hari selesai
+                    </div>
+                  </div>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

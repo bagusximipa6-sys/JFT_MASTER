@@ -21,6 +21,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   showFurigana: true,
   showRomaji: false,
   dailyGoal: 20,
+  scheduleTrack: '20d',
+  completedScheduleDays: [],
   updatedAt: 0,
 };
 
@@ -229,10 +231,21 @@ export function mergeSnapshots(
     new Set([...(local.bookmarks || []), ...(incoming.bookmarks || [])])
   );
 
-  const mergedPrefs =
+  const newerPrefs =
     (incoming.preferences?.updatedAt ?? 0) > (local.preferences?.updatedAt ?? 0)
       ? incoming.preferences
       : local.preferences;
+  const mergedScheduleDays = Array.from(
+    new Set([
+      ...(local.preferences?.completedScheduleDays || []),
+      ...(incoming.preferences?.completedScheduleDays || []),
+    ])
+  );
+  const mergedPrefs: UserPreferences = {
+    ...DEFAULT_PREFERENCES,
+    ...newerPrefs,
+    completedScheduleDays: mergedScheduleDays,
+  };
 
   return {
     version: 1,

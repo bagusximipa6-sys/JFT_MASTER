@@ -1,6 +1,13 @@
 import React from 'react';
 
-export type AppSection = 'overview' | 'scripts' | 'vocabulary' | 'grammar' | 'tryout' | 'progress';
+export type AppSection =
+  | 'overview'
+  | 'schedule'
+  | 'scripts'
+  | 'vocabulary'
+  | 'grammar'
+  | 'tryout'
+  | 'progress';
 
 interface TopNavProps {
   activeSection: AppSection;

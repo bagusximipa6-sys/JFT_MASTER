@@ -23,6 +23,9 @@ export type GrammarSubMode = 'reference' | 'drill';
 
 interface GrammarStudioProps {
   initialMode?: GrammarSubMode;
+  initialGrammarId?: string;
+  focusGrammarIds?: string[];
+  focusNonce?: number;
   srsMap: Record<string, SRSState>;
   bookmarks: string[];
   showFurigana: boolean;
@@ -74,6 +77,9 @@ function buildGrammarDrill(
 
 export const GrammarStudio: React.FC<GrammarStudioProps> = ({
   initialMode = 'reference',
+  initialGrammarId,
+  focusGrammarIds,
+  focusNonce = 0,
   srsMap,
   bookmarks,
   showFurigana,
@@ -93,8 +99,18 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
   // ========== REFERENCE MODE STATE ==========
   const [catFilter, setCatFilter] = useState<'All' | GrammarCategory>('All');
   const [levelFilter, setLevelFilter] = useState<'All' | 'A1' | 'A2'>('All');
-  const [selectedGrammarId, setSelectedGrammarId] = useState<string>(GRAMMAR_DATA[0].id);
+  const [selectedGrammarId, setSelectedGrammarId] = useState<string>(
+    initialGrammarId ?? GRAMMAR_DATA[0].id
+  );
   const [inlineCheckAnswer, setInlineCheckAnswer] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (focusNonce > 0) {
+      setCatFilter('All');
+      setLevelFilter('All');
+      if (initialGrammarId) setSelectedGrammarId(initialGrammarId);
+    }
+  }, [focusNonce, initialGrammarId]);
 
   const filteredPatterns = useMemo(() => {
     return GRAMMAR_DATA.filter((g) => {
@@ -131,13 +147,21 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
   );
 
   useEffect(() => {
+    if (focusNonce > 0 && initialMode === 'drill') {
+      setMode('drill');
+      startDrill(focusGrammarIds);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNonce]);
+
+  useEffect(() => {
     if (mode === 'drill' && drillItems.length === 0 && !completedSession) {
-      startDrill();
+      startDrill(focusGrammarIds);
     }
     if (mode === 'reference') {
       onFocusModeChange(false);
     }
-  }, [completedSession, drillItems.length, mode, onFocusModeChange, startDrill]);
+  }, [completedSession, drillItems.length, focusGrammarIds, mode, onFocusModeChange, startDrill]);
 
   const currentDrill = drillItems[drillIndex];
 

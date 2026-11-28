@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { BarChart3, Cloud, CloudOff, Download, Eye, Moon, RefreshCw, Sun } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarDays,
+  Cloud,
+  CloudOff,
+  Download,
+  Eye,
+  Moon,
+  RefreshCw,
+  Sun,
+} from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { ThemeMode } from '../types/study';
 import { AppSection } from './TopNav';
@@ -17,6 +27,7 @@ interface WorkspaceBarProps {
   lastSyncedAt: number;
   onOpenSyncDrawer: () => void;
   activeSection: AppSection;
+  onOpenSchedule: () => void;
   onOpenProgress: () => void;
   focusMode?: boolean;
 }
@@ -34,6 +45,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
   lastSyncedAt,
   onOpenSyncDrawer,
   activeSection,
+  onOpenSchedule,
   onOpenProgress,
   focusMode = false,
 }) => {
@@ -88,8 +100,21 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             </button>
           </div>
 
-          {/* Right: Progress, Offline Sync, Theme Toggle, PWA Install */}
+          {/* Right: Schedule, Progress, Offline Sync, Theme Toggle, PWA Install */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenSchedule}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                activeSection === 'schedule'
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-800 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
+                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Jadwal 20/30h</span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenProgress}

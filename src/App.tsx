@@ -3,7 +3,13 @@ import { GrammarStudio, GrammarSubMode } from './components/GrammarStudio';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OverviewDashboard } from './components/OverviewDashboard';
 import { ProgressAnalytics } from './components/ProgressAnalytics';
-import { ScriptStudio } from './components/ScriptStudio';
+import {
+  DrillKind,
+  KanaGroupFilter,
+  ScriptStudio,
+  ScriptSubMode,
+} from './components/ScriptStudio';
+import { StudySchedule } from './components/StudySchedule';
 import { SyncDrawer } from './components/SyncDrawer';
 import { AppSection, TopNav } from './components/TopNav';
 import { TryoutJft2 } from './components/TryoutJft2';
@@ -11,9 +17,11 @@ import { VocabSubMode, VocabularyStudio } from './components/VocabularyStudio';
 import { WorkspaceBar } from './components/WorkspaceBar';
 import { GRAMMAR_DATA } from './data/grammarData';
 import { KANJI_250_DATA } from './data/scriptData';
+import { TryoutExamConfig } from './data/tryoutsIndex';
 import { VOCAB_DATA } from './data/vocabData';
 import { useStudyStore } from './hooks/useStudyStore';
 import { isDue } from './lib/srs';
+import { ScheduleTrackId } from './types/study';
 
 export default function App() {
   const {
@@ -38,9 +46,37 @@ export default function App() {
 
   const [activeSection, setActiveSection] = useState<AppSection>('overview');
   const [vocabMode, setVocabMode] = useState<VocabSubMode>('srs');
+  const [vocabFocus, setVocabFocus] = useState<{
+    ids?: string[];
+    label?: string;
+    nonce: number;
+  }>({ nonce: 0 });
+
+  const [scriptTarget, setScriptTarget] = useState<{
+    mode: ScriptSubMode;
+    kanaGroup?: KanaGroupFilter;
+    drillKind?: DrillKind;
+    kanjiIds?: string[];
+    nonce: number;
+  }>({ mode: 'hiragana', nonce: 0 });
+
   const [grammarMode, setGrammarMode] = useState<GrammarSubMode>('reference');
+  const [grammarTarget, setGrammarTarget] = useState<{
+    grammarId?: string;
+    drillIds?: string[];
+    nonce: number;
+  }>({ nonce: 0 });
+
+  const [tryoutTarget, setTryoutTarget] = useState<{
+    examId?: TryoutExamConfig['id'];
+    nonce: number;
+  }>({ nonce: 0 });
+
   const [focusMode, setFocusMode] = useState(false);
   const [syncDrawerOpen, setSyncDrawerOpen] = useState(false);
+
+  const scheduleTrack: ScheduleTrackId = snapshot.preferences.scheduleTrack ?? '20d';
+  const completedScheduleDays = snapshot.preferences.completedScheduleDays ?? [];
 
   const dueCount = useMemo(() => {
     const now = Date.now();
@@ -56,8 +92,17 @@ export default function App() {
   };
 
   const handleStartDailyReview = () => {
+    setVocabFocus({ ids: undefined, label: undefined, nonce: Date.now() });
     setVocabMode('srs');
     setActiveSection('vocabulary');
+  };
+
+  const handleToggleScheduleDay = (dayId: string) => {
+    const exists = completedScheduleDays.includes(dayId);
+    const next = exists
+      ? completedScheduleDays.filter((id) => id !== dayId)
+      : [...completedScheduleDays, dayId];
+    updatePreferences({ completedScheduleDays: next });
   };
 
   if (!isLoaded) {
@@ -95,6 +140,7 @@ export default function App() {
         lastSyncedAt={lastSyncedAt}
         onOpenSyncDrawer={() => setSyncDrawerOpen(true)}
         activeSection={activeSection}
+        onOpenSchedule={() => handleNavigate('schedule')}
         onOpenProgress={() => handleNavigate('progress')}
         focusMode={focusMode}
       />
@@ -107,22 +153,66 @@ export default function App() {
             dailyGoal={snapshot.preferences.dailyGoal}
             reviewedToday={todayStats.reviewedToday}
             streak={todayStats.streak}
+            scheduleTrack={scheduleTrack}
+            completedScheduleDays={completedScheduleDays}
             onNavigate={handleNavigate}
             onStartDailyReview={handleStartDailyReview}
             onStartVocabQuiz={() => {
+              setVocabFocus({ ids: undefined, label: undefined, nonce: Date.now() });
               setVocabMode('quiz');
               setActiveSection('vocabulary');
             }}
             onStartGrammarDrill={() => {
               setGrammarMode('drill');
+              setGrammarTarget({ grammarId: undefined, drillIds: undefined, nonce: Date.now() });
               setActiveSection('grammar');
             }}
             onStartTryout={() => setActiveSection('tryout')}
+            onOpenScheduleTrack={(track) => {
+              updatePreferences({ scheduleTrack: track });
+              handleNavigate('schedule');
+            }}
+          />
+        )}
+
+        {activeSection === 'schedule' && (
+          <StudySchedule
+            activeTrack={scheduleTrack}
+            completedDayIds={completedScheduleDays}
+            srsMap={srsMap}
+            sessions={snapshot.sessions}
+            showFurigana={snapshot.preferences.showFurigana}
+            showRomaji={snapshot.preferences.showRomaji}
+            onChangeTrack={(track) => updatePreferences({ scheduleTrack: track })}
+            onToggleDayComplete={handleToggleScheduleDay}
+            onLaunchVocab={(mode, ids, label) => {
+              setVocabMode(mode);
+              setVocabFocus({ ids, label, nonce: Date.now() });
+              setActiveSection('vocabulary');
+            }}
+            onLaunchScript={(opts) => {
+              setScriptTarget({ ...opts, nonce: Date.now() });
+              setActiveSection('scripts');
+            }}
+            onLaunchGrammar={(mode, grammarId, drillIds) => {
+              setGrammarMode(mode);
+              setGrammarTarget({ grammarId, drillIds, nonce: Date.now() });
+              setActiveSection('grammar');
+            }}
+            onLaunchTryout={(examId) => {
+              setTryoutTarget({ examId, nonce: Date.now() });
+              setActiveSection('tryout');
+            }}
           />
         )}
 
         {activeSection === 'scripts' && (
           <ScriptStudio
+            initialMode={scriptTarget.mode}
+            initialKanaGroup={scriptTarget.kanaGroup}
+            initialDrillKind={scriptTarget.drillKind}
+            focusKanjiIds={scriptTarget.kanjiIds}
+            focusNonce={scriptTarget.nonce}
             srsMap={srsMap}
             bookmarks={snapshot.bookmarks}
             showRomaji={snapshot.preferences.showRomaji}
@@ -137,6 +227,12 @@ export default function App() {
         {activeSection === 'vocabulary' && (
           <VocabularyStudio
             initialMode={vocabMode}
+            focusIds={vocabFocus.ids}
+            focusLabel={vocabFocus.label}
+            focusNonce={vocabFocus.nonce}
+            onClearFocus={() =>
+              setVocabFocus({ ids: undefined, label: undefined, nonce: Date.now() })
+            }
             srsMap={srsMap}
             bookmarks={snapshot.bookmarks}
             showFurigana={snapshot.preferences.showFurigana}
@@ -152,6 +248,9 @@ export default function App() {
         {activeSection === 'grammar' && (
           <GrammarStudio
             initialMode={grammarMode}
+            initialGrammarId={grammarTarget.grammarId}
+            focusGrammarIds={grammarTarget.drillIds}
+            focusNonce={grammarTarget.nonce}
             srsMap={srsMap}
             bookmarks={snapshot.bookmarks}
             showFurigana={snapshot.preferences.showFurigana}
@@ -165,6 +264,8 @@ export default function App() {
 
         {activeSection === 'tryout' && (
           <TryoutJft2
+            initialExamId={tryoutTarget.examId}
+            focusNonce={tryoutTarget.nonce}
             showFurigana={snapshot.preferences.showFurigana}
             sessions={snapshot.sessions}
             onSaveSession={saveSession}

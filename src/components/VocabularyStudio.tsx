@@ -29,6 +29,10 @@ export type VocabSubMode = 'srs' | 'quiz' | 'browse';
 
 interface VocabularyStudioProps {
   initialMode?: VocabSubMode;
+  focusIds?: string[];
+  focusLabel?: string;
+  focusNonce?: number;
+  onClearFocus?: () => void;
   srsMap: Record<string, SRSState>;
   bookmarks: string[];
   showFurigana: boolean;
@@ -95,6 +99,10 @@ function buildVocabQuiz(
 
 export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
   initialMode = 'srs',
+  focusIds,
+  focusLabel,
+  focusNonce = 0,
+  onClearFocus,
   srsMap,
   bookmarks,
   showFurigana,
@@ -126,13 +134,14 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
   const startSrsDeck = useCallback(
     (onlyIds?: string[]) => {
       const now = Date.now();
-      let candidates = onlyIds?.length
-        ? VOCAB_DATA.filter((v) => onlyIds.includes(v.id))
+      const targetIds = onlyIds?.length ? onlyIds : focusIds?.length ? focusIds : undefined;
+      let candidates = targetIds?.length
+        ? VOCAB_DATA.filter((v) => targetIds.includes(v.id))
         : VOCAB_DATA.filter((v) => isDue(srsMap[v.id], now));
 
       if (candidates.length === 0) {
-        candidates = [...VOCAB_DATA].slice(0, 12);
-      } else {
+        candidates = [...VOCAB_DATA].slice(0, 15);
+      } else if (!targetIds?.length) {
         candidates = candidates.slice(0, 15);
       }
       setSrsQueue(candidates);
@@ -143,7 +152,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       setSrsCompletedSession(null);
       onFocusModeChange(true);
     },
-    [onFocusModeChange, srsMap]
+    [focusIds, onFocusModeChange, srsMap]
   );
 
   useEffect(() => {
@@ -229,7 +238,8 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
 
   const startQuiz = useCallback(
     (onlyIds?: string[], cat: 'All' | VocabCategory = quizCategory) => {
-      setQuizQuestions(buildVocabQuiz(srsMap, onlyIds, cat));
+      const targetIds = onlyIds?.length ? onlyIds : focusIds?.length ? focusIds : undefined;
+      setQuizQuestions(buildVocabQuiz(srsMap, targetIds, cat));
       setQuizIndex(0);
       setQuizSelectedOption(null);
       setQuizStartedAt(Date.now());
@@ -237,8 +247,18 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       setQuizCompletedSession(null);
       onFocusModeChange(true);
     },
-    [onFocusModeChange, quizCategory, srsMap]
+    [focusIds, onFocusModeChange, quizCategory, srsMap]
   );
+
+  useEffect(() => {
+    if (focusNonce > 0) {
+      setMode(initialMode);
+      if (initialMode === 'srs') startSrsDeck(focusIds);
+      else if (initialMode === 'quiz') startQuiz(focusIds);
+      else onFocusModeChange(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNonce]);
 
   useEffect(() => {
     if (mode === 'quiz' && quizQuestions.length === 0 && !quizCompletedSession) {
@@ -291,6 +311,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
   const filteredVocab = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return VOCAB_DATA.filter((v) => {
+      if (focusIds?.length && !focusIds.includes(v.id)) return false;
       if (levelFilter !== 'All' && (v.level ?? 'A2') !== levelFilter) return false;
       if (categoryFilter !== 'All' && v.category !== categoryFilter) return false;
       if (!q) return true;
@@ -301,7 +322,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
         v.meaning.toLowerCase().includes(q)
       );
     });
-  }, [categoryFilter, levelFilter, searchQuery]);
+  }, [categoryFilter, focusIds, levelFilter, searchQuery]);
 
   const displayedVocab = useMemo(
     () => filteredVocab.slice(0, visibleLimit),
@@ -375,6 +396,23 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
           )}
         </div>
       </div>
+
+      {focusIds && focusIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-950 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
+          <span>
+            Fokus Jadwal: <strong>{focusLabel ?? 'Kotoba Pilihan'}</strong> ({focusIds.length} kata)
+          </span>
+          {onClearFocus && (
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+            >
+              Tampilkan semua {VOCAB_DATA.length} kata
+            </button>
+          )}
+        </div>
+      )}
 
       {/* MODE 1: SM-2 SPACED REPETITION */}
       {mode === 'srs' && (

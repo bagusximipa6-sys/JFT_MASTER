@@ -15,6 +15,8 @@ import { JftSection, SessionRecord, TryoutQuestion } from '../types/study';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
 interface TryoutJft2Props {
+  initialExamId?: TryoutExamConfig['id'];
+  focusNonce?: number;
   showFurigana: boolean;
   sessions: SessionRecord[];
   onSaveSession: (session: SessionRecord) => void;
@@ -39,14 +41,25 @@ const SECTION_ORDER: JftSection[] = [
 ];
 
 export const TryoutJft2: React.FC<TryoutJft2Props> = ({
+  initialExamId,
+  focusNonce = 0,
   showFurigana,
   sessions,
   onSaveSession,
   onFocusModeChange,
   onBackToOverview,
 }) => {
-  const [selectedExamId, setSelectedExamId] = useState<TryoutExamConfig['id']>('tryout-jft-2');
+  const [selectedExamId, setSelectedExamId] = useState<TryoutExamConfig['id']>(
+    initialExamId ?? 'tryout-jft-2'
+  );
   const [phase, setPhase] = useState<ExamPhase>('briefing');
+
+  useEffect(() => {
+    if (focusNonce > 0 && initialExamId && phase !== 'active') {
+      setSelectedExamId(initialExamId);
+      setPhase('briefing');
+    }
+  }, [focusNonce, initialExamId, phase]);
   const [timedMode, setTimedMode] = useState(true);
   const [secondsLeft, setSecondsLeft] = useState(60 * 60);
   const [currentIndex, setCurrentIndex] = useState(0);
