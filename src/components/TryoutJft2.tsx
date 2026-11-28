@@ -11,11 +11,12 @@ import {
 import { TRYOUT_EXAMS, TryoutExamConfig } from '../data/tryoutsIndex';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
-import { JftSection, SessionRecord, TryoutQuestion } from '../types/study';
+import { AppLanguage, JftSection, SessionRecord, TryoutQuestion } from '../types/study';
 import { OptionVisual, QuestionVisual } from './QuestionVisual';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
 interface TryoutJft2Props {
+  lang?: AppLanguage;
   initialExamId?: TryoutExamConfig['id'];
   focusNonce?: number;
   showFurigana: boolean;
@@ -42,6 +43,7 @@ const SECTION_ORDER: JftSection[] = [
 ];
 
 export const TryoutJft2: React.FC<TryoutJft2Props> = ({
+  lang = 'id',
   initialExamId,
   focusNonce = 0,
   showFurigana,
@@ -96,13 +98,14 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       completedAt: Date.now(),
       results,
       isTryout: true,
+      lang,
     });
     record.tryoutId = activeExam.id;
     onSaveSession(record);
     setCompletedSession(record);
     setPhase('results');
     onFocusModeChange(false);
-  }, [activeExam.id, activeExam.title, answers, onFocusModeChange, onSaveSession, questions, startedAt, stop]);
+  }, [activeExam.id, activeExam.title, answers, lang, onFocusModeChange, onSaveSession, questions, startedAt, stop]);
 
   // 60-minute CBT Countdown Timer
   useEffect(() => {
@@ -343,6 +346,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         <SessionFeedbackCard
           session={completedSession}
+          lang={lang}
           onRetry={() => setPhase('briefing')}
           onBackToOverview={onBackToOverview}
         >

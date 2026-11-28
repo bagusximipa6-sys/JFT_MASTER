@@ -17,7 +17,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'Kotonoha JFT A2 Master',
           short_name: 'Kotonoha A2',
-          description: 'JFT-Basic A2 Japanese study tool with SM-2 spaced repetition, grammar practice, offline sync, and Tryout JFT 2.',
+          description: 'Aplikasi persiapan JFT-Basic A2 dengan flashcard SM-2, huruf Kana & 250 Kanji, tata bahasa, sinkronisasi offline, dan 5 paket Tryout JFT.',
           theme_color: '#3730A3',
           background_color: '#FAF9F6',
           display: 'standalone',

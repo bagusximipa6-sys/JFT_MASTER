@@ -1,4 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
+export type AppLanguage = 'id' | 'en';
 
 export type VocabCategory =
   | 'Workplace'
@@ -280,6 +281,7 @@ export interface ScheduleDay {
 
 export interface UserPreferences {
   theme: ThemeMode;
+  language?: AppLanguage;
   showFurigana: boolean;
   showRomaji: boolean;
   dailyGoal: number;

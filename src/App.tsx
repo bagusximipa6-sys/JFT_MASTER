@@ -20,8 +20,9 @@ import { KANJI_250_DATA } from './data/scriptData';
 import { TryoutExamConfig } from './data/tryoutsIndex';
 import { VOCAB_DATA } from './data/vocabData';
 import { useStudyStore } from './hooks/useStudyStore';
+import { UI_TEXT } from './lib/i18n';
 import { isDue } from './lib/srs';
-import { ScheduleTrackId } from './types/study';
+import { AppLanguage, ScheduleTrackId } from './types/study';
 
 export default function App() {
   const {
@@ -75,6 +76,8 @@ export default function App() {
   const [focusMode, setFocusMode] = useState(false);
   const [syncDrawerOpen, setSyncDrawerOpen] = useState(false);
 
+  const lang: AppLanguage = snapshot.preferences.language ?? 'id';
+  const t = UI_TEXT[lang];
   const scheduleTrack: ScheduleTrackId = snapshot.preferences.scheduleTrack ?? '20d';
   const completedScheduleDays = snapshot.preferences.completedScheduleDays ?? [];
 
@@ -108,7 +111,7 @@ export default function App() {
   if (!isLoaded) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-sm text-stone-600 dark:bg-[#0C0E12] dark:text-zinc-400">
-        Loading your local study workspace...
+        {t.loadingWorkspace}
       </div>
     );
   }
@@ -121,11 +124,14 @@ export default function App() {
         dueCount={dueCount}
         onStartDailyReview={handleStartDailyReview}
         focusMode={focusMode}
+        lang={lang}
       />
 
       <WorkspaceBar
         theme={snapshot.preferences.theme}
         onToggleTheme={toggleTheme}
+        lang={lang}
+        onChangeLanguage={(language) => updatePreferences({ language })}
         showFurigana={snapshot.preferences.showFurigana}
         onToggleFurigana={() =>
           updatePreferences({ showFurigana: !snapshot.preferences.showFurigana })
@@ -148,6 +154,7 @@ export default function App() {
       <main className="flex-1">
         {activeSection === 'overview' && (
           <OverviewDashboard
+            lang={lang}
             srsMap={srsMap}
             sessions={snapshot.sessions}
             dailyGoal={snapshot.preferences.dailyGoal}
@@ -177,6 +184,7 @@ export default function App() {
 
         {activeSection === 'schedule' && (
           <StudySchedule
+            lang={lang}
             activeTrack={scheduleTrack}
             completedDayIds={completedScheduleDays}
             srsMap={srsMap}
@@ -208,6 +216,7 @@ export default function App() {
 
         {activeSection === 'scripts' && (
           <ScriptStudio
+            lang={lang}
             initialMode={scriptTarget.mode}
             initialKanaGroup={scriptTarget.kanaGroup}
             initialDrillKind={scriptTarget.drillKind}
@@ -226,6 +235,7 @@ export default function App() {
 
         {activeSection === 'vocabulary' && (
           <VocabularyStudio
+            lang={lang}
             initialMode={vocabMode}
             focusIds={vocabFocus.ids}
             focusLabel={vocabFocus.label}
@@ -247,6 +257,7 @@ export default function App() {
 
         {activeSection === 'grammar' && (
           <GrammarStudio
+            lang={lang}
             initialMode={grammarMode}
             initialGrammarId={grammarTarget.grammarId}
             focusGrammarIds={grammarTarget.drillIds}
@@ -264,6 +275,7 @@ export default function App() {
 
         {activeSection === 'tryout' && (
           <TryoutJft2
+            lang={lang}
             initialExamId={tryoutTarget.examId}
             focusNonce={tryoutTarget.nonce}
             showFurigana={snapshot.preferences.showFurigana}
@@ -276,6 +288,7 @@ export default function App() {
 
         {activeSection === 'progress' && (
           <ProgressAnalytics
+            lang={lang}
             srsMap={srsMap}
             sessions={snapshot.sessions}
             bookmarks={snapshot.bookmarks}
@@ -288,11 +301,12 @@ export default function App() {
 
       {!focusMode && (
         <footer className="border-t border-stone-200/80 py-5 text-center text-xs text-stone-500 dark:border-zinc-800/80 dark:text-zinc-500">
-          Kotonoha JFT A2 · Spaced-repetition & JFT-Basic A2 practice workspace
+          {t.footerTagline}
         </footer>
       )}
 
       <SyncDrawer
+        lang={lang}
         isOpen={syncDrawerOpen}
         onClose={() => setSyncDrawerOpen(false)}
         isOnline={isOnline}
@@ -306,7 +320,7 @@ export default function App() {
         onResetAll={resetAllProgress}
       />
 
-      <OfflineIndicator />
+      <OfflineIndicator lang={lang} />
     </div>
   );
 }

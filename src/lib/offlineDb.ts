@@ -18,6 +18,7 @@ export const SYNC_CHANNEL_NAME = 'kotonoha_jft_a2_sync_channel';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'light',
+  language: 'id',
   showFurigana: true,
   showRomaji: false,
   dailyGoal: 20,

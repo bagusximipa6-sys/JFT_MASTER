@@ -32,7 +32,7 @@ export function useStudyStore() {
   const [isSyncing, setIsSyncing] = useState(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
 
-  // Apply theme class on <html>
+  // Apply theme class and lang attribute on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (snapshot.preferences.theme === 'dark') {
@@ -40,7 +40,8 @@ export function useStudyStore() {
     } else {
       root.classList.remove('dark');
     }
-  }, [snapshot.preferences.theme]);
+    root.lang = snapshot.preferences.language ?? 'id';
+  }, [snapshot.preferences.language, snapshot.preferences.theme]);
 
   // Initial load from IndexedDB / localStorage + BroadcastChannel setup
   useEffect(() => {

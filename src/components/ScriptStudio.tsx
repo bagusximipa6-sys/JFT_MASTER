@@ -10,12 +10,18 @@ import { HIRAGANA_DATA, KANJI_250_DATA, KATAKANA_DATA } from '../data/scriptData
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
 import {
+  localizeKanaGroup,
+  localizeMasteryTier,
+  UI_TEXT,
+} from '../lib/i18n';
+import {
   formatRelativeDue,
   getMasteryTier,
   isDue,
   previewIntervalLabel,
 } from '../lib/srs';
 import {
+  AppLanguage,
   KanaChar,
   KanjiItem,
   SessionRecord,
@@ -27,6 +33,7 @@ import { SessionFeedbackCard } from './SessionFeedbackCard';
 export type ScriptSubMode = 'hiragana' | 'katakana' | 'kanji' | 'kanji-srs' | 'drill';
 
 interface ScriptStudioProps {
+  lang?: AppLanguage;
   initialMode?: ScriptSubMode;
   initialKanaGroup?: KanaGroupFilter;
   initialDrillKind?: DrillKind;
@@ -68,7 +75,12 @@ const KANJI_THEMES: ('All' | KanjiItem['theme'])[] = [
   'Kerja & Prosedur',
 ];
 
-function buildScriptQuiz(kind: DrillKind, srsMap: Record<string, SRSState>): ScriptQuizItem[] {
+function buildScriptQuiz(
+  kind: DrillKind,
+  srsMap: Record<string, SRSState>,
+  lang: AppLanguage = 'id'
+): ScriptQuizItem[] {
+  const t = UI_TEXT[lang].script;
   if (kind === 'kanji') {
     const sorted = [...KANJI_250_DATA].sort((a, b) => {
       const dueA = isDue(srsMap[a.id]) ? 0 : 1;
@@ -87,12 +99,15 @@ function buildScriptQuiz(kind: DrillKind, srsMap: Record<string, SRSState>): Scr
       return {
         id: k.id,
         prompt: k.kanji,
-        subPrompt: `${k.level} · ${k.theme} · ${k.strokes} strokes`,
+        subPrompt: `${k.level} · ${k.theme} · ${t.strokesLabel(k.strokes)}`,
         speakText: k.compounds[0]?.word ?? k.kanji,
         category: k.theme,
         options,
         correctIndex: options.indexOf(target),
-        explanation: `On: ${k.onyomi} · Kun: ${k.kunyomi}. Example: ${k.compounds[0].word} (${k.compounds[0].reading}) = ${k.compounds[0].meaning}.`,
+        explanation:
+          lang === 'id'
+            ? `On: ${k.onyomi} · Kun: ${k.kunyomi}. Contoh kata: ${k.compounds[0].word} (${k.compounds[0].reading}) = ${k.compounds[0].meaning}.`
+            : `On: ${k.onyomi} · Kun: ${k.kunyomi}. Example: ${k.compounds[0].word} (${k.compounds[0].reading}) = ${k.compounds[0].meaning}.`,
         kanjiItem: k,
       };
     });
@@ -116,17 +131,21 @@ function buildScriptQuiz(kind: DrillKind, srsMap: Record<string, SRSState>): Scr
     return {
       id: `kana_${idx}_${ch.char}`,
       prompt: ch.char,
-      subPrompt: `${ch.row} · ${ch.group}`,
+      subPrompt: `${ch.row} · ${localizeKanaGroup(ch.group, lang)}`,
       speakText: ch.char,
       category: ch.group === 'gojuon' ? 'Gojūon' : ch.group === 'dakuten' ? 'Dakuten' : 'Yōon',
       options,
       correctIndex: options.indexOf(ch.romaji),
-      explanation: `${ch.char} is read "${ch.romaji}". Example word: ${ch.exampleJp} (${ch.exampleReading}) — ${ch.exampleMeaning}.`,
+      explanation:
+        lang === 'id'
+          ? `${ch.char} dibaca "${ch.romaji}". Contoh kata: ${ch.exampleJp} (${ch.exampleReading}) — ${ch.exampleMeaning}.`
+          : `${ch.char} is read "${ch.romaji}". Example word: ${ch.exampleJp} (${ch.exampleReading}) — ${ch.exampleMeaning}.`,
     };
   });
 }
 
 export const ScriptStudio: React.FC<ScriptStudioProps> = ({
+  lang = 'id',
   initialMode = 'hiragana',
   initialKanaGroup = 'all',
   initialDrillKind = 'hiragana',
@@ -143,6 +162,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
 }) => {
   const [mode, setMode] = useState<ScriptSubMode>(initialMode);
   const { speak, activeKey } = useJapaneseAudio();
+  const t = UI_TEXT[lang].script;
 
   // Kana explorer state
   const [kanaGroup, setKanaGroup] = useState<KanaGroupFilter>(initialKanaGroup);
@@ -230,10 +250,11 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
     if (kanjiSrsIdx + 1 >= kanjiQueue.length) {
       const record = generateSessionRecord({
         mode: 'kanji-srs',
-        title: '250 Basic Kanji SM-2 Review',
+        title: t.kanjiSrsTitle,
         startedAt: kanjiSrsStartedAt,
         completedAt: Date.now(),
         results: nextResults,
+        lang,
       });
       onSaveSession(record);
       setKanjiSrsDone(record);
@@ -258,7 +279,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   const startDrill = useCallback(
     (kind: DrillKind = drillKind) => {
       setDrillKind(kind);
-      setDrillItems(buildScriptQuiz(kind, srsMap));
+      setDrillItems(buildScriptQuiz(kind, srsMap, lang));
       setDrillIdx(0);
       setDrillSelected(null);
       setDrillStartedAt(Date.now());
@@ -266,7 +287,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
       setDrillDone(null);
       onFocusModeChange(true);
     },
-    [drillKind, onFocusModeChange, srsMap]
+    [drillKind, lang, onFocusModeChange, srsMap]
   );
 
   React.useEffect(() => {
@@ -330,10 +351,10 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   const handleNextDrill = () => {
     if (drillIdx + 1 >= drillItems.length) {
       const titleMap: Record<DrillKind, string> = {
-        hiragana: 'Hiragana Recognition Drill (10 Items)',
-        katakana: 'Katakana Recognition Drill (10 Items)',
-        'mixed-kana': 'Hiragana & Katakana Mixed Drill (10 Items)',
-        kanji: '250 Basic Kanji Drill (10 Items)',
+        hiragana: t.drillHiraganaTitle,
+        katakana: t.drillKatakanaTitle,
+        'mixed-kana': t.drillMixedTitle,
+        kanji: t.drillKanjiTitle,
       };
       const record = generateSessionRecord({
         mode: drillKind === 'kanji' ? 'kanji-quiz' : 'kana-quiz',
@@ -341,6 +362,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
         startedAt: drillStartedAt,
         completedAt: Date.now(),
         results: drillResults,
+        lang,
       });
       onSaveSession(record);
       setDrillDone(record);
@@ -362,18 +384,17 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4 dark:border-zinc-800">
         <div>
           <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-zinc-100">
-            Huruf & 250 Kanji Dasar
+            {t.title}
           </h1>
           <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">
-            {HIRAGANA_DATA.length} Hiragana · {KATAKANA_DATA.length} Katakana ·{' '}
-            {KANJI_250_DATA.length} Essential A1–A2 Kanji · Audio & SM-2 practice
+            {t.subtitle(HIRAGANA_DATA.length, KATAKANA_DATA.length, KANJI_250_DATA.length)}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
-            aria-label="Script modes"
+            aria-label={t.tabsAria}
             className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
           >
             {(
@@ -381,8 +402,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                 { id: 'hiragana', label: 'Hiragana (104)' },
                 { id: 'katakana', label: 'Katakana (104)' },
                 { id: 'kanji', label: '250 Kanji' },
-                { id: 'kanji-srs', label: `Kanji SRS (${dueKanjiCount})` },
-                { id: 'drill', label: '10-Item Drill' },
+                { id: 'kanji-srs', label: t.tabSrs(dueKanjiCount) },
+                { id: 'drill', label: t.tabDrill },
               ] as { id: ScriptSubMode; label: string }[]
             ).map((tab) => (
               <button
@@ -411,7 +432,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               }}
               className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
-              Exit Focus
+              {t.exitFocus}
             </button>
           )}
         </div>
@@ -424,10 +445,10 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/60 p-1 dark:bg-zinc-900">
               {(
                 [
-                  { id: 'all', label: 'All (104)' },
-                  { id: 'gojuon', label: 'Gojūon Dasar (46)' },
-                  { id: 'dakuten', label: 'Dakuten & Handakuten (25)' },
-                  { id: 'yoon', label: 'Yōon Gabungan (33)' },
+                  { id: 'all', label: t.allCount(104) },
+                  { id: 'gojuon', label: t.gojuonLabel },
+                  { id: 'dakuten', label: t.dakutenLabel },
+                  { id: 'yoon', label: t.yoonLabel },
                 ] as { id: KanaGroupFilter; label: string }[]
               ).map((g) => (
                 <button
@@ -454,7 +475,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               }}
               className="rounded-lg bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
-              Quiz {mode === 'hiragana' ? 'Hiragana' : 'Katakana'} Now
+              {t.quizKanaNow(mode === 'hiragana' ? 'Hiragana' : 'Katakana')}
             </button>
           </div>
 
@@ -496,7 +517,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             <div className="lg:col-span-4 rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E] lg:sticky lg:top-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-stone-500 dark:text-zinc-400">
-                  {selectedKana.row} · {selectedKana.group}
+                  {selectedKana.row} · {localizeKanaGroup(selectedKana.group, lang)}
                 </span>
                 <button
                   type="button"
@@ -508,7 +529,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                   }`}
                 >
                   <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Sound
+                  {t.sound}
                 </button>
               </div>
 
@@ -524,7 +545,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               <div className="space-y-2 rounded-lg border border-stone-200/80 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                    Real-world example word
+                    {t.exampleWord}
                   </span>
                   <button
                     type="button"
@@ -534,7 +555,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                     className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Listen
+                    {t.listen}
                   </button>
                 </div>
                 <p className="font-jp text-lg font-bold text-stone-900 dark:text-zinc-100">
@@ -566,7 +587,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                   type="search"
                   value={kanjiQuery}
                   onChange={(e) => setKanjiQuery(e.target.value)}
-                  placeholder="Search kanji, reading, meaning..."
+                  placeholder={t.searchKanjiPlaceholder}
                   className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:outline-none dark:border-zinc-700 dark:bg-[#14171E] dark:text-zinc-100"
                 />
               </div>
@@ -583,14 +604,14 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                         : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                     }`}
                   >
-                    {lvl === 'All' ? 'All Levels' : `Level ${lvl}`}
+                    {lvl === 'All' ? t.allLevels : t.levelTag(lvl)}
                   </button>
                 ))}
               </div>
             </div>
 
             <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
-              Showing {filteredKanji.length} of {KANJI_250_DATA.length} kanji
+              {t.showingKanji(filteredKanji.length, KANJI_250_DATA.length)}
             </span>
           </div>
 
@@ -606,7 +627,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                     : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
-                {theme}
+                {theme === 'All' ? (lang === 'id' ? 'Semua' : 'All') : theme}
               </button>
             ))}
           </div>
@@ -616,7 +637,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             <div className="lg:col-span-7 rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#14171E] max-h-[600px] overflow-y-auto">
               {filteredKanji.length === 0 ? (
                 <div className="p-8 text-center text-sm text-stone-500 dark:text-zinc-400">
-                  No matching kanji found.
+                  {t.noMatchingKanji}
                 </div>
               ) : (
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -639,7 +660,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                           {k.meaning}
                         </span>
                         <span className="font-mono-num mt-0.5 text-[10px] text-stone-400 dark:text-zinc-500">
-                          {k.level} · {tier === 'New' ? `${k.strokes}st` : tier}
+                          {k.level} · {tier === 'New' ? t.strokeShort(k.strokes) : localizeMasteryTier(tier, lang)}
                         </span>
                       </button>
                     );
@@ -653,7 +674,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs text-stone-500 dark:text-zinc-400">
-                    {inspectedKanji.level} · {inspectedKanji.theme} · {inspectedKanji.strokes} strokes
+                    {inspectedKanji.level} · {inspectedKanji.theme} · {t.strokesLabel(inspectedKanji.strokes)}
                   </p>
                   <div className="mt-3 flex items-baseline gap-4">
                     <span className="font-jp text-5xl font-bold text-stone-900 dark:text-white">
@@ -677,13 +698,13 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                     className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Speak
+                    {t.speak}
                   </button>
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(inspectedKanji.id)}
                     aria-pressed={bookmarks.includes(inspectedKanji.id)}
-                    aria-label="Bookmark kanji"
+                    aria-label={t.bookmarkKanjiAria}
                     className={`rounded-lg border p-1.5 transition-colors ${
                       bookmarks.includes(inspectedKanji.id)
                         ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
@@ -716,7 +737,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
 
               <div className="mt-5 space-y-2.5">
                 <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                  JFT A2 Compound Words
+                  {t.compoundsTitle}
                 </div>
                 {inspectedKanji.compounds.map((c, idx) => (
                   <div
@@ -756,6 +777,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
           {kanjiSrsDone ? (
             <SessionFeedbackCard
               session={kanjiSrsDone}
+              lang={lang}
               onRetry={() => startKanjiSrs()}
               onReviewMissed={() => startKanjiSrs(kanjiSrsDone.missedItemIds)}
               onBackToOverview={() => {
@@ -767,16 +789,16 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             <div className="mx-auto max-w-2xl space-y-5">
               <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
                 <span>
-                  Kanji{' '}
+                  {t.kanjiLabel}{' '}
                   <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">
                     {kanjiSrsIdx + 1}
                   </span>{' '}
-                  of <span className="font-mono-num">{kanjiQueue.length}</span> ·{' '}
+                  {t.of} <span className="font-mono-num">{kanjiQueue.length}</span> ·{' '}
                   {currentKanjiCard.level} · {currentKanjiCard.theme}
                 </span>
                 <span className="font-mono-num">
-                  {getMasteryTier(srsMap[currentKanjiCard.id])} ·{' '}
-                  {formatRelativeDue(srsMap[currentKanjiCard.id])}
+                  {localizeMasteryTier(getMasteryTier(srsMap[currentKanjiCard.id]), lang)} ·{' '}
+                  {formatRelativeDue(srsMap[currentKanjiCard.id], Date.now(), lang)}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
@@ -789,7 +811,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-10 dark:border-zinc-800 dark:bg-[#14171E]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-stone-500 dark:text-zinc-400">
-                    {currentKanjiCard.strokes} strokes · {currentKanjiCard.theme}
+                    {t.strokesLabel(currentKanjiCard.strokes)} · {currentKanjiCard.theme}
                   </span>
                   <button
                     type="button"
@@ -802,7 +824,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Audio
+                    {t.audio}
                   </button>
                 </div>
 
@@ -819,14 +841,14 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                       onClick={() => setKanjiRevealed(true)}
                       className="rounded-lg bg-indigo-700 px-8 py-3 text-sm font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                     >
-                      Show Readings & Compounds
+                      {t.showReadings}
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-5 border-t border-stone-200 pt-6 dark:border-zinc-800">
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div>
-                        <div className="text-xs text-stone-500 dark:text-zinc-400">Meaning</div>
+                        <div className="text-xs text-stone-500 dark:text-zinc-400">{t.meaning}</div>
                         <div className="mt-1 text-lg font-semibold text-stone-900 dark:text-zinc-100">
                           {currentKanjiCard.meaning}
                         </div>
@@ -878,25 +900,25 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                         [
                           {
                             q: 1 as SRSQuality,
-                            label: '1 · Again',
+                            label: t.gradeAgain,
                             style:
                               'border-red-200 bg-red-50 text-red-900 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200',
                           },
                           {
                             q: 2 as SRSQuality,
-                            label: '2 · Hard',
+                            label: t.gradeHard,
                             style:
                               'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200',
                           },
                           {
                             q: 3 as SRSQuality,
-                            label: '3 · Good',
+                            label: t.gradeGood,
                             style:
                               'border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-200',
                           },
                           {
                             q: 4 as SRSQuality,
-                            label: '4 · Easy',
+                            label: t.gradeEasy,
                             style:
                               'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200',
                           },
@@ -914,7 +936,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                               srsMap[currentKanjiCard.id],
                               currentKanjiCard.id,
                               'kanji',
-                              btn.q
+                              btn.q,
+                              lang
                             )}
                           </span>
                         </button>
@@ -934,6 +957,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
           {drillDone ? (
             <SessionFeedbackCard
               session={drillDone}
+              lang={lang}
               onRetry={() => startDrill(drillKind)}
               onBackToOverview={() => {
                 onFocusModeChange(false);
@@ -947,7 +971,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                   [
                     { id: 'hiragana', label: 'Hiragana' },
                     { id: 'katakana', label: 'Katakana' },
-                    { id: 'mixed-kana', label: 'Mixed Kana' },
+                    { id: 'mixed-kana', label: t.drillMixedKana },
                     { id: 'kanji', label: '250 Kanji' },
                   ] as { id: DrillKind; label: string }[]
                 ).map((k) => (
@@ -968,15 +992,15 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
 
               <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
                 <span>
-                  Question{' '}
+                  {t.questionLabel}{' '}
                   <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">
                     {drillIdx + 1}
                   </span>{' '}
-                  of <span className="font-mono-num">{drillItems.length}</span> ·{' '}
+                  {t.of} <span className="font-mono-num">{drillItems.length}</span> ·{' '}
                   {currentDrill.subPrompt}
                 </span>
                 <span className="font-mono-num">
-                  Score: {drillResults.filter((r) => r.isCorrect).length}/{drillResults.length}
+                  {t.score}: {drillResults.filter((r) => r.isCorrect).length}/{drillResults.length}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
@@ -990,8 +1014,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-stone-500 dark:text-zinc-400">
                     {drillKind === 'kanji'
-                      ? 'Select the matching meaning & reading'
-                      : 'Select the matching romaji reading'}
+                      ? t.selectKanjiMatch
+                      : t.selectRomajiMatch}
                   </span>
                   <button
                     type="button"
@@ -999,7 +1023,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Audio
+                    {t.audio}
                   </button>
                 </div>
 
@@ -1066,7 +1090,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                         onClick={handleNextDrill}
                         className="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                       >
-                        {drillIdx + 1 >= drillItems.length ? 'Finish & View Report' : 'Next Item'}
+                        {drillIdx + 1 >= drillItems.length ? t.finishReport : t.nextItem}
                       </button>
                     </div>
                   </div>

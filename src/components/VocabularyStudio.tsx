@@ -11,12 +11,19 @@ import { VOCAB_DATA } from '../data/vocabData';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
 import {
+  localizeMasteryTier,
+  localizePos,
+  localizeVocabCategory,
+  UI_TEXT,
+} from '../lib/i18n';
+import {
   formatRelativeDue,
   getMasteryTier,
   isDue,
   previewIntervalLabel,
 } from '../lib/srs';
 import {
+  AppLanguage,
   SessionRecord,
   SRSQuality,
   SRSState,
@@ -28,6 +35,7 @@ import { SessionFeedbackCard } from './SessionFeedbackCard';
 export type VocabSubMode = 'srs' | 'quiz' | 'browse';
 
 interface VocabularyStudioProps {
+  lang?: AppLanguage;
   initialMode?: VocabSubMode;
   focusIds?: string[];
   focusLabel?: string;
@@ -98,6 +106,7 @@ function buildVocabQuiz(
 }
 
 export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
+  lang = 'id',
   initialMode = 'srs',
   focusIds,
   focusLabel,
@@ -115,6 +124,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
 }) => {
   const [mode, setMode] = useState<VocabSubMode>(initialMode);
   const { speak, activeKey } = useJapaneseAudio();
+  const t = UI_TEXT[lang].vocab;
 
   // Sync mode when parent triggers Quick Launch
   useEffect(() => {
@@ -183,10 +193,11 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       if (srsIndex + 1 >= srsQueue.length) {
         const record = generateSessionRecord({
           mode: 'vocab-srs',
-          title: 'Vocabulary Spaced Repetition Session',
+          title: t.srsSessionTitle,
           startedAt: srsStartedAt,
           completedAt: Date.now(),
           results: nextResults,
+          lang,
         });
         onSaveSession(record);
         setSrsCompletedSession(record);
@@ -198,6 +209,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     },
     [
       currentCard,
+      lang,
       onFocusModeChange,
       onRecordSRS,
       onSaveSession,
@@ -205,6 +217,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       srsQueue.length,
       srsResults,
       srsStartedAt,
+      t.srsSessionTitle,
     ]
   );
 
@@ -287,10 +300,11 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     if (quizIndex + 1 >= quizQuestions.length) {
       const record = generateSessionRecord({
         mode: 'vocab-quiz',
-        title: 'Contextual Vocabulary Drill (10 Items)',
+        title: t.quizSessionTitle,
         startedAt: quizStartedAt,
         completedAt: Date.now(),
         results: quizResults,
+        lang,
       });
       onSaveSession(record);
       setQuizCompletedSession(record);
@@ -345,24 +359,24 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4 dark:border-zinc-800">
         <div>
           <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-zinc-100">
-            Vocabulary Studio
+            {t.title}
           </h1>
           <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">
-            JFT-Basic A1–A2 · {VOCAB_DATA.length} foundational & core words · SM-2 spaced repetition
+            {t.subtitle(VOCAB_DATA.length)}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <div
             role="tablist"
-            aria-label="Vocabulary modes"
+            aria-label={t.tabsAria}
             className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
           >
             {(
               [
-                { id: 'srs', label: 'SM-2 Review' },
-                { id: 'quiz', label: '10-Item Drill' },
-                { id: 'browse', label: 'Deck Explorer' },
+                { id: 'srs', label: t.tabSrs },
+                { id: 'quiz', label: t.tabQuiz },
+                { id: 'browse', label: t.tabBrowse },
               ] as { id: VocabSubMode; label: string }[]
             ).map((tab) => (
               <button
@@ -391,7 +405,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               }}
               className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
-              Exit Focus
+              {t.exitFocus}
             </button>
           )}
         </div>
@@ -400,7 +414,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       {focusIds && focusIds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-950 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
           <span>
-            Fokus Jadwal: <strong>{focusLabel ?? 'Kotoba Pilihan'}</strong> ({focusIds.length} kata)
+            {t.scheduleFocus} <strong>{focusLabel ?? t.selectedWords}</strong> ({t.wordsCount(focusIds.length)})
           </span>
           {onClearFocus && (
             <button
@@ -408,7 +422,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               onClick={onClearFocus}
               className="font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
             >
-              Tampilkan semua {VOCAB_DATA.length} kata
+              {t.showAllWords(VOCAB_DATA.length)}
             </button>
           )}
         </div>
@@ -420,6 +434,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
           {srsCompletedSession ? (
             <SessionFeedbackCard
               session={srsCompletedSession}
+              lang={lang}
               onRetry={() => startSrsDeck()}
               onReviewMissed={() => startSrsDeck(srsCompletedSession.missedItemIds)}
               onBackToOverview={() => {
@@ -432,11 +447,11 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               {/* Progress Bar */}
               <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
                 <span>
-                  Card <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{srsIndex + 1}</span> of{' '}
-                  <span className="font-mono-num">{srsQueue.length}</span> · {currentCard.category}
+                  {t.cardLabel} <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{srsIndex + 1}</span> {t.of}{' '}
+                  <span className="font-mono-num">{srsQueue.length}</span> · {localizeVocabCategory(currentCard.category, lang)}
                 </span>
                 <span className="font-mono-num">
-                  {getMasteryTier(srsMap[currentCard.id])} · {formatRelativeDue(srsMap[currentCard.id])}
+                  {localizeMasteryTier(getMasteryTier(srsMap[currentCard.id]), lang)} · {formatRelativeDue(srsMap[currentCard.id], Date.now(), lang)}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
@@ -450,13 +465,13 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-10 dark:border-zinc-800 dark:bg-[#14171E]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                    {currentCard.pos} · {currentCard.category}
+                    {localizePos(currentCard.pos, lang)} · {localizeVocabCategory(currentCard.category, lang)}
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => speak(currentCard.kanji, `vocab-${currentCard.id}`)}
-                      aria-label="Listen to pronunciation"
+                      aria-label={t.listenAria}
                       className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         activeKey === `vocab-${currentCard.id}`
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
@@ -464,12 +479,12 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                       }`}
                     >
                       <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Audio
+                      {t.audio}
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleBookmark(currentCard.id)}
-                      aria-label="Bookmark word"
+                      aria-label={t.bookmarkAria}
                       aria-pressed={bookmarks.includes(currentCard.id)}
                       className={`rounded-md border p-1.5 transition-colors ${
                         bookmarks.includes(currentCard.id)
@@ -506,14 +521,14 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                       onClick={() => setRevealed(true)}
                       className="w-full sm:w-auto rounded-lg bg-indigo-700 px-8 py-3 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
                     >
-                      Show Meaning & Context (Space)
+                      {t.showMeaning}
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-5 border-t border-stone-200 pt-6 dark:border-zinc-800">
                     <div>
                       <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                        Meaning
+                        {t.meaning}
                       </div>
                       <p className="mt-1 text-xl font-semibold text-stone-900 dark:text-zinc-100">
                         {currentCard.meaning}
@@ -529,7 +544,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                          Real-world example
+                          {t.realExample}
                         </span>
                         <button
                           type="button"
@@ -539,7 +554,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                           className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
                         >
                           <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Listen
+                          {t.listen}
                         </button>
                       </div>
                       <p className="font-jp mt-2 text-base font-medium text-stone-900 dark:text-zinc-100">
@@ -559,7 +574,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     <div className="space-y-2 text-sm text-stone-600 dark:text-zinc-300">
                       <p className="leading-relaxed">
                         <span className="font-semibold text-stone-900 dark:text-zinc-100">
-                          Context note:
+                          {t.contextNote}
                         </span>{' '}
                         {currentCard.contextNote}
                       </p>
@@ -574,32 +589,32 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     {/* SM-2 Recall Grading Buttons */}
                     <div className="pt-2">
                       <p className="mb-2 text-xs text-stone-500 dark:text-zinc-400">
-                        How well did you recall this? (Keys 1–4)
+                        {t.recallPrompt}
                       </p>
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                         {(
                           [
                             {
                               q: 1 as SRSQuality,
-                              label: '1 · Again',
+                              label: t.gradeAgain,
                               style:
                                 'border-red-200 bg-red-50 text-red-900 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200 dark:hover:bg-red-950/50',
                             },
                             {
                               q: 2 as SRSQuality,
-                              label: '2 · Hard',
+                              label: t.gradeHard,
                               style:
                                 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50',
                             },
                             {
                               q: 3 as SRSQuality,
-                              label: '3 · Good',
+                              label: t.gradeGood,
                               style:
                                 'border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-200 dark:hover:bg-indigo-950/60',
                             },
                             {
                               q: 4 as SRSQuality,
-                              label: '4 · Easy',
+                              label: t.gradeEasy,
                               style:
                                 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50',
                             },
@@ -613,7 +628,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                           >
                             <span className="text-xs font-semibold">{btn.label}</span>
                             <span className="font-mono-num mt-0.5 text-[11px] opacity-80">
-                              {previewIntervalLabel(srsMap[currentCard.id], currentCard.id, 'vocab', btn.q)}
+                              {previewIntervalLabel(srsMap[currentCard.id], currentCard.id, 'vocab', btn.q, lang)}
                             </span>
                           </button>
                         ))}
@@ -633,6 +648,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
           {quizCompletedSession ? (
             <SessionFeedbackCard
               session={quizCompletedSession}
+              lang={lang}
               onRetry={() => startQuiz()}
               onReviewMissed={() => startQuiz(quizCompletedSession.missedItemIds)}
               onBackToOverview={() => {
@@ -658,18 +674,18 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                           : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                       }`}
                     >
-                      {cat}
+                      {localizeVocabCategory(cat, lang)}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
                 <span>
-                  Question <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{quizIndex + 1}</span> of{' '}
-                  <span className="font-mono-num">{quizQuestions.length}</span> · {currentQuiz.vocab.category}
+                  {t.questionLabel} <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{quizIndex + 1}</span> {t.of}{' '}
+                  <span className="font-mono-num">{quizQuestions.length}</span> · {localizeVocabCategory(currentQuiz.vocab.category, lang)}
                 </span>
                 <span className="font-mono-num">
-                  Score: {quizResults.filter((r) => r.isCorrect).length}/{quizResults.length}
+                  {t.score}: {quizResults.filter((r) => r.isCorrect).length}/{quizResults.length}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
@@ -682,7 +698,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                    Select the matching meaning · {currentQuiz.vocab.pos}
+                    {t.selectMeaning} · {localizePos(currentQuiz.vocab.pos, lang)}
                   </span>
                   <button
                     type="button"
@@ -690,7 +706,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Audio
+                    {t.audio}
                   </button>
                 </div>
 
@@ -765,7 +781,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                         onClick={handleNextQuiz}
                         className="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                       >
-                        {quizIndex + 1 >= quizQuestions.length ? 'Finish & View Report' : 'Next Word'}
+                        {quizIndex + 1 >= quizQuestions.length ? t.finishReport : t.nextWord}
                       </button>
                     </div>
                   </div>
@@ -794,7 +810,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     setSearchQuery(e.target.value);
                     setVisibleLimit(80);
                   }}
-                  placeholder="Search kanji, kana, or meaning..."
+                  placeholder={t.searchPlaceholder}
                   className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:outline-none dark:border-zinc-700 dark:bg-[#14171E] dark:text-zinc-100"
                 />
               </div>
@@ -814,14 +830,14 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                         : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                     }`}
                   >
-                    {lvl === 'All' ? 'All Levels' : `${lvl} ${lvl === 'A1' ? 'Dasar' : 'Inti'}`}
+                    {lvl === 'All' ? t.allLevels : lvl === 'A1' ? t.levelA1Desc : t.levelA2Desc}
                   </button>
                 ))}
               </div>
             </div>
 
             <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
-              {filteredVocab.length} words matching
+              {t.matchingWords(filteredVocab.length)}
             </span>
           </div>
 
@@ -840,7 +856,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
-                {cat}
+                {localizeVocabCategory(cat, lang)}
               </button>
             ))}
           </div>
@@ -850,7 +866,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
             <div className="lg:col-span-5 divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#14171E] max-h-[600px] overflow-y-auto">
               {displayedVocab.length === 0 ? (
                 <div className="p-6 text-center text-sm text-stone-500 dark:text-zinc-400">
-                  No matching vocabulary items found.
+                  {t.noMatchingWords}
                 </div>
               ) : (
                 <>
@@ -884,7 +900,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                           </p>
                         </div>
                         <span className="font-mono-num shrink-0 text-[11px] text-stone-500 dark:text-zinc-400">
-                          {v.level ?? 'A2'} · {tier}
+                          {v.level ?? 'A2'} · {localizeMasteryTier(tier, lang)}
                         </span>
                       </button>
                     );
@@ -896,7 +912,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                         onClick={() => setVisibleLimit((n) => n + 120)}
                         className="rounded-lg border border-stone-300 px-4 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                       >
-                        Load more ({filteredVocab.length - displayedVocab.length} remaining)
+                        {t.loadMore(filteredVocab.length - displayedVocab.length)}
                       </button>
                     </div>
                   )}
@@ -909,7 +925,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs text-stone-500 dark:text-zinc-400">
-                    {inspectedVocab.category} · {inspectedVocab.pos} · {getMasteryTier(srsMap[inspectedVocab.id])}
+                    {localizeVocabCategory(inspectedVocab.category, lang)} · {localizePos(inspectedVocab.pos, lang)} · {localizeMasteryTier(getMasteryTier(srsMap[inspectedVocab.id]), lang)}
                   </p>
                   <h2 className="font-jp mt-2 text-3xl font-bold text-stone-900 dark:text-white">
                     {inspectedVocab.kanji}
@@ -927,7 +943,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Speak
+                    {t.speak}
                   </button>
                   <button
                     type="button"
@@ -940,13 +956,13 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     }`}
                   >
                     <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                    {bookmarks.includes(inspectedVocab.id) ? 'Saved' : 'Save'}
+                    {bookmarks.includes(inspectedVocab.id) ? t.saved : t.save}
                   </button>
                 </div>
               </div>
 
               <div className="mt-5 border-t border-stone-100 pt-5 dark:border-zinc-800">
-                <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">Meaning</div>
+                <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">{t.meaning}</div>
                 <p className="mt-1 text-lg font-semibold text-stone-900 dark:text-zinc-100">
                   {inspectedVocab.meaning}
                 </p>
@@ -955,7 +971,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               <div className="mt-5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                    Real-world usage
+                    {t.realExample}
                   </span>
                   <button
                     type="button"
@@ -963,7 +979,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                     className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Play sentence
+                    {t.playSentence}
                   </button>
                 </div>
                 <p className="font-jp mt-2 text-base font-medium text-stone-900 dark:text-zinc-100">
@@ -982,7 +998,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
               <div className="mt-5 space-y-3 text-sm text-stone-600 dark:text-zinc-300">
                 <p className="leading-relaxed">
                   <span className="font-semibold text-stone-900 dark:text-zinc-100">
-                    Contextual note:
+                    {t.contextNote}
                   </span>{' '}
                   {inspectedVocab.contextNote}
                 </p>

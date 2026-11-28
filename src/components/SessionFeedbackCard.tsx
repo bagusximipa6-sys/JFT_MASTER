@@ -1,9 +1,11 @@
 import React from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
-import { SessionRecord } from '../types/study';
+import { UI_TEXT } from '../lib/i18n';
+import { AppLanguage, SessionRecord } from '../types/study';
 
 interface SessionFeedbackCardProps {
   session: SessionRecord;
+  lang?: AppLanguage;
   onRetry?: () => void;
   onBackToOverview?: () => void;
   onReviewMissed?: () => void;
@@ -12,14 +14,23 @@ interface SessionFeedbackCardProps {
 
 export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
   session,
+  lang = 'id',
   onRetry,
   onBackToOverview,
   onReviewMissed,
   children,
 }) => {
+  const t = UI_TEXT[lang].feedback;
   const mins = Math.floor(session.durationSec / 60);
   const secs = session.durationSec % 60;
-  const durationLabel = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+  const durationLabel =
+    lang === 'id'
+      ? mins > 0
+        ? `${mins}m ${secs}d`
+        : `${secs}d`
+      : mins > 0
+        ? `${mins}m ${secs}s`
+        : `${secs}s`;
 
   const isTryout = session.mode.startsWith('tryout-jft') && session.scaledScore !== undefined;
 
@@ -30,7 +41,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-stone-100 pb-6 dark:border-zinc-800/80">
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-              Automated session report · {durationLabel}
+              {t.automatedReport} · {durationLabel}
             </p>
             <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-zinc-100 text-balance">
               {session.title}
@@ -54,12 +65,12 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
                   {session.passed ? (
                     <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      Pass threshold reached (200+)
+                      {t.passReached}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
                       <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                      Below 200-point passing mark
+                      {t.belowPass}
                     </span>
                   )}
                 </div>
@@ -70,7 +81,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
                   {session.accuracyPct}%
                 </div>
                 <p className="mt-1 font-mono-num text-xs text-stone-500 dark:text-zinc-400">
-                  {session.correctItems} / {session.totalItems} correct
+                  {t.correctCount(session.correctItems, session.totalItems)}
                 </p>
               </>
             )}
@@ -81,7 +92,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
         {session.sectionBreakdowns.length > 0 && (
           <div className="mt-6">
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-              Performance by topic
+              {t.performanceByTopic}
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {session.sectionBreakdowns.map((sec) => (
@@ -119,25 +130,25 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
         <div className="mt-6 grid gap-6 border-t border-stone-100 pt-6 sm:grid-cols-2 dark:border-zinc-800/80">
           <div>
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-              Diagnostic highlights
+              {t.diagnosticHighlights}
             </h3>
             <div className="mt-2.5 space-y-2 text-sm text-stone-600 dark:text-zinc-300">
               {session.strengths.length > 0 ? (
                 <p>
                   <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                    Strong areas:
+                    {t.strongAreas}
                   </span>{' '}
                   {session.strengths.join(' · ')}
                 </p>
               ) : (
                 <p className="text-stone-500 dark:text-zinc-400">
-                  No category reached 80% yet—keep practicing to establish strong anchors.
+                  {t.noStrongYet}
                 </p>
               )}
               {session.focusAreas.length > 0 && (
                 <p>
                   <span className="font-medium text-amber-700 dark:text-amber-400">
-                    Needs focus:
+                    {t.needsFocus}
                   </span>{' '}
                   {session.focusAreas.join(' · ')}
                 </p>
@@ -147,7 +158,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
 
           <div>
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-              Recommended next steps
+              {t.recommendedNext}
             </h3>
             <ul className="mt-2.5 space-y-1.5 text-sm text-stone-600 dark:text-zinc-300">
               {session.recommendations.map((rec, idx) => (
@@ -172,7 +183,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
               className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Practice Again
+              {t.practiceAgain}
             </button>
           )}
           {onReviewMissed && session.missedItemIds.length > 0 && (
@@ -181,7 +192,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
               onClick={onReviewMissed}
               className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              Review Missed ({session.missedItemIds.length})
+              {t.reviewMissed(session.missedItemIds.length)}
             </button>
           )}
           {onBackToOverview && (
@@ -190,7 +201,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
               onClick={onBackToOverview}
               className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
-              Back to Overview
+              {t.backToOverview}
             </button>
           )}
         </div>

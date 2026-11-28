@@ -9,9 +9,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { StudyDatabaseSnapshot, SyncQueueEntry } from '../types/study';
+import { UI_TEXT } from '../lib/i18n';
+import { AppLanguage, StudyDatabaseSnapshot, SyncQueueEntry } from '../types/study';
 
 interface SyncDrawerProps {
+  lang?: AppLanguage;
   isOpen: boolean;
   onClose: () => void;
   isOnline: boolean;
@@ -26,6 +28,7 @@ interface SyncDrawerProps {
 }
 
 export const SyncDrawer: React.FC<SyncDrawerProps> = ({
+  lang = 'id',
   isOpen,
   onClose,
   isOnline,
@@ -44,18 +47,21 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
 
   if (!isOpen) return null;
 
+  const t = UI_TEXT[lang].sync;
+  const dateLocale = lang === 'id' ? 'id-ID' : 'en-US';
+
   const formattedSize =
     storageBytes < 1024 ? `${storageBytes} B` : `${(storageBytes / 1024).toFixed(1)} KB`;
 
   const lastSyncLabel =
     lastSyncedAt > 0
-      ? new Date(lastSyncedAt).toLocaleString([], {
+      ? new Date(lastSyncedAt).toLocaleString(dateLocale, {
           month: 'short',
           day: 'numeric',
           hour: '2-digit',
           minute: '2-digit',
         })
-      : 'Not synced yet';
+      : t.notSyncedYet;
 
   const handleExport = () => {
     const dataStr = JSON.stringify(snapshot, null, 2);
@@ -66,7 +72,7 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
     a.download = `kotonoha-jft-a2-sync-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMessage('Exported portable sync bundle to your device.');
+    setStatusMessage(t.exportedMsg);
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,15 +82,15 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
       const text = await file.text();
       const parsed = JSON.parse(text) as StudyDatabaseSnapshot;
       if (!parsed || parsed.version !== 1 || !parsed.srsStates) {
-        setStatusMessage('Invalid sync file format. Please select a Kotonoha A2 backup JSON.');
+        setStatusMessage(t.invalidFileMsg);
         return;
       }
       await onImportSnapshot(parsed);
       setStatusMessage(
-        `Merged ${Object.keys(parsed.srsStates).length} card states and ${parsed.sessions?.length ?? 0} sessions seamlessly.`
+        t.mergedMsg(Object.keys(parsed.srsStates).length, parsed.sessions?.length ?? 0)
       );
     } catch {
-      setStatusMessage('Could not read the selected JSON file.');
+      setStatusMessage(t.readErrorMsg);
     } finally {
       e.target.value = '';
     }
@@ -92,11 +98,7 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
 
   const handleManualSync = async () => {
     const ok = await onSyncNow();
-    setStatusMessage(
-      ok
-        ? 'All local IndexedDB changes synchronized and broadcast across open tabs.'
-        : 'Currently offline. Changes remain safely queued in IndexedDB until connection returns.'
-    );
+    setStatusMessage(ok ? t.syncedNowMsg : t.offlineQueueMsg);
   };
 
   return (
@@ -110,16 +112,16 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 dark:border-zinc-800">
           <div>
             <h2 id="sync-drawer-title" className="font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
-              Offline Storage & Sync
+              {t.title}
             </h2>
             <p className="text-xs text-stone-500 dark:text-zinc-400">
-              IndexedDB local-first persistence · Cross-tab live sync
+              {t.subtitle}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close sync panel"
+            aria-label={t.closeAria}
             className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             <X className="h-5 w-5" />
@@ -134,32 +136,31 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
                 {isOnline ? (
                   <>
                     <Cloud className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                    <span>Connected</span>
+                    <span>{t.connected}</span>
                   </>
                 ) : (
                   <>
                     <CloudOff className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                    <span>Offline Mode Active</span>
+                    <span>{t.offlineActive}</span>
                   </>
                 )}
               </div>
               <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
-                {syncQueue.length} queued
+                {t.queuedCount(syncQueue.length)}
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
-              Your vocabulary reviews, SM-2 intervals, and Tryout JFT 2 attempts are saved
-              immediately to IndexedDB and work offline without interruption.
+              {t.desc}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3 border-t border-stone-200 pt-3 text-xs dark:border-zinc-800">
               <div>
-                <div className="text-stone-500 dark:text-zinc-400">Last synced</div>
+                <div className="text-stone-500 dark:text-zinc-400">{t.lastSynced}</div>
                 <div className="font-mono-num mt-0.5 font-medium text-stone-900 dark:text-zinc-100">
                   {lastSyncLabel}
                 </div>
               </div>
               <div>
-                <div className="text-stone-500 dark:text-zinc-400">Local footprint</div>
+                <div className="text-stone-500 dark:text-zinc-400">{t.localSize}</div>
                 <div className="font-mono-num mt-0.5 font-medium text-stone-900 dark:text-zinc-100">
                   {formattedSize}
                 </div>
@@ -172,36 +173,36 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-              {isSyncing ? 'Synchronizing...' : 'Sync Now'}
+              {isSyncing ? t.syncing : t.syncNow}
             </button>
           </div>
 
           {/* Stored Records Summary */}
           <div>
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-              Stored study data
+              {t.storedData}
             </h3>
             <dl className="mt-3 divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white text-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#10131A]">
               <div className="flex items-center justify-between px-4 py-2.5">
-                <dt className="text-stone-600 dark:text-zinc-400">SRS card states</dt>
+                <dt className="text-stone-600 dark:text-zinc-400">{t.srsStates}</dt>
                 <dd className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
                   {Object.keys(snapshot.srsStates).length}
                 </dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
-                <dt className="text-stone-600 dark:text-zinc-400">Completed sessions</dt>
+                <dt className="text-stone-600 dark:text-zinc-400">{t.completedSessions}</dt>
                 <dd className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
                   {snapshot.sessions.length}
                 </dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
-                <dt className="text-stone-600 dark:text-zinc-400">Bookmarked items</dt>
+                <dt className="text-stone-600 dark:text-zinc-400">{t.bookmarkedItems}</dt>
                 <dd className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
                   {snapshot.bookmarks.length}
                 </dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
-                <dt className="text-stone-600 dark:text-zinc-400">Device ID</dt>
+                <dt className="text-stone-600 dark:text-zinc-400">{t.deviceId}</dt>
                 <dd className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
                   {snapshot.deviceId}
                 </dd>
@@ -212,11 +213,10 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
           {/* Cross-device Portable Merge */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-              Cross-device snapshot sync
+              {t.crossDeviceTitle}
             </h3>
             <p className="text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
-              Export your progress bundle to transfer to another device, or import an existing
-              bundle. Timestamp-based merge preserves your newest reviews without overwriting.
+              {t.crossDeviceDesc}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -225,7 +225,7 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export JSON
+                {t.exportJson}
               </button>
               <button
                 type="button"
@@ -233,7 +233,7 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Import & Merge
+                {t.importMerge}
               </button>
               <input
                 ref={fileInputRef}
@@ -261,12 +261,12 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset local study history
+                {t.resetBtn}
               </button>
             ) : (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-900/50 dark:bg-red-950/30">
                 <p className="text-xs font-medium text-red-900 dark:text-red-200">
-                  Clear all SRS intervals, sessions, and bookmarks on this device?
+                  {t.resetConfirmPrompt}
                 </p>
                 <div className="mt-2.5 flex items-center gap-2">
                   <button
@@ -274,18 +274,18 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
                     onClick={async () => {
                       await onResetAll();
                       setConfirmReset(false);
-                      setStatusMessage('Local study history cleared.');
+                      setStatusMessage(t.resetDoneMsg);
                     }}
                     className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
                   >
-                    Confirm Reset
+                    {t.confirmReset}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
                     className="rounded-md px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-200/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
-                    Cancel
+                    {t.cancel}
                   </button>
                 </div>
               </div>

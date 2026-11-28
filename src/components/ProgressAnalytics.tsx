@@ -4,10 +4,12 @@ import { GRAMMAR_DATA } from '../data/grammarData';
 import { KANJI_250_DATA } from '../data/scriptData';
 import { VOCAB_DATA } from '../data/vocabData';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
+import { localizeMasteryTier, UI_TEXT } from '../lib/i18n';
 import { getMasteryTier, isDue } from '../lib/srs';
-import { SessionRecord, SRSState } from '../types/study';
+import { AppLanguage, SessionRecord, SRSState } from '../types/study';
 
 interface ProgressAnalyticsProps {
+  lang?: AppLanguage;
   srsMap: Record<string, SRSState>;
   sessions: SessionRecord[];
   bookmarks: string[];
@@ -17,6 +19,7 @@ interface ProgressAnalyticsProps {
 }
 
 export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
+  lang = 'id',
   srsMap,
   sessions,
   bookmarks,
@@ -25,6 +28,8 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
   onToggleBookmark,
 }) => {
   const { speak } = useJapaneseAudio();
+  const t = UI_TEXT[lang].progress;
+  const dateLocale = lang === 'id' ? 'id-ID' : 'en-US';
 
   const masteryCounts = useMemo(() => {
     const allItems = [...VOCAB_DATA, ...GRAMMAR_DATA, ...KANJI_250_DATA];
@@ -60,12 +65,12 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
 
       const label =
         d === 0
-          ? 'Today'
-          : dayStart.toLocaleDateString([], { weekday: 'short' });
+          ? t.today
+          : dayStart.toLocaleDateString(dateLocale, { weekday: 'short' });
       days.push({ label, count });
     }
     return days;
-  }, [srsMap]);
+  }, [dateLocale, srsMap, t.today]);
 
   const maxForecast = Math.max(1, ...forecast.map((f) => f.count));
 
@@ -78,16 +83,16 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4 dark:border-zinc-800">
         <div>
           <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-zinc-100">
-            Progress & Retention
+            {t.title}
           </h1>
           <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">
-            SM-2 spaced-repetition mastery · Session diagnostics · Saved study items
+            {t.subtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
           <label htmlFor="daily-goal-select" className="text-stone-600 dark:text-zinc-400">
-            Daily target
+            {t.dailyTarget}
           </label>
           <select
             id="daily-goal-select"
@@ -95,10 +100,10 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
             onChange={(e) => onUpdateDailyGoal(Number(e.target.value))}
             className="font-mono-num rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-900 dark:border-zinc-700 dark:bg-[#14171E] dark:text-zinc-100"
           >
-            <option value={10}>10 / day</option>
-            <option value={20}>20 / day</option>
-            <option value={30}>30 / day</option>
-            <option value={50}>50 / day</option>
+            <option value={10}>{t.perDay(10)}</option>
+            <option value={20}>{t.perDay(20)}</option>
+            <option value={30}>{t.perDay(30)}</option>
+            <option value={50}>{t.perDay(50)}</option>
           </select>
         </div>
       </div>
@@ -107,37 +112,38 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
           <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-            Mastery distribution ({masteryCounts.total} items)
+            {t.masteryDist(masteryCounts.total)}
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(
               [
-                { label: 'New', count: masteryCounts.New, color: 'text-stone-700 dark:text-zinc-300' },
-                { label: 'Learning', count: masteryCounts.Learning, color: 'text-amber-700 dark:text-amber-400' },
-                { label: 'Reviewing', count: masteryCounts.Reviewing, color: 'text-indigo-700 dark:text-indigo-400' },
-                { label: 'Mastered', count: masteryCounts.Mastered, color: 'text-emerald-700 dark:text-emerald-400' },
+                { tier: 'New' as const, count: masteryCounts.New, color: 'text-stone-700 dark:text-zinc-300' },
+                { tier: 'Learning' as const, count: masteryCounts.Learning, color: 'text-amber-700 dark:text-amber-400' },
+                { tier: 'Reviewing' as const, count: masteryCounts.Reviewing, color: 'text-indigo-700 dark:text-indigo-400' },
+                { tier: 'Mastered' as const, count: masteryCounts.Mastered, color: 'text-emerald-700 dark:text-emerald-400' },
               ] as const
-            ).map((tier) => (
+            ).map((item) => (
               <div
-                key={tier.label}
+                key={item.tier}
                 className="rounded-lg border border-stone-200/80 bg-[#FAF9F6] p-3.5 dark:border-zinc-800 dark:bg-[#10131A]"
               >
-                <div className="text-xs text-stone-500 dark:text-zinc-400">{tier.label}</div>
-                <div className={`font-mono-num mt-1 text-2xl font-bold ${tier.color}`}>
-                  {tier.count}
+                <div className="text-xs text-stone-500 dark:text-zinc-400">
+                  {localizeMasteryTier(item.tier, lang)}
+                </div>
+                <div className={`font-mono-num mt-1 text-2xl font-bold ${item.color}`}>
+                  {item.count}
                 </div>
               </div>
             ))}
           </div>
           <p className="mt-4 text-xs leading-relaxed text-stone-500 dark:text-zinc-400">
-            Items graduate to <strong>Mastered</strong> once their SM-2 recall interval reaches 21+
-            days without lapses.
+            {t.masteryNotePrefix} <strong>{t.masteryNoteBold}</strong> {t.masteryNoteSuffix}
           </p>
         </section>
 
         <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
           <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-            7-day SM-2 review load
+            {t.forecastTitle}
           </h2>
           <div className="mt-5 flex items-end justify-between gap-2 h-32">
             {forecast.map((day) => {
@@ -166,23 +172,22 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
       {/* Session History Table */}
       <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
         <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-          Session history
+          {t.historyTitle}
         </h2>
 
         {sessions.length === 0 ? (
           <p className="mt-3 text-sm text-stone-500 dark:text-zinc-400">
-            No completed sessions yet. Finish a vocabulary review, grammar drill, or Tryout JFT 2
-            exam to see your progress log here.
+            {t.noSessions}
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-stone-200 text-xs text-stone-500 dark:border-zinc-800 dark:text-zinc-400">
-                  <th className="py-2.5 pr-4 font-medium">Session</th>
-                  <th className="py-2.5 px-3 font-medium">Date</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Score</th>
-                  <th className="py-2.5 pl-3 font-medium">Automated feedback</th>
+                  <th className="py-2.5 pr-4 font-medium">{t.colSession}</th>
+                  <th className="py-2.5 px-3 font-medium">{t.colDate}</th>
+                  <th className="py-2.5 px-3 font-medium text-right">{t.colScore}</th>
+                  <th className="py-2.5 pl-3 font-medium">{t.colFeedback}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 dark:divide-zinc-800/80">
@@ -192,7 +197,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                       {s.title}
                     </td>
                     <td className="font-mono-num py-3 px-3 text-xs text-stone-500 dark:text-zinc-400 whitespace-nowrap">
-                      {new Date(s.completedAt).toLocaleDateString([], {
+                      {new Date(s.completedAt).toLocaleDateString(dateLocale, {
                         month: 'short',
                         day: 'numeric',
                       })}
@@ -216,12 +221,11 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
       {/* Bookmarked Items */}
       <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
         <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-          Bookmarked items ({bookmarks.length})
+          {t.bookmarksTitle(bookmarks.length)}
         </h2>
         {bookmarks.length === 0 ? (
           <p className="mt-3 text-sm text-stone-500 dark:text-zinc-400">
-            Bookmark difficult vocabulary words or grammar patterns while studying to keep them
-            pinned here for quick review.
+            {t.noBookmarks}
           </p>
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -242,7 +246,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                   <button
                     type="button"
                     onClick={() => speak(v.kanji, `bm-${v.id}`)}
-                    aria-label={`Listen to ${v.kanji}`}
+                    aria-label={t.listenTo(v.kanji)}
                     className="rounded p-1 text-stone-500 hover:bg-stone-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
@@ -250,7 +254,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(v.id)}
-                    aria-label="Remove bookmark"
+                    aria-label={t.removeBookmark}
                     className="rounded p-1 text-amber-600 hover:bg-amber-100/60 dark:text-amber-400 dark:hover:bg-zinc-800"
                   >
                     <Bookmark className="h-3.5 w-3.5" />
@@ -274,7 +278,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleBookmark(g.id)}
-                  aria-label="Remove bookmark"
+                  aria-label={t.removeBookmark}
                   className="rounded p-1 text-amber-600 hover:bg-amber-100/60 dark:text-amber-400 dark:hover:bg-zinc-800 shrink-0"
                 >
                   <Bookmark className="h-3.5 w-3.5" />
@@ -301,7 +305,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                   <button
                     type="button"
                     onClick={() => speak(k.compounds[0]?.word ?? k.kanji, `bmk-${k.id}`)}
-                    aria-label={`Listen to ${k.kanji}`}
+                    aria-label={t.listenTo(k.kanji)}
                     className="rounded p-1 text-stone-500 hover:bg-stone-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
@@ -309,7 +313,7 @@ export const ProgressAnalytics: React.FC<ProgressAnalyticsProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(k.id)}
-                    aria-label="Remove bookmark"
+                    aria-label={t.removeBookmark}
                     className="rounded p-1 text-amber-600 hover:bg-amber-100/60 dark:text-amber-400 dark:hover:bg-zinc-800"
                   >
                     <Bookmark className="h-3.5 w-3.5" />

@@ -5,23 +5,23 @@ const GRAMMAR_BASE: GrammarItem[] = [
   {
     id: 'g_01',
     pattern: '〜てはいけません',
-    title: 'Prohibition (Must not / Not allowed)',
+    title: 'Larangan (Tidak boleh / Dilarang)',
     category: 'Permission & Rules',
-    formation: 'Verb て-form + はいけません (casual: 〜ちゃだめ)',
-    explanation: 'Expresses strict prohibition or rules in workplaces, public spaces, and apartment notices.',
-    contextNote: 'Often used on signs or by supervisors explaining safety regulations. When speaking politely to a customer or superior, softer forms like 〜ないほうがいいです or ご遠慮ください are preferred.',
+    formation: 'Kata Kerja bentuk-て + はいけません (kasual: 〜ちゃだめ)',
+    explanation: 'Menyatakan larangan tegas atau aturan di tempat kerja, ruang publik, maupun papan pengumuman apartemen.',
+    contextNote: 'Sering dipakai pada rambu atau oleh atasan saat menjelaskan aturan keselamatan. Saat berbicara sopan kepada pelanggan atau atasan, gunakan ungkapan yang lebih halus seperti 〜ないほうがいいです atau ご遠慮ください.',
     examples: [
       {
         jp: 'この工場の中では、写真を撮ってはいけません。',
         reading: 'この こうじょうの なかでは、しゃしんを とっては いけません。',
-        en: 'You must not take photos inside this factory.',
-        scenario: 'Workplace orientation'
+        en: 'Di dalam pabrik ini, Anda tidak boleh mengambil foto.',
+        scenario: 'Orientasi tempat kerja'
       },
       {
         jp: '図書館の中で大きな声で話してはいけません。',
         reading: 'としょかんの なかで おおきな こえで はなしては いけません。',
-        en: 'You must not speak loudly inside the library.',
-        scenario: 'Public facility rule'
+        en: 'Tidak boleh berbicara dengan suara keras di dalam perpustakaan.',
+        scenario: 'Aturan fasilitas umum'
       }
     ],
     exercises: [
@@ -31,10 +31,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'ここは危ないので、許可なく中へ',
         promptAfter: '。',
         promptReading: 'ここは あぶないので、きょかなく なかへ [ ___ ]。',
-        promptEn: 'Since it is dangerous here, you must not enter without permission.',
+        promptEn: 'Karena di sini berbahaya, Anda tidak boleh masuk tanpa izin.',
         options: ['入ってはいけません', '入らなくてもいいです', '入ってもいいです', '入ったことがあります'],
         correctIndex: 0,
-        explanation: 'Use て-form + はいけません (入ってはいけません) to express prohibition ("must not enter").'
+        explanation: 'Gunakan bentuk-て + はいけません (入ってはいけません) untuk menyatakan larangan ("tidak boleh masuk").'
       },
       {
         id: 'ge_01b',
@@ -42,33 +42,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'この薬を飲んだあとで、車を',
         promptAfter: '。',
         promptReading: 'この くすりを のんだ あとで、くるまを [ ___ ]。',
-        promptEn: 'After taking this medicine, you must not drive a car.',
+        promptEn: 'Setelah minum obat ini, Anda tidak boleh menyetir mobil.',
         options: ['運転してはいけません', '運転しなければなりません', '運転してみます', '運転できます'],
         correctIndex: 0,
-        explanation: '運転する (to drive) becomes 運転して + はいけません for medical safety prohibitions.'
+        explanation: '運転する (menyetir) menjadi 運転して + はいけません untuk larangan keselamatan medis.'
       }
     ]
   },
   {
     id: 'g_02',
     pattern: '〜なければなりません',
-    title: 'Obligation (Must / Have to)',
+    title: 'Kewajiban (Harus / Wajib)',
     category: 'Permission & Rules',
-    formation: 'Verb ない-stem + なければなりません (or 〜ないといけません)',
-    explanation: 'States an obligation, duty, or required procedure that cannot be skipped.',
-    contextNote: 'In everyday conversation at work or home, 〜ないといけません or 〜なくちゃ is very common, while 〜なければなりません appears in written instructions and polite speech.',
+    formation: 'Kata Kerja akar bentuk-ない + なければなりません (atau 〜ないといけません)',
+    explanation: 'Menyatakan kewajiban, tugas, atau prosedur yang wajib dilakukan dan tidak boleh dilewatkan.',
+    contextNote: 'Dalam percakapan sehari-hari di tempat kerja atau rumah, bentuk 〜ないといけません atau 〜なくちゃ sangat sering dipakai, sedangkan 〜なければなりません muncul dalam instruksi tertulis dan tutur sopan.',
     examples: [
       {
         jp: '金曜日までにこの書類を出さなければなりません。',
         reading: 'きんようびまでに この しょるいを ださなければ なりません。',
-        en: 'I have to submit this document by Friday.',
-        scenario: 'Office deadline'
+        en: 'Saya harus menyerahkan dokumen ini paling lambat hari Jumat.',
+        scenario: 'Tenggat waktu kantor'
       },
       {
         jp: '仕事が終わったら、機械の電源を切らなければなりません。',
         reading: 'しごとが おわったら、きかいの でんげんを きらなければ なりません。',
-        en: 'When work finishes, you must turn off the machine power.',
-        scenario: 'Factory closing procedure'
+        en: 'Setelah pekerjaan selesai, Anda harus mematikan daya mesin.',
+        scenario: 'Prosedur tutup pabrik'
       }
     ],
     exercises: [
@@ -78,10 +78,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '明日は朝七時の新幹線に乗るので、早く',
         promptAfter: '。',
         promptReading: 'あしたは あさ しちじの しんかんせんに のるので、はやく [ ___ ]。',
-        promptEn: 'Because I am taking the 7 AM Shinkansen tomorrow, I have to wake up early.',
+        promptEn: 'Karena besok naik Shinkansen pukul 7 pagi, saya harus bangun lebih awal.',
         options: ['起きなければなりません', '起きてもいいです', '起きてはいけません', '起きることがあります'],
         correctIndex: 0,
-        explanation: '起きる (Group 2) drops る -> 起き + なければなりません = "must wake up".'
+        explanation: '起きる (Kelompok 2) membuang る -> 起き + なければなりません = "harus bangun".'
       },
       {
         id: 'ge_02b',
@@ -89,33 +89,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '病院へ行くとき、保険証を',
         promptAfter: '。',
         promptReading: 'びょういんへ いくとき、ほけんしょうを [ ___ ]。',
-        promptEn: 'When going to the hospital, you must bring your health insurance card.',
+        promptEn: 'Saat pergi ke rumah sakit, Anda harus membawa kartu asuransi kesehatan.',
         options: ['持っていかなければなりません', '持っていってもいいです', '持っていかなくてもいいです', '持っていきました'],
         correctIndex: 0,
-        explanation: '持っていく (to bring/take along) -> ない-form 持っていかない -> 持っていか + なければなりません.'
+        explanation: '持っていく (membawa pergi) -> bentuk-ない 持っていかない -> 持っていか + なければなりません.'
       }
     ]
   },
   {
     id: 'g_03',
     pattern: '〜なくてもいいです',
-    title: 'No Obligation (Do not have to)',
+    title: 'Tidak Wajib (Tidak perlu / Tidak harus)',
     category: 'Permission & Rules',
-    formation: 'Verb ない-stem + くてもいいです / い-adj (〜くなくてもいいです)',
-    explanation: 'Indicates that an action is unnecessary or optional.',
-    contextNote: 'Careful! Learners often confuse 〜てはいけません (must NOT) with 〜なくてもいいです (don’t HAVE to). In JFT dialogues, bosses often say 「明日は来なくてもいいですよ」 ("You don’t have to come tomorrow").',
+    formation: 'Kata Kerja akar bentuk-ない + くてもいいです / Kata Sifat-い (〜くなくてもいいです)',
+    explanation: 'Menunjukkan bahwa suatu tindakan tidak diperlukan atau bersifat opsional.',
+    contextNote: 'Hati-hati! Pembelajar sering tertukar antara 〜てはいけません (TIDAK BOLEH) dan 〜なくてもいいです (TIDAK HARUS). Dalam dialog JFT, atasan sering berkata 「明日は来なくてもいいですよ」 ("Besok tidak perlu datang").',
     examples: [
       {
         jp: '明日は休みですから、早く起きなくてもいいです。',
         reading: 'あしたは やすみですから、はやく おきなくても いいです。',
-        en: 'Since tomorrow is a day off, you do not have to wake up early.',
-        scenario: 'Daily schedule'
+        en: 'Karena besok libur, Anda tidak harus bangun pagi.',
+        scenario: 'Jadwal harian'
       },
       {
         jp: '名前だけで、住所は書かなくてもいいですよ。',
         reading: 'なまえだけで、じゅうしょは かかなくても いいですよ。',
-        en: 'Just your name is fine; you do not have to write your address.',
-        scenario: 'Reception counter'
+        en: 'Cukup nama saja; alamatnya tidak perlu ditulis.',
+        scenario: 'Meja resepsionis'
       }
     ],
     exercises: [
@@ -125,10 +125,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '今日は雨がやみましたから、傘を',
         promptAfter: '。',
         promptReading: 'きょうは あめが やみましたから、かさを [ ___ ]。',
-        promptEn: 'Since the rain has stopped today, you do not have to bring an umbrella.',
+        promptEn: 'Karena hari ini hujannya sudah berhenti, Anda tidak perlu membawa payung.',
         options: ['持っていかなくてもいいです', '持っていかなければなりません', '持っていってはいけません', '持っていってしまいます'],
         correctIndex: 0,
-        explanation: 'Because the rain stopped, bringing an umbrella is unnecessary: 持っていかなくてもいいです.'
+        explanation: 'Karena hujan sudah reda, membawa payung tidak diperlukan: 持っていかなくてもいいです.'
       },
       {
         id: 'ge_03b',
@@ -136,33 +136,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'もう掃除が終わったので、今日は残業',
         promptAfter: '。',
         promptReading: 'もう そうじが おわったので、きょうは ざんぎょう [ ___ ]。',
-        promptEn: 'Since cleaning is already finished, you do not have to work overtime today.',
+        promptEn: 'Karena bersih-bersih sudah selesai, hari ini tidak perlu lembur.',
         options: ['しなくてもいいです', 'してはいけません', 'しなければなりません', 'したことがあります'],
         correctIndex: 0,
-        explanation: '残業する -> 残業しない -> 残業しなくてもいいです ("do not have to do overtime").'
+        explanation: '残業する -> 残業しない -> 残業しなくてもいいです ("tidak perlu lembur").'
       }
     ]
   },
   {
     id: 'g_04',
     pattern: '〜てもいいですか',
-    title: 'Asking Permission (May I / Is it okay if...)',
+    title: 'Meminta Izin (Bolehkah saya...?)',
     category: 'Permission & Rules',
-    formation: 'Verb て-form + もいいですか',
-    explanation: 'Polite way to ask permission from a coworker, shop clerk, or host.',
-    contextNote: 'To politely decline permission without sounding harsh, Japanese speakers rarely say 「いいえ、だめです」. Instead they say 「すみません、ちょっと…」 or 「ここは撮影禁止なんです」.',
+    formation: 'Kata Kerja bentuk-て + もいいですか',
+    explanation: 'Cara sopan untuk meminta izin kepada rekan kerja, penjaga toko, atau tuan rumah.',
+    contextNote: 'Untuk menolak izin dengan sopan tanpa terdengar kasar, penutur bahasa Jepang jarang berkata 「いいえ、だめです」. Biasanya mereka berkata 「すみません、ちょっと…」 atau 「ここは撮影禁止なんです」.',
     examples: [
       {
         jp: 'すみません、このカタログをもらってもいいですか。',
         reading: 'すみません、この カタログを もらっても いいですか。',
-        en: 'Excuse me, may I take this catalog?',
-        scenario: 'Store or exhibition'
+        en: 'Permisi, bolehkah saya mengambil katalog ini?',
+        scenario: 'Toko atau pameran'
       },
       {
         jp: '体調が悪いので、今日は早退してもいいですか。',
         reading: 'たいちょうが わるいので、きょうは そうたいしても いいですか。',
-        en: 'Since I am feeling unwell, may I leave work early today?',
-        scenario: 'Speaking to a supervisor'
+        en: 'Karena kondisi badan saya kurang sehat, bolehkah saya pulang lebih awal hari ini?',
+        scenario: 'Berbicara dengan atasan'
       }
     ],
     exercises: [
@@ -172,10 +172,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'すみません、ここに荷物を',
         promptAfter: '。',
         promptReading: 'すみません、ここに にもつを [ ___ ]。',
-        promptEn: 'Excuse me, may I put my luggage here?',
+        promptEn: 'Permisi, bolehkah saya meletakkan barang bawaan di sini?',
         options: ['置いてもいいですか', '置いてはいけませんか', '置かなくてもいいですか', '置いたことがありますか'],
         correctIndex: 0,
-        explanation: '置く (Group 1) -> て-form 置いて + もいいですか ("May I place...?").'
+        explanation: '置く (Kelompok 1) -> bentuk-て 置いて + もいいですか ("Bolehkah meletakkan...?").'
       },
       {
         id: 'ge_04b',
@@ -183,33 +183,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '寒いので、窓を',
         promptAfter: '。',
         promptReading: 'さむいので、まどを [ ___ ]。',
-        promptEn: 'Since it is cold, may I close the window?',
+        promptEn: 'Karena dingin, bolehkah saya menutup jendelanya?',
         options: ['閉めてもいいですか', '閉めなければなりませんか', '閉めないでください', '閉めておきます'],
         correctIndex: 0,
-        explanation: '閉める (Group 2) -> 閉めて + もいいですか asks permission politely.'
+        explanation: '閉める (Kelompok 2) -> 閉めて + もいいですか digunakan untuk meminta izin dengan sopan.'
       }
     ]
   },
   {
     id: 'g_05',
     pattern: '〜たことがあります',
-    title: 'Past Experience (Have done before)',
+    title: 'Pengalaman Lampau (Pernah melakukan)',
     category: 'Experience & Ability',
-    formation: 'Verb た-form + ことがあります',
-    explanation: 'Describes whether you have experienced something at least once in your life.',
-    contextNote: 'Do not use 〜たことがあります for recent specific actions like "I ate lunch today". Use it for life experiences (一度、何回か、一度も〜ない).',
+    formation: 'Kata Kerja bentuk-た + ことがあります',
+    explanation: 'Menjelaskan apakah Anda pernah mengalami sesuatu setidaknya sekali seumur hidup.',
+    contextNote: 'Jangan gunakan 〜たことがあります untuk tindakan spesifik yang baru saja terjadi seperti "tadi saya makan siang". Gunakan untuk pengalaman hidup (一度、何回か、一度も〜ない).',
     examples: [
       {
         jp: '北海道へ行ったことがありますか。— はい、一度だけあります。',
         reading: 'ほっかいどうへ いった ことが ありますか。— はい、いちどだけ あります。',
-        en: 'Have you ever been to Hokkaido? — Yes, just once.',
-        scenario: 'Small talk with colleagues'
+        en: 'Apakah Anda pernah pergi ke Hokkaido? — Ya, hanya sekali.',
+        scenario: 'Obrolan ringan dengan rekan kerja'
       },
       {
         jp: 'この機械は使ったことがないので、使い方を教えてください。',
         reading: 'この きかいは つかった ことが ないので、つかいかたを おしえて ください。',
-        en: 'Since I have never used this machine, please teach me how to use it.',
-        scenario: 'Workplace training'
+        en: 'Karena saya belum pernah memakai mesin ini, tolong ajari cara pakainya.',
+        scenario: 'Pelatihan kerja'
       }
     ],
     exercises: [
@@ -219,10 +219,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '日本の温泉に',
         promptAfter: '。とても気持ちよかったです。',
         promptReading: 'にほんの おんせんに [ ___ ]。とても きもちよかったです。',
-        promptEn: 'I have been to a Japanese hot spring before. It felt very nice.',
+        promptEn: 'Saya pernah berendam di pemandian air panas Jepang. Rasanya sangat nyaman.',
         options: ['入ったことがあります', '入ることがあります', '入っています', '入ろうと思います'],
         correctIndex: 0,
-        explanation: 'Past experience uses the た-form (入った) + ことがあります. (Dictionary form + ことがあります means "occasionally happens").'
+        explanation: 'Pengalaman lampau memakai bentuk-た (入った) + ことがあります. (Bentuk kamus + ことがあります berarti "kadang-kadang terjadi").'
       },
       {
         id: 'ge_05b',
@@ -230,33 +230,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '納豆は一度も',
         promptAfter: '。',
         promptReading: 'なっとうは いちども [ ___ ]。',
-        promptEn: 'I have never eaten natto even once.',
+        promptEn: 'Saya belum pernah makan natto sekali pun.',
         options: ['食べたことがありません', '食べることはありません', '食べていません', '食べたくありません'],
         correctIndex: 0,
-        explanation: '一度も + た-form + ことがありません means "have never done ~ even once".'
+        explanation: '一度も + bentuk-た + ことがありません berarti "belum pernah melakukan ~ sekali pun".'
       }
     ]
   },
   {
     id: 'g_06',
     pattern: '〜たり〜たりします',
-    title: 'Representative Actions (Do things like A and B)',
+    title: 'Menyebutkan Contoh Kegiatan (Melakukan seperti A dan B)',
     category: 'Time & Sequence',
-    formation: 'Verb た-form + り、Verb た-form + りします',
-    explanation: 'Lists two or more example activities without implying an exhaustive list or strict chronological order.',
-    contextNote: 'Remember to always conjugate the final します into the needed tense (しました for past, しています for ongoing habits, したいです for desires).',
+    formation: 'Kata Kerja bentuk-た + り、Kata Kerja bentuk-た + りします',
+    explanation: 'Menyebutkan dua atau lebih contoh aktivitas tanpa menyiratkan daftar lengkap maupun urutan waktu yang kaku.',
+    contextNote: 'Ingat untuk selalu mengkonjugasikan します di akhir kalimat sesuai kala waktu (しました untuk lampau, しています untuk kebiasaan, したいです untuk keinginan).',
     examples: [
       {
         jp: '休みの日は、部屋を掃除したり、買い物に行ったりします。',
         reading: 'やすみの ひは、へやを そうじしたり、かいものに いったり します。',
-        en: 'On my days off, I do things like clean my room and go shopping.',
-        scenario: 'Talking about weekends'
+        en: 'Pada hari libur, saya melakukan hal seperti bersih-bersih kamar dan pergi berbelanja.',
+        scenario: 'Bercerita tentang akhir pekan'
       },
       {
         jp: '旅行では、写真を撮ったり、おいしいものを食べたりしました。',
         reading: 'りょこうでは、しゃしんを とったり、おいしい ものを たべたり しました。',
-        en: 'On the trip, I took photos, ate delicious food, and so on.',
-        scenario: 'Sharing travel memories'
+        en: 'Saat berwisata, saya berfoto-foto, makan makanan enak, dan lain-lain.',
+        scenario: 'Berbagi cerita liburan'
       }
     ],
     exercises: [
@@ -266,10 +266,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '昨日は家で映画を見たり、日本語を',
         promptAfter: '。',
         promptReading: 'きのうは いえで えいがを みたり、にほんごを [ ___ ]。',
-        promptEn: 'Yesterday at home I watched a movie, studied Japanese, and so on.',
+        promptEn: 'Kemarin di rumah saya menonton film, belajar bahasa Jepang, dan lain-lain.',
         options: ['勉強したりしました', '勉強してしました', '勉強するとしました', '勉強しながらしました'],
         correctIndex: 0,
-        explanation: 'Pair た-form + り on both verbs and put the past tense on the final verb: 勉強したりしました.'
+        explanation: 'Pasangkan bentuk-た + り pada kedua kata kerja, lalu letakkan bentuk lampau pada kata kerja akhir: 勉強したりしました.'
       },
       {
         id: 'ge_06b',
@@ -277,33 +277,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '日本の生活は忙しいですが、休みの日に友達と料理を',
         promptAfter: '、楽しく過ごしています。',
         promptReading: 'にほんの せいかつは いそがしいですが、やすみの ひに ともだちと りょうりを [ ___ ]、たのしく すごしています。',
-        promptEn: 'Life in Japan is busy, but on days off I make food with friends etc. and enjoy myself.',
+        promptEn: 'Hidup di Jepang sibuk, tetapi di hari libur saya memasak bersama teman dan lain-lain, lalu menikmati waktu dengan senang.',
         options: ['作ったりして', '作ってして', '作るたりして', '作られたりして'],
         correctIndex: 0,
-        explanation: '作る (Group 1) -> た-form 作った + り + して connects naturally to the following clause.'
+        explanation: '作る (Kelompok 1) -> bentuk-た 作った + り + して tersambung wajar dengan klausa berikutnya.'
       }
     ]
   },
   {
     id: 'g_07',
     pattern: '〜ので / 〜から',
-    title: 'Reason & Cause (Because / Since)',
+    title: 'Alasan & Sebab (Karena / Sebab)',
     category: 'Reasons & Conditions',
-    formation: 'Plain form + ので (Noun/な-adj take な + ので) / Polite or Plain + から',
-    explanation: 'Connects a reason or cause to its result. 〜ので sounds softer, more objective, and politer than 〜から.',
-    contextNote: 'When giving excuses, asking for permission, or requesting favors at work or at a store, prefer 〜ので over 〜から so you sound polite and non-confrontational.',
+    formation: 'Bentuk biasa + ので (Kata Benda/KS-な memakai な + ので) / Sopan atau Biasa + から',
+    explanation: 'Menghubungkan sebab atau alasan dengan akibatnya. 〜ので terdengar lebih lembut, objektif, dan lebih sopan dibandingkan 〜から.',
+    contextNote: 'Saat menyampaikan alasan, meminta izin, atau memohon bantuan di tempat kerja maupun toko, utamakan 〜ので daripada 〜から agar terdengar sopan dan tidak memaksa.',
     examples: [
       {
         jp: '用事があるので、今日は五時に帰ってもいいですか。',
         reading: 'ようじが あるので、きょうは ごじに かえっても いいですか。',
-        en: 'Since I have an errand, may I go home at 5:00 today?',
-        scenario: 'Asking supervisor politely'
+        en: 'Karena ada keperluan, bolehkah saya pulang pukul 5 hari ini?',
+        scenario: 'Meminta izin atasan dengan sopan'
       },
       {
         jp: 'ここは静かなので、勉強しやすいです。',
         reading: 'ここは しずかなので、べんきょうしやすいです。',
-        en: 'Because it is quiet here, it is easy to study.',
-        scenario: 'Describing a study spot'
+        en: 'Karena di sini tenang, mudah untuk belajar.',
+        scenario: 'Menggambarkan tempat belajar'
       }
     ],
     exercises: [
@@ -313,10 +313,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '雨が強く降っている',
         promptAfter: '、自転車ではなくバスで行きましょう。',
         promptReading: 'あめが つよく ふっている [ ___ ]、じてんしゃではなく バスで いきましょう。',
-        promptEn: 'Because it is raining heavily, let us go by bus instead of bicycle.',
+        promptEn: 'Karena hujan turun deras, mari pergi naik bus saja daripada sepeda.',
         options: ['ので', 'のに', 'ながら', 'たり'],
         correctIndex: 0,
-        explanation: '〜ので expresses cause/reason ("because it is raining heavily"). 〜のに means "even though".'
+        explanation: '〜ので menyatakan sebab/alasan ("karena sedang turun hujan deras"). 〜のに berarti "padahal".'
       },
       {
         id: 'ge_07b',
@@ -324,33 +324,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '明日は大事な会議が',
         promptAfter: '、早めに準備しておきます。',
         promptReading: 'あしたは だいじな かいぎが [ ___ ]、はやめに じゅんびして おきます。',
-        promptEn: 'Since there is an important meeting tomorrow, I will prepare in advance.',
+        promptEn: 'Karena besok ada rapat penting, saya akan mempersiapkannya lebih awal.',
         options: ['あるので', 'あるのに', 'あったので', 'ありながら'],
         correctIndex: 0,
-        explanation: 'Present/future reason uses plain present ある + ので.'
+        explanation: 'Alasan untuk masa sekarang/mendatang memakai bentuk biasa kini ある + ので.'
       }
     ]
   },
   {
     id: 'g_08',
     pattern: '〜てみます',
-    title: 'Trying Something Out (Try doing)',
+    title: 'Mencoba Melakukan Sesuatu (Mencoba)',
     category: 'Requests & Offers',
-    formation: 'Verb て-form + みます',
-    explanation: 'Expresses trying an action to see what it is like or what happens.',
-    contextNote: 'Very useful when trying on clothes in a shop, tasting Japanese food, or attempting a new tool/method at work.',
+    formation: 'Kata Kerja bentuk-て + みます',
+    explanation: 'Menyatakan mencoba melakukan suatu tindakan untuk mengetahui bagaimana rasanya atau apa yang terjadi.',
+    contextNote: 'Sangat berguna saat mencoba pakaian di toko, mencicipi masakan Jepang, atau mencoba alat/cara kerja baru.',
     examples: [
       {
         jp: 'このジャケット、ちょっと着てみてもいいですか。',
         reading: 'この ジャケット、ちょっと きてみても いいですか。',
-        en: 'May I try putting on this jacket?',
-        scenario: 'Clothing store'
+        en: 'Bolehkah saya mencoba memakai jaket ini sebentar?',
+        scenario: 'Toko pakaian'
       },
       {
         jp: 'わからないときは、もう一度説明書を読んでみます。',
         reading: 'わからない ときは、もう いちど せつめいしょを よんでみます。',
-        en: 'When I do not understand, I try reading the manual one more time.',
-        scenario: 'Troubleshooting at work'
+        en: 'Saat tidak mengerti, saya mencoba membaca buku panduannya sekali lagi.',
+        scenario: 'Mengatasi kendala kerja'
       }
     ],
     exercises: [
@@ -360,10 +360,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '日本の料理を自分で',
         promptAfter: 'たいです。',
         promptReading: 'にほんの りょうりを じぶんで [ ___ ] たいです。',
-        promptEn: 'I want to try making Japanese food by myself.',
+        promptEn: 'Saya ingin mencoba memasak masakan Jepang sendiri.',
         options: ['作ってみ', '作っておき', '作ってしまい', '作られ'],
         correctIndex: 0,
-        explanation: '作る -> て-form 作って + みます -> たい-form 作ってみたい ("want to try making").'
+        explanation: '作る -> bentuk-て 作って + みます -> bentuk-たい 作ってみたい ("ingin mencoba membuat").'
       },
       {
         id: 'ge_08b',
@@ -371,33 +371,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '駅前に新しいカフェができたので、今度',
         promptAfter: '。',
         promptReading: 'えきまえに あたらしい カフェが できたので、こんど [ ___ ]。',
-        promptEn: 'Since a new cafe opened in front of the station, I will try going next time.',
+        promptEn: 'Karena ada kafe baru di depan stasiun, lain kali saya akan coba pergi ke sana.',
         options: ['行ってみます', '行ってしまいます', '行ってきます', '行っておきます'],
         correctIndex: 0,
-        explanation: '行く -> て-form 行って + みます ("I will try going").'
+        explanation: '行く -> bentuk-て 行って + みます ("akan mencoba pergi").'
       }
     ]
   },
   {
     id: 'g_09',
     pattern: '〜てしまいます',
-    title: 'Completion or Regret (Completely / Accidentally)',
+    title: 'Selesai Tuntas atau Penyesalan (Sudah selesai / Tidak sengaja)',
     category: 'Comparison & Nuance',
-    formation: 'Verb て-form + しまいます (casual: 〜ちゃう / 〜じゃう)',
-    explanation: 'Has two key meanings in A2: (1) finishing something completely, or (2) doing something regrettable/accidentally.',
-    contextNote: 'In workplace or train contexts, 「乗り過ごしてしまいました」(I accidentally missed my stop) or 「忘れてしまいました」(I completely forgot) conveys polite regret.',
+    formation: 'Kata Kerja bentuk-て + しまいます (kasual: 〜ちゃう / 〜じゃう)',
+    explanation: 'Memiliki dua makna utama di level A2: (1) menyelesaikan sesuatu sampai tuntas, atau (2) melakukan sesuatu yang disesalkan / tidak disengaja.',
+    contextNote: 'Dalam situasi kerja atau naik kereta, 「乗り過ごしてしまいました」 (terlewat stasiun tujuan) atau 「忘れてしまいました」 (kelupaan) menunjukkan rasa menyesal yang sopan.',
     examples: [
       {
         jp: 'すみません、財布を家に忘れてしまいました。',
         reading: 'すみません、さいふを いえに わすれてしまいました。',
-        en: 'I am sorry, I accidentally left my wallet at home.',
-        scenario: 'Regrettable mistake'
+        en: 'Maaf, dompet saya tertinggal di rumah.',
+        scenario: 'Kesalahan yang disesalkan'
       },
       {
         jp: '今日の仕事は五時までに全部終わらせてしまいます。',
         reading: 'きょうの しごとは ごじまでに ぜんぶ おわらせてしまいます。',
-        en: 'I will finish up all of today’s work completely by 5:00.',
-        scenario: 'Completing a task'
+        en: 'Pekerjaan hari ini akan saya selesaikan semua sebelum pukul 5.',
+        scenario: 'Menyelesaikan tugas'
       }
     ],
     exercises: [
@@ -407,10 +407,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '電車の中で寝てしまい、降りる駅を',
         promptAfter: '。',
         promptReading: 'でんしゃの なかで ねてしまい、おりる えきを [ ___ ]。',
-        promptEn: 'I fell asleep on the train and accidentally rode past my stop.',
+        promptEn: 'Saya ketiduran di kereta dan tidak sengaja melewati stasiun turun saya.',
         options: ['乗り過ごしてしまいました', '乗り過ごしてみました', '乗り過ごしておきました', '乗り過ごすことにしました'],
         correctIndex: 0,
-        explanation: '〜てしまいました expresses an unintended/regrettable outcome.'
+        explanation: '〜てしまいました menyatakan kejadian yang tidak disengaja atau disesalkan.'
       },
       {
         id: 'ge_09b',
@@ -418,33 +418,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'コップを落として、',
         promptAfter: '。すみません！',
         promptReading: 'コップを おとして、[ ___ ]。すみません！',
-        promptEn: 'I dropped the cup and broke it! I am sorry!',
+        promptEn: 'Saya menjatuhkan gelasnya lalu pecah! Maaf!',
         options: ['割ってしまいました', '割ってみました', '割っておきました', '割らなければなりません'],
         correctIndex: 0,
-        explanation: '割る (to break) -> 割ってしまいました expresses accidental regret.'
+        explanation: '割る (memecahkan) -> 割ってしまいました menyatakan penyesalan atas kejadian tidak disengaja.'
       }
     ]
   },
   {
     id: 'g_10',
     pattern: '〜ほうがいいです',
-    title: 'Advice & Recommendation (Had better / Should)',
+    title: 'Saran & Anjuran (Sebaiknya)',
     category: 'Requests & Offers',
-    formation: 'Verb た-form (affirmative) or ない-form (negative) + ほうがいいです',
-    explanation: 'Gives advice or recommends a better course of action.',
-    contextNote: 'Notice that affirmative advice uses the PAST た-form (病院へ行ったほうがいいです), while negative advice uses the ない-form (無理をしないほうがいいです). Using dictionary form + ほうがいい sounds unnatural in standard speech.',
+    formation: 'Kata Kerja bentuk-た (positif) atau bentuk-ない (negatif) + ほうがいいです',
+    explanation: 'Memberikan nasihat atau menyarankan tindakan yang lebih baik.',
+    contextNote: 'Perhatikan bahwa saran positif memakai bentuk LAMPAU た (病院へ行ったほうがいいです), sedangkan saran negatif memakai bentuk ない (無理をしないほうがいいです). Memakai bentuk kamus + ほうがいい terdengar kurang alami.',
     examples: [
       {
         jp: '熱があるなら、今日はゆっくり休んだほうがいいですよ。',
         reading: 'ねつが あるなら、きょうは ゆっくり やすんだ ほうが いいですよ。',
-        en: 'If you have a fever, you should rest well today.',
-        scenario: 'Caring for a sick coworker'
+        en: 'Kalau demam, hari ini sebaiknya beristirahat dengan tenang.',
+        scenario: 'Perhatian kepada rekan yang sakit'
       },
       {
         jp: '夜遅いので、一人で歩かないほうがいいです。',
         reading: 'よる おそいので、ひとりで あるかない ほうが いいです。',
-        en: 'Since it is late at night, it is better not to walk alone.',
-        scenario: 'Safety advice'
+        en: 'Karena sudah larut malam, sebaiknya tidak berjalan sendirian.',
+        scenario: 'Saran keselamatan'
       }
     ],
     exercises: [
@@ -454,10 +454,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '道が混んでいるので、電車で',
         promptAfter: '。',
         promptReading: 'みちが こんでいるので、でんしゃで [ ___ ]。',
-        promptEn: 'Since the roads are crowded, you had better go by train.',
+        promptEn: 'Karena jalanan macet, sebaiknya pergi naik kereta saja.',
         options: ['行ったほうがいいです', '行くほうがいいです', '行ってほうがいいです', '行かないほうがいいです'],
         correctIndex: 0,
-        explanation: 'Affirmative advice uses the た-form: 行ったほうがいいです.'
+        explanation: 'Saran positif selalu memakai bentuk-た: 行ったほうがいいです.'
       },
       {
         id: 'ge_10b',
@@ -465,33 +465,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '賞味期限が切れているので、これは',
         promptAfter: '。',
         promptReading: 'しょうみきげんが きれているので、これは [ ___ ]。',
-        promptEn: 'Since it is past the best-before date, you had better not eat this.',
+        promptEn: 'Karena sudah lewat tanggal baik dikonsumsi, sebaiknya ini tidak dimakan.',
         options: ['食べないほうがいいです', '食べなかったほうがいいです', '食べたほうがいいです', '食べてもいいです'],
         correctIndex: 0,
-        explanation: 'Negative advice uses the plain negative ない-form: 食べないほうがいいです.'
+        explanation: 'Saran negatif memakai bentuk biasa negatif ない: 食べないほうがいいです.'
       }
     ]
   },
   {
     id: 'g_11',
     pattern: '〜ておきます',
-    title: 'Preparation in Advance (Do something ahead of time)',
+    title: 'Persiapan Sebelumnya (Melakukan terlebih dahulu)',
     category: 'Time & Sequence',
-    formation: 'Verb て-form + おきます (casual: 〜とく)',
-    explanation: 'Describes doing an action in advance for future convenience or leaving something in its resulting state.',
-    contextNote: 'In workplaces, 「準備しておきます」 (I’ll prepare it ahead of time) or 「メモしておきます」 (I’ll jot it down for later) shows thoughtfulness and initiative.',
+    formation: 'Kata Kerja bentuk-て + おきます (kasual: 〜とく)',
+    explanation: 'Menjelaskan tindakan yang dilakukan lebih awal sebagai persiapan, atau membiarkan sesuatu tetap dalam keadaan tertentu.',
+    contextNote: 'Di tempat kerja, 「準備しておきます」 (saya siapkan dulu) atau 「メモしておきます」 (saya catat dulu untuk nanti) menunjukkan sikap sigap dan penuh perhatian.',
     examples: [
       {
         jp: '会議の前に、資料をコピーしておきました。',
         reading: 'かいぎの まえに、しりょうを コピーして おきました。',
-        en: 'I copied the handouts in advance before the meeting.',
-        scenario: 'Office preparation'
+        en: 'Sebelum rapat, saya sudah memfotokopi bahannya terlebih dahulu.',
+        scenario: 'Persiapan kantor'
       },
       {
         jp: '次の人が使うので、道具はここに出しておいてください。',
         reading: 'つぎの ひとが つかうので、どうぐは ここに だして おいて ください。',
-        en: 'Since the next person will use them, please leave the tools out here.',
-        scenario: 'Shared workspace'
+        en: 'Karena orang berikutnya akan memakainya, tolong biarkan alatnya tetap di sini.',
+        scenario: 'Ruang kerja bersama'
       }
     ],
     exercises: [
@@ -501,10 +501,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'お客さんが来る前に、部屋をきれいに',
         promptAfter: '。',
         promptReading: 'おきゃくさんが くる まえに、へやを きれいに [ ___ ]。',
-        promptEn: 'Before the guests arrive, I will clean the room in advance.',
+        promptEn: 'Sebelum tamu datang, saya akan membersihkan ruangan terlebih dahulu.',
         options: ['掃除しておきます', '掃除してしまいます', '掃除してみます', '掃除しにくいです'],
         correctIndex: 0,
-        explanation: 'Doing something ahead of an upcoming event takes て-form + おきます.'
+        explanation: 'Melakukan sesuatu sebagai persiapan acara mendatang memakai bentuk-て + おきます.'
       },
       {
         id: 'ge_11b',
@@ -512,33 +512,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '忘れないように、スマホに予定を',
         promptAfter: '。',
         promptReading: 'わすれない ように、スマホに よていを [ ___ ]。',
-        promptEn: 'So I do not forget, I will write down the schedule on my phone in advance.',
+        promptEn: 'Agar tidak lupa, saya catat dulu jadwalnya di ponsel.',
         options: ['メモしておきます', 'メモしてしまいます', 'メモしたことがあります', 'メモするはずです'],
         correctIndex: 0,
-        explanation: 'Recording something for future reference uses 〜ておきます.'
+        explanation: 'Mencatat sesuatu untuk keperluan nanti memakai 〜ておきます.'
       }
     ]
   },
   {
     id: 'g_12',
     pattern: '〜ながら',
-    title: 'Simultaneous Actions (While doing A, do B)',
+    title: 'Dua Tindakan Bersamaan (Sambil melakukan A, melakukan B)',
     category: 'Time & Sequence',
-    formation: 'Verb ます-stem + ながら + Main Verb',
-    explanation: 'Indicates that the same person performs two actions at the exact same time. The second verb is the primary action.',
-    contextNote: 'Notice that both verbs must have the SAME subject! If two different people are doing things simultaneously, use 〜間に (あいだに).',
+    formation: 'Kata Kerja akar-ます + ながら + Kata Kerja Utama',
+    explanation: 'Menunjukkan satu orang yang sama melakukan dua aktivitas sekaligus pada waktu bersamaan. Kata kerja kedua adalah kegiatan utamanya.',
+    contextNote: 'Perhatikan bahwa kedua kata kerja harus memiliki subjek yang SAMA! Jika dua orang berbeda melakukan hal bersamaan, gunakan 〜間に (あいだに).',
     examples: [
       {
         jp: '音楽を聞きながら、料理をするのが好きです。',
         reading: 'おんがくを ききながら、りょうりを するのが すきです。',
-        en: 'I like cooking while listening to music.',
-        scenario: 'Daily routine'
+        en: 'Saya suka memasak sambil mendengarkan musik.',
+        scenario: 'Rutinitas harian'
       },
       {
         jp: 'アルバイトをしながら、日本語学校に通っています。',
         reading: 'アルバイトを しながら、にほんご がっこうに かよっています。',
-        en: 'I attend Japanese language school while working a part-time job.',
-        scenario: 'Student life in Japan'
+        en: 'Saya bersekolah di sekolah bahasa Jepang sambil bekerja paruh waktu.',
+        scenario: 'Kehidupan pelajar di Jepang'
       }
     ],
     exercises: [
@@ -548,44 +548,44 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '歩き',
         promptAfter: 'スマホを見るのは危ないですよ。',
         promptReading: 'あるき [ ___ ] スマホを みるのは あぶないですよ。',
-        promptEn: 'Looking at your smartphone while walking is dangerous.',
+        promptEn: 'Melihat ponsel sambil berjalan itu berbahaya, lho.',
         options: ['ながら', 'てから', 'まえに', 'ので'],
         correctIndex: 0,
-        explanation: 'Verb ます-stem (歩き) + ながら = "while walking".'
+        explanation: 'Kata kerja akar-ます (歩き) + ながら = "sambil berjalan".'
       },
       {
         id: 'ge_12b',
         grammarId: 'g_12',
         promptBefore: '友達と',
-        promptAfter: '、昼ごはんを食べました。',
+        promptAfter: '、昼ご飯を食べました。',
         promptReading: 'ともだちと [ ___ ]、ひるごはんを たべました。',
-        promptEn: 'I ate lunch while chatting with my friend.',
+        promptEn: 'Saya makan siang sambil mengobrol dengan teman.',
         options: ['話しながら', '話してながら', '話すながら', '話したながら'],
         correctIndex: 0,
-        explanation: '話します -> stem 話し + ながら = 話しながら.'
+        explanation: '話します -> akar 話し + ながら = 話しながら.'
       }
     ]
   },
   {
     id: 'g_13',
     pattern: '〜と言っていました',
-    title: 'Reporting Speech (Someone said that...)',
+    title: 'Menyampaikan Ucapan Orang Lain (Katanya / Mengatakan bahwa...)',
     category: 'Comparison & Nuance',
-    formation: 'Plain form / Quotation + と言っていました',
-    explanation: 'Relays what a third person (supervisor, coworker, doctor, friend) said earlier.',
-    contextNote: 'Crucial in workplace communication! Use 〜と言っていました (past continuous) when relaying what someone told you earlier to a third person.',
+    formation: 'Bentuk Biasa / Kutipan + と言っていました',
+    explanation: 'Menyampaikan kembali apa yang dikatakan oleh pihak ketiga (atasan, rekan kerja, dokter, teman).',
+    contextNote: 'Sangat penting dalam komunikasi tempat kerja! Gunakan 〜と言っていました untuk meneruskan pesan seseorang kepada orang ketiga.',
     examples: [
       {
         jp: '店長は「明日は九時に来てほしい」と言っていました。',
         reading: 'てんちょうは 「あしたは くじに きてほしい」と いっていました。',
-        en: 'The store manager said, "I want you to come at 9:00 tomorrow."',
-        scenario: 'Relaying a shift message'
+        en: 'Manajer toko berkata, "Saya ingin kamu datang pukul 9 besok."',
+        scenario: 'Meneruskan pesan shift'
       },
       {
         jp: '鈴木さんは風邪で今日は休むと言っていました。',
         reading: 'すずきさんは かぜで きょうは やすむと いっていました。',
-        en: 'Mr. Suzuki said he is taking today off because of a cold.',
-        scenario: 'Morning team check-in'
+        en: 'Pak Suzuki bilang hari ini izin libur karena masuk angin.',
+        scenario: 'Apel pagi tim'
       }
     ],
     exercises: [
@@ -595,10 +595,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '佐藤さんは、少し遅れる',
         promptAfter: '。',
         promptReading: 'さとうさんは、すこし おくれる [ ___ ]。',
-        promptEn: 'Ms. Sato said that she will be a little late.',
+        promptEn: 'Bu Sato mengatakan bahwa ia akan sedikit terlambat.',
         options: ['と言っていました', 'と思っています', 'と聞こえました', 'と話しました'],
         correctIndex: 0,
-        explanation: 'Reporting another person’s statement uses Plain form + と言っていました.'
+        explanation: 'Melaporkan ucapan orang lain memakai bentuk biasa + と言っていました.'
       },
       {
         id: 'ge_13b',
@@ -606,33 +606,33 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'お医者さんは、二、三日安静にしたほうがいい',
         promptAfter: '。',
         promptReading: 'おいしゃさんは、に、さんにち あんせいに した ほうが いい [ ___ ]。',
-        promptEn: 'The doctor said it is better to rest quietly for two or three days.',
+        promptEn: 'Dokter mengatakan sebaiknya beristirahat tenang selama dua atau tiga hari.',
         options: ['と言っていました', 'と言いますか', 'と聞いていました', 'と思いました'],
         correctIndex: 0,
-        explanation: 'Quoting the doctor’s advice to someone else uses 〜と言っていました.'
+        explanation: 'Mengutip saran dokter untuk disampaikan kepada orang lain memakai 〜と言っていました.'
       }
     ]
   },
   {
     id: 'g_14',
     pattern: '〜やすい / 〜にくい',
-    title: 'Ease or Difficulty (Easy to / Hard to)',
+    title: 'Mudah atau Sulit Dilakukan (Mudah untuk / Sulit untuk)',
     category: 'Comparison & Nuance',
-    formation: 'Verb ます-stem + やすい / にくい (conjugates like an い-adjective)',
-    explanation: 'Describes whether something is naturally easy or difficult to use, read, eat, or do.',
-    contextNote: 'Do not confuse with 簡単 (simple) or 難しい (intellectually difficult). 〜やすい / 〜にくい focuses on physical usability or practical ease, like 字が読みやすい (easy-to-read handwriting).',
+    formation: 'Kata Kerja akar-ます + やすい / にくい (berkonjugasi seperti Kata Sifat-い)',
+    explanation: 'Menjelaskan apakah suatu benda atau tindakan secara alami mudah atau sulit dipakai, dibaca, dimakan, atau dilakukan.',
+    contextNote: 'Jangan tertukar dengan 簡単 (sederhana) atau 難しい (sulit secara materi). 〜やすい / 〜にくい berfokus pada kemudahan praktis atau fisik, seperti 字が読みやすい (tulisan mudah dibaca).',
     examples: [
       {
         jp: 'この説明書は写真が多いので、とてもわかりやすいです。',
         reading: 'この せつめいしょは しゃしんが おおいので、とても わかりやすいです。',
-        en: 'Because this manual has many photos, it is very easy to understand.',
-        scenario: 'Reviewing work materials'
+        en: 'Karena buku panduan ini banyak fotonya, sangat mudah dipahami.',
+        scenario: 'Meninjau materi kerja'
       },
       {
         jp: '雨の日は道がすべりにくい靴をはいたほうがいいです。',
         reading: 'あめの ひは みちが すべりにくい くつを はいた ほうが いいです。',
-        en: 'On rainy days, you should wear shoes that do not slip easily.',
-        scenario: 'Safety footwear'
+        en: 'Pada hari hujan, sebaiknya memakai sepatu yang tidak mudah terpeleset.',
+        scenario: 'Sepatu keselamatan'
       }
     ],
     exercises: [
@@ -642,10 +642,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: 'このペンはとても細くて',
         promptAfter: 'ですね。',
         promptReading: 'この ペンは とても ほそくて [ ___ ] ですね。',
-        promptEn: 'This pen is very thin and easy to write with, isn’t it?',
+        promptEn: 'Pulpen ini sangat ramping dan mudah dipakai menulis, ya.',
         options: ['書きやすい', '書くやすい', '書いてやすい', '書いたやすい'],
         correctIndex: 0,
-        explanation: '書きます -> ます-stem 書き + やすい = 書きやすい ("easy to write with").'
+        explanation: '書きます -> akar-ます 書き + やすい = 書きやすい ("mudah dipakai menulis").'
       },
       {
         id: 'ge_14b',
@@ -653,10 +653,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
         promptBefore: '漢字が多くて、この書類は少し',
         promptAfter: 'です。',
         promptReading: 'かんじが おおくて、この しょるいは すこし [ ___ ] です。',
-        promptEn: 'There are many kanji, so this document is a bit hard to read.',
+        promptEn: 'Karena kanjinya banyak, dokumen ini agak sulit dibaca.',
         options: ['読みにくい', '読むにくい', '読んでにくい', '読みない'],
         correctIndex: 0,
-        explanation: '読みます -> ます-stem 読み + にくい = 読みにくい ("hard to read").'
+        explanation: '読みます -> akar-ます 読み + にくい = 読みにくい ("sulit dibaca").'
       }
     ]
   }

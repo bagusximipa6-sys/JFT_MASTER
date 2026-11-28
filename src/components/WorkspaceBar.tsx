@@ -11,12 +11,15 @@ import {
   Sun,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { ThemeMode } from '../types/study';
+import { UI_TEXT } from '../lib/i18n';
+import { AppLanguage, ThemeMode } from '../types/study';
 import { AppSection } from './TopNav';
 
 interface WorkspaceBarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
+  lang: AppLanguage;
+  onChangeLanguage: (lang: AppLanguage) => void;
   showFurigana: boolean;
   onToggleFurigana: () => void;
   showRomaji: boolean;
@@ -35,6 +38,8 @@ interface WorkspaceBarProps {
 export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
   theme,
   onToggleTheme,
+  lang,
+  onChangeLanguage,
   showFurigana,
   onToggleFurigana,
   showRomaji,
@@ -54,15 +59,17 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
 
   if (focusMode) return null;
 
+  const t = UI_TEXT[lang].workspace;
+
   const syncLabel = !isOnline
-    ? `Offline (${pendingCount} queued)`
+    ? t.offlineQueued(pendingCount)
     : isSyncing
-      ? 'Syncing...'
+      ? t.syncing
       : pendingCount > 0
-        ? `Sync pending (${pendingCount})`
+        ? t.syncPending(pendingCount)
         : lastSyncedAt > 0
-          ? 'Synced locally'
-          : 'Offline ready';
+          ? t.syncedLocally
+          : t.offlineReady;
 
   return (
     <>
@@ -71,7 +78,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
           {/* Left: Study Reading Aids */}
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline text-xs text-stone-500 dark:text-zinc-400 mr-1">
-              Reading aids
+              {t.readingAids}
             </span>
             <button
               type="button"
@@ -84,7 +91,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               }`}
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              Furigana: {showFurigana ? 'On' : 'Off'}
+              Furigana: {showFurigana ? t.on : t.off}
             </button>
             <button
               type="button"
@@ -96,12 +103,12 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
                   : 'text-stone-600 hover:bg-stone-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800/60'
               }`}
             >
-              Romaji: {showRomaji ? 'On' : 'Off'}
+              Romaji: {showRomaji ? t.on : t.off}
             </button>
           </div>
 
-          {/* Right: Schedule, Progress, Offline Sync, Theme Toggle, PWA Install */}
-          <div className="flex items-center gap-2">
+          {/* Right: Schedule, Progress, Offline Sync, Language Toggle, Theme Toggle, PWA Install */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onOpenSchedule}
@@ -112,7 +119,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               }`}
             >
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Jadwal 20/30h</span>
+              <span>{t.scheduleBtn}</span>
             </button>
 
             <button
@@ -125,7 +132,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Progress</span>
+              <span>{t.progressBtn}</span>
             </button>
 
             <button
@@ -143,21 +150,52 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               <span>{syncLabel}</span>
             </button>
 
+            <div
+              role="group"
+              aria-label={t.switchLangAria}
+              className="inline-flex items-center rounded-md border border-stone-200 bg-white p-0.5 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-900 shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeLanguage('id')}
+                aria-pressed={lang === 'id'}
+                className={`rounded px-2 py-0.5 whitespace-nowrap transition-colors ${
+                  lang === 'id'
+                    ? 'bg-indigo-700 text-white dark:bg-indigo-600'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLanguage('en')}
+                aria-pressed={lang === 'en'}
+                className={`rounded px-2 py-0.5 whitespace-nowrap transition-colors ${
+                  lang === 'en'
+                    ? 'bg-indigo-700 text-white dark:bg-indigo-600'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-label={theme === 'dark' ? t.switchThemeToLight : t.switchThemeToDark}
               className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors whitespace-nowrap shrink-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {theme === 'dark' ? (
                 <>
                   <Sun className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  <span>Light</span>
+                  <span>{t.light}</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-                  <span>Dark</span>
+                  <span>{t.dark}</span>
                 </>
               )}
             </button>
@@ -169,7 +207,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-md bg-stone-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Install App</span>
+                <span>{t.installApp}</span>
               </button>
             )}
 
@@ -180,7 +218,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors whitespace-nowrap shrink-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Install on iOS</span>
+                <span>{t.installIos}</span>
               </button>
             )}
           </div>
@@ -196,19 +234,19 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
         >
           <div className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#14171E]">
             <h3 id="ios-install-title" className="text-lg font-semibold text-stone-900 dark:text-zinc-100">
-              Install on iPhone / iPad
+              {t.iosTitle}
             </h3>
             <p className="mt-2 text-sm text-stone-600 dark:text-zinc-300 leading-relaxed">
-              1. Tap the <strong>Share</strong> icon in Safari’s toolbar.
+              {t.iosStep1Prefix} <strong>{t.iosShare}</strong> {t.iosStep1Suffix}
               <br />
-              2. Scroll down and tap <strong>Add to Home Screen</strong> for full offline study access.
+              {t.iosStep2Prefix} <strong>{t.iosAddHome}</strong> {t.iosStep2Suffix}
             </p>
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
               className="mt-5 w-full rounded-lg bg-indigo-700 py-2.5 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
-              Close
+              {t.close}
             </button>
           </div>
         </div>

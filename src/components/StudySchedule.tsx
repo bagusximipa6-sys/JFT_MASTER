@@ -23,8 +23,10 @@ import {
 } from '../data/studyScheduleData';
 import { TRYOUT_EXAMS, TryoutExamConfig } from '../data/tryoutsIndex';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
+import { localizeMasteryTier } from '../lib/i18n';
 import { getMasteryTier } from '../lib/srs';
 import {
+  AppLanguage,
   GrammarItem,
   KanjiItem,
   ScheduleDay,
@@ -38,6 +40,7 @@ import { OptionVisual, QuestionVisual } from './QuestionVisual';
 import { DrillKind, KanaGroupFilter, ScriptSubMode } from './ScriptStudio';
 
 interface StudyScheduleProps {
+  lang?: AppLanguage;
   activeTrack: ScheduleTrackId;
   completedDayIds: string[];
   srsMap: Record<string, SRSState>;
@@ -58,6 +61,7 @@ interface StudyScheduleProps {
 }
 
 export const StudySchedule: React.FC<StudyScheduleProps> = ({
+  lang = 'id',
   activeTrack,
   completedDayIds,
   srsMap,
@@ -551,7 +555,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
 
                     <div className="flex items-center gap-3 shrink-0">
                       <span className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
-                        {v.level ?? 'A2'} · {tier}
+                        {v.level ?? 'A2'} · {localizeMasteryTier(tier, lang)}
                       </span>
                       <button
                         type="button"

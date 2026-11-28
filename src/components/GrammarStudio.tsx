@@ -8,8 +8,14 @@ import {
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
+import {
+  localizeGrammarCategory,
+  localizeMasteryTier,
+  UI_TEXT,
+} from '../lib/i18n';
 import { formatRelativeDue, getMasteryTier, isDue } from '../lib/srs';
 import {
+  AppLanguage,
   GrammarCategory,
   GrammarExercise,
   GrammarItem,
@@ -22,6 +28,7 @@ import { SessionFeedbackCard } from './SessionFeedbackCard';
 export type GrammarSubMode = 'reference' | 'drill';
 
 interface GrammarStudioProps {
+  lang?: AppLanguage;
   initialMode?: GrammarSubMode;
   initialGrammarId?: string;
   focusGrammarIds?: string[];
@@ -76,6 +83,7 @@ function buildGrammarDrill(
 }
 
 export const GrammarStudio: React.FC<GrammarStudioProps> = ({
+  lang = 'id',
   initialMode = 'reference',
   initialGrammarId,
   focusGrammarIds,
@@ -91,6 +99,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
 }) => {
   const [mode, setMode] = useState<GrammarSubMode>(initialMode);
   const { speak } = useJapaneseAudio();
+  const t = UI_TEXT[lang].grammar;
 
   useEffect(() => {
     setMode(initialMode);
@@ -184,10 +193,11 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
     if (drillIndex + 1 >= drillItems.length) {
       const record = generateSessionRecord({
         mode: 'grammar-drill',
-        title: 'Contextual Grammar Practice (10 Items)',
+        title: t.sessionTitle,
         startedAt: drillStartedAt,
         completedAt: Date.now(),
         results: drillResults,
+        lang,
       });
       onSaveSession(record);
       setCompletedSession(record);
@@ -210,19 +220,20 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4 dark:border-zinc-800">
         <div>
           <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-zinc-100">
-            Grammar Studio
+            {t.title}
           </h1>
           <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">
-            {GRAMMAR_DATA.length} JFT-Basic A1–A2 patterns ·{' '}
-            {GRAMMAR_DATA.reduce((sum, g) => sum + g.exercises.length, 0)} exercises · Real-world
-            workplace & daily scenarios
+            {t.subtitle(
+              GRAMMAR_DATA.length,
+              GRAMMAR_DATA.reduce((sum, g) => sum + g.exercises.length, 0)
+            )}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <div
             role="tablist"
-            aria-label="Grammar modes"
+            aria-label={t.tabsAria}
             className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
           >
             <button
@@ -236,7 +247,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                   : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
-              Pattern Reference
+              {t.tabRef}
             </button>
             <button
               type="button"
@@ -249,7 +260,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                   : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
-              Practice Drill
+              {t.tabDrill}
             </button>
           </div>
 
@@ -259,7 +270,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               onClick={() => switchMode('reference')}
               className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
-              Exit Focus
+              {t.exitFocus}
             </button>
           )}
         </div>
@@ -282,7 +293,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                       : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                   }`}
                 >
-                  {cat}
+                  {localizeGrammarCategory(cat, lang)}
                 </button>
               ))}
             </div>
@@ -299,7 +310,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                       : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                   }`}
                 >
-                  {lvl === 'All' ? 'All Levels' : `Level ${lvl}`}
+                  {lvl === 'All' ? t.allLevels : t.levelTag(lvl)}
                 </button>
               ))}
             </div>
@@ -331,7 +342,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                       </div>
                     </div>
                     <span className="font-mono-num shrink-0 text-[11px] text-stone-500 dark:text-zinc-400">
-                      {g.level ?? 'A2'} · {tier}
+                      {g.level ?? 'A2'} · {localizeMasteryTier(tier, lang)}
                     </span>
                   </button>
                 );
@@ -343,9 +354,9 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5 dark:border-zinc-800">
                 <div>
                   <p className="text-xs text-stone-500 dark:text-zinc-400">
-                    {activeGrammar.level ?? 'A2'} · {activeGrammar.category} ·{' '}
-                    {getMasteryTier(srsMap[activeGrammar.id])} ·{' '}
-                    {formatRelativeDue(srsMap[activeGrammar.id])}
+                    {activeGrammar.level ?? 'A2'} · {localizeGrammarCategory(activeGrammar.category, lang)} ·{' '}
+                    {localizeMasteryTier(getMasteryTier(srsMap[activeGrammar.id]), lang)} ·{' '}
+                    {formatRelativeDue(srsMap[activeGrammar.id], Date.now(), lang)}
                   </p>
                   <h2 className="font-jp mt-1.5 text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">
                     {activeGrammar.pattern}
@@ -367,7 +378,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                     }`}
                   >
                     <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                    {bookmarks.includes(activeGrammar.id) ? 'Saved' : 'Save'}
+                    {bookmarks.includes(activeGrammar.id) ? t.saved : t.save}
                   </button>
                   <button
                     type="button"
@@ -377,7 +388,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                     }}
                     className="rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                   >
-                    Drill Pattern
+                    {t.drillPattern}
                   </button>
                 </div>
               </div>
@@ -386,7 +397,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               <div className="space-y-4">
                 <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
                   <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                    Structure / Formation
+                    {t.formation}
                   </div>
                   <p className="font-jp mt-1 text-sm font-semibold text-stone-900 dark:text-zinc-100">
                     {activeGrammar.formation}
@@ -397,7 +408,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                   <p>{activeGrammar.explanation}</p>
                   <p className="text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-zinc-100">
-                      Real-world context:
+                      {t.realContext}
                     </span>{' '}
                     {activeGrammar.contextNote}
                   </p>
@@ -407,7 +418,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               {/* Real-world Examples */}
               <div className="space-y-3 border-t border-stone-100 pt-5 dark:border-zinc-800">
                 <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-                  Real-world examples
+                  {t.realExamples}
                 </h3>
                 <div className="space-y-3">
                   {activeGrammar.examples.map((ex, i) => (
@@ -423,7 +434,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                           className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:underline dark:text-indigo-400"
                         >
                           <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Listen
+                          {t.listen}
                         </button>
                       </div>
                       <p className="font-jp mt-2 text-base font-medium text-stone-900 dark:text-zinc-100">
@@ -444,7 +455,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               {activeGrammar.exercises[0] && (
                 <div className="space-y-3 border-t border-stone-100 pt-5 dark:border-zinc-800">
                   <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
-                    Quick check
+                    {t.quickCheck}
                   </h3>
                   {(() => {
                     const ex = activeGrammar.exercises[0];
@@ -512,6 +523,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
           {completedSession ? (
             <SessionFeedbackCard
               session={completedSession}
+              lang={lang}
               onRetry={() => startDrill()}
               onReviewMissed={() => startDrill(completedSession.missedItemIds)}
               onBackToOverview={() => {
@@ -523,11 +535,11 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
             <div className="mx-auto max-w-2xl space-y-5">
               <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
                 <span>
-                  Question <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{drillIndex + 1}</span> of{' '}
-                  <span className="font-mono-num">{drillItems.length}</span> · {currentDrill.grammar.category}
+                  {t.questionLabel} <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">{drillIndex + 1}</span> {t.of}{' '}
+                  <span className="font-mono-num">{drillItems.length}</span> · {localizeGrammarCategory(currentDrill.grammar.category, lang)}
                 </span>
                 <span className="font-mono-num">
-                  Score: {drillResults.filter((r) => r.isCorrect).length}/{drillResults.length}
+                  {t.score}: {drillResults.filter((r) => r.isCorrect).length}/{drillResults.length}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
@@ -539,7 +551,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
 
               <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
                 <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                  Choose the grammatically accurate form · Pattern: {currentDrill.grammar.pattern}
+                  {t.chooseForm} {currentDrill.grammar.pattern}
                 </p>
 
                 <div className="my-6 space-y-2">
@@ -607,7 +619,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                     <div className="rounded-lg bg-[#FAF9F6] p-4 dark:bg-[#10131A]">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
-                          Contextual explanation
+                          {t.contextualExp}
                         </span>
                         <button
                           type="button"
@@ -622,7 +634,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                           className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
                         >
                           <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Listen full sentence
+                          {t.listenSentence}
                         </button>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
@@ -639,8 +651,8 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                         className="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                       >
                         {drillIndex + 1 >= drillItems.length
-                          ? 'Finish & View Report'
-                          : 'Next Question'}
+                          ? t.finishReport
+                          : t.nextQuestion}
                       </button>
                     </div>
                   </div>

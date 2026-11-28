@@ -1,4 +1,4 @@
-import { SRSQuality, SRSState } from '../types/study';
+import { AppLanguage, SRSQuality, SRSState } from '../types/study';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TEN_MIN_MS = 10 * 60 * 1000;
@@ -89,14 +89,22 @@ export function previewIntervalLabel(
   current: SRSState | undefined,
   itemId: string,
   itemType: 'vocab' | 'grammar' | 'kanji',
-  quality: SRSQuality
+  quality: SRSQuality,
+  lang: AppLanguage = 'id'
 ): string {
   const next = calculateSM2(current, itemId, itemType, quality, Date.now());
-  if (next.intervalDays === 0) return '10 min';
-  if (next.intervalDays === 1) return '1 day';
-  if (next.intervalDays < 30) return `${next.intervalDays} days`;
+  if (lang === 'en') {
+    if (next.intervalDays === 0) return '10 min';
+    if (next.intervalDays === 1) return '1 day';
+    if (next.intervalDays < 30) return `${next.intervalDays} days`;
+    const months = Math.round((next.intervalDays / 30) * 10) / 10;
+    return `${months} mo`;
+  }
+  if (next.intervalDays === 0) return '10 mnt';
+  if (next.intervalDays === 1) return '1 hari';
+  if (next.intervalDays < 30) return `${next.intervalDays} hari`;
   const months = Math.round((next.intervalDays / 30) * 10) / 10;
-  return `${months} mo`;
+  return `${months} bln`;
 }
 
 export function isDue(state: SRSState | undefined, now: number = Date.now()): boolean {
@@ -113,14 +121,26 @@ export function getMasteryTier(state: SRSState | undefined): MasteryTier {
   return 'Mastered';
 }
 
-export function formatRelativeDue(state: SRSState | undefined, now: number = Date.now()): string {
-  if (!state || state.lastReviewedAt === 0) return 'New card';
+export function formatRelativeDue(
+  state: SRSState | undefined,
+  now: number = Date.now(),
+  lang: AppLanguage = 'id'
+): string {
+  if (!state || state.lastReviewedAt === 0) {
+    return lang === 'id' ? 'Kartu baru' : 'New card';
+  }
   const diff = state.nextReviewAt - now;
-  if (diff <= 0) return 'Due now';
+  if (diff <= 0) {
+    return lang === 'id' ? 'Jatuh tempo' : 'Due now';
+  }
   const mins = Math.round(diff / 60000);
-  if (mins < 60) return `In ${mins}m`;
+  if (mins < 60) {
+    return lang === 'id' ? `${mins} mnt lagi` : `In ${mins}m`;
+  }
   const hours = Math.round(diff / 3600000);
-  if (hours < 24) return `In ${hours}h`;
+  if (hours < 24) {
+    return lang === 'id' ? `${hours} jam lagi` : `In ${hours}h`;
+  }
   const days = Math.round(diff / DAY_MS);
-  return `In ${days}d`;
+  return lang === 'id' ? `${days} hari lagi` : `In ${days}d`;
 }

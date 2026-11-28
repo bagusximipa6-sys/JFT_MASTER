@@ -1,4 +1,4 @@
-import { CategoryBreakdown, SessionRecord } from '../types/study';
+import { AppLanguage, CategoryBreakdown, SessionRecord } from '../types/study';
 
 interface BuildFeedbackInput {
   mode: SessionRecord['mode'];
@@ -12,10 +12,11 @@ interface BuildFeedbackInput {
     label?: string;
   }[];
   isTryout?: boolean;
+  lang?: AppLanguage;
 }
 
 export function generateSessionRecord(input: BuildFeedbackInput): SessionRecord {
-  const { mode, title, startedAt, completedAt, results, isTryout } = input;
+  const { mode, title, startedAt, completedAt, results, isTryout, lang = 'id' } = input;
   const totalItems = results.length;
   const correctItems = results.filter((r) => r.isCorrect).length;
   const accuracyPct = totalItems > 0 ? Math.round((correctItems / totalItems) * 100) : 0;
@@ -62,45 +63,88 @@ export function generateSessionRecord(input: BuildFeedbackInput): SessionRecord 
   let feedbackSummary = '';
   const recommendations: string[] = [];
 
-  if (isTryout && scaledScore !== undefined) {
-    if (scaledScore >= 220) {
-      feedbackSummary = `Strong JFT-Basic A2 readiness (${scaledScore}/250). Your comprehension across workplace and daily contexts exceeds the 200-point passing threshold.`;
-    } else if (scaledScore >= 200) {
-      feedbackSummary = `Passing performance (${scaledScore}/250). You cleared the 200-point benchmark, with room to sharpen speed and accuracy in your weaker sections.`;
-    } else if (scaledScore >= 165) {
-      feedbackSummary = `Approaching passing level (${scaledScore}/250). Focus on the sections below 75% to bridge the remaining ${200 - scaledScore} points before exam day.`;
+  if (lang === 'en') {
+    if (isTryout && scaledScore !== undefined) {
+      if (scaledScore >= 220) {
+        feedbackSummary = `Strong JFT-Basic A2 readiness (${scaledScore}/250). Your comprehension across workplace and daily contexts exceeds the 200-point passing threshold.`;
+      } else if (scaledScore >= 200) {
+        feedbackSummary = `Passing performance (${scaledScore}/250). You cleared the 200-point benchmark, with room to sharpen speed and accuracy in your weaker sections.`;
+      } else if (scaledScore >= 165) {
+        feedbackSummary = `Approaching passing level (${scaledScore}/250). Focus on the sections below 75% to bridge the remaining ${200 - scaledScore} points before exam day.`;
+      } else {
+        feedbackSummary = `Foundation building stage (${scaledScore}/250). Consistent daily spaced-repetition vocabulary and grammar drills will rapidly lift your baseline.`;
+      }
     } else {
-      feedbackSummary = `Foundation building stage (${scaledScore}/250). Consistent daily spaced-repetition vocabulary and grammar drills will rapidly lift your baseline.`;
+      if (accuracyPct >= 85) {
+        feedbackSummary = `High retention session (${accuracyPct}%). Your recall is solid—the SM-2 scheduler has extended intervals for mastered items.`;
+      } else if (accuracyPct >= 65) {
+        feedbackSummary = `Steady progress (${accuracyPct}%). Missed items have been shortened in your review queue so you encounter them again before forgetting.`;
+      } else {
+        feedbackSummary = `Challenging set (${accuracyPct}%). Take time to read the real-world example sentences and contextual notes for the ${missedItemIds.length} missed items.`;
+      }
+    }
+
+    if (focusAreas.length > 0) {
+      recommendations.push(
+        `Prioritize targeted review in ${focusAreas.slice(0, 2).join(' and ')} during your next study block.`
+      );
+    }
+    if (missedItemIds.length > 0) {
+      recommendations.push(
+        `Revisit the ${missedItemIds.length} missed item${missedItemIds.length > 1 ? 's' : ''} and bookmark tricky patterns for short 5-minute daily drills.`
+      );
+    }
+    if (durationSec / Math.max(1, totalItems) > 45 && !isTryout) {
+      recommendations.push(
+        'Try reading sentences aloud with the audio button to build faster natural recognition speed.'
+      );
+    }
+    if (recommendations.length === 0) {
+      recommendations.push(
+        'Maintain momentum with a 10-card SM-2 review tomorrow or challenge yourself with a timed Tryout JFT simulation.'
+      );
     }
   } else {
-    if (accuracyPct >= 85) {
-      feedbackSummary = `High retention session (${accuracyPct}%). Your recall is solid—the SM-2 scheduler has extended intervals for mastered items.`;
-    } else if (accuracyPct >= 65) {
-      feedbackSummary = `Steady progress (${accuracyPct}%). Missed items have been shortened in your review queue so you encounter them again before forgetting.`;
+    if (isTryout && scaledScore !== undefined) {
+      if (scaledScore >= 220) {
+        feedbackSummary = `Kesiapan JFT-Basic A2 sangat kuat (${scaledScore}/250). Pemahaman Anda di konteks kerja dan kehidupan sehari-hari melampaui batas lulus 200 poin.`;
+      } else if (scaledScore >= 200) {
+        feedbackSummary = `Memenuhi batas lulus (${scaledScore}/250). Anda telah melewati ambang 200 poin, dan masih bisa mempertajam kecepatan serta akurasi pada bagian yang lebih lemah.`;
+      } else if (scaledScore >= 165) {
+        feedbackSummary = `Mendekati batas lulus (${scaledScore}/250). Fokuslah pada bagian di bawah 75% untuk menutup selisih ${200 - scaledScore} poin sebelum hari ujian.`;
+      } else {
+        feedbackSummary = `Tahap penguatan dasar (${scaledScore}/250). Latihan kosakata SM-2 dan tata bahasa secara rutin setiap hari akan cepat mengangkat skor dasar Anda.`;
+      }
     } else {
-      feedbackSummary = `Challenging set (${accuracyPct}%). Take time to read the real-world example sentences and contextual notes for the ${missedItemIds.length} missed items.`;
+      if (accuracyPct >= 85) {
+        feedbackSummary = `Sesi dengan retensi tinggi (${accuracyPct}%). Daya ingat Anda sangat baik—penjadwal SM-2 telah memperpanjang interval item yang sudah dikuasai.`;
+      } else if (accuracyPct >= 65) {
+        feedbackSummary = `Progres stabil (${accuracyPct}%). Item yang salah telah dipendekkan intervalnya agar muncul lebih cepat di antrean ulasan sebelum Anda lupa.`;
+      } else {
+        feedbackSummary = `Sesi cukup menantang (${accuracyPct}%). Luangkan waktu membaca contoh kalimat nyata dan catatan konteks untuk ${missedItemIds.length} item yang terlewat.`;
+      }
     }
-  }
 
-  if (focusAreas.length > 0) {
-    recommendations.push(
-      `Prioritize targeted review in ${focusAreas.slice(0, 2).join(' and ')} during your next study block.`
-    );
-  }
-  if (missedItemIds.length > 0) {
-    recommendations.push(
-      `Revisit the ${missedItemIds.length} missed item${missedItemIds.length > 1 ? 's' : ''} and bookmark tricky patterns for short 5-minute daily drills.`
-    );
-  }
-  if (durationSec / Math.max(1, totalItems) > 45 && !isTryout) {
-    recommendations.push(
-      'Try reading sentences aloud with the audio button to build faster natural recognition speed.'
-    );
-  }
-  if (recommendations.length === 0) {
-    recommendations.push(
-      'Maintain momentum with a 10-card SM-2 review tomorrow or challenge yourself with a timed Tryout JFT simulation.'
-    );
+    if (focusAreas.length > 0) {
+      recommendations.push(
+        `Prioritaskan ulasan terarah pada ${focusAreas.slice(0, 2).join(' dan ')} di sesi belajar berikutnya.`
+      );
+    }
+    if (missedItemIds.length > 0) {
+      recommendations.push(
+        `Ulas kembali ${missedItemIds.length} item yang salah dan tandai pola yang sulit untuk latihan singkat 5 menit setiap hari.`
+      );
+    }
+    if (durationSec / Math.max(1, totalItems) > 45 && !isTryout) {
+      recommendations.push(
+        'Coba baca kalimat dengan lantang bersama tombol audio untuk melatih kecepatan pengenalan alami.'
+      );
+    }
+    if (recommendations.length === 0) {
+      recommendations.push(
+        'Pertahankan ritme dengan ulasan 10 kartu SM-2 besok atau uji kemampuan Anda di simulasi Tryout JFT berwaktu.'
+      );
+    }
   }
 
   return {
