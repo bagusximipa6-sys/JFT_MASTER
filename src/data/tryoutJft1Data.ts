@@ -129,6 +129,7 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan papan pengumuman di restoran ini. Apa artinya?',
     stemJp: 'レストランの入り口にこの紙が貼ってあります。',
+    visual: 'sign-closed-wed',
     noticeBox: {
       title: '本日 定休日',
       lines: ['毎週水曜日はお休みです。']
@@ -149,6 +150,7 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan tanda di stasiun kereta ini. Apa maksudnya?',
     stemJp: '駅のホームの階段にこの表示があります。',
+    visual: 'sign-watch-step',
     noticeBox: {
       title: '足元注意',
       lines: ['段差があります。すべりやすいので気をつけてください。']
@@ -490,8 +492,9 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
     id: 'jft1_q29',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan percakapan di tempat kerja. Di mana buku panduan (説明書) diletakkan?',
+    promptInstruction: 'Dengarkan percakapan di tempat kerja dan perhatikan denah ruang. Di mana buku panduan (説明書) diletakkan?',
     stemJp: '質問：機械の説明書はどこにありますか。',
+    visual: 'map-office-manual',
     audioDialogue: [
       { speaker: 'A', jp: 'すみません、このコピー機の説明書はどこにありますか。', en: 'Permisi, di mana buku panduan mesin fotokopi ini?' },
       { speaker: 'B', jp: '棚の一番上の箱の中にしまってありますよ。', en: 'Disimpan di dalam kotak di rak paling atas.' },
@@ -562,10 +565,10 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: '本当ですか。じゃあ、カバンに入れていきます。', en: 'Benarkah? Kalau begitu saya masukkan ke tas.' }
     ],
     options: [
-      { label: '1', jp: '折りたたみ傘', en: 'Payung lipat' },
-      { label: '2', jp: '厚いコート', en: 'Mantel tebal' },
-      { label: '3', jp: '帽子とサングラス', en: 'Topi dan kacamata hitam' },
-      { label: '4', jp: '何も持っていかない', en: 'Tidak membawa apa-apa' },
+      { label: '1', jp: '折りたたみ傘', en: 'Payung lipat', visual: 'opt-folding-umbrella' },
+      { label: '2', jp: '厚いコート', en: 'Mantel tebal', visual: 'opt-heavy-coat' },
+      { label: '3', jp: '帽子とサングラス', en: 'Topi dan kacamata hitam', visual: 'opt-hat-sunglasses' },
+      { label: '4', jp: '何も持っていかない', en: 'Tidak membawa apa-apa', visual: 'opt-empty-hands' },
     ],
     correctIndex: 0,
     explanation: 'Karena ramalan cuaca sore akan hujan, ia membawa payung lipat (折りたたみ傘) di dalam tasnya.',
@@ -656,8 +659,9 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
     id: 'jft1_q37',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan percakapan tentang cara menuju balai kota. Naik apa yang lebih cepat?',
+    promptInstruction: 'Dengarkan percakapan dan perhatikan peta rute menuju balai kota. Naik apa yang lebih cepat?',
     stemJp: '質問：市役所へ行くには、何で行くのが一番速いですか。',
+    visual: 'map-cityhall-transit',
     audioDialogue: [
       { speaker: 'A', jp: 'すみません、ここから市役所までどうやって行けばいいですか。', en: 'Permisi, dari sini bagaimana cara ke balai kota?' },
       { speaker: 'B', jp: '歩いて行くと25分ぐらいかかりますよ。駅前からバスに乗れば、10分で着きます。', en: 'Kalau jalan kaki butuh sekitar 25 menit. Kalau naik bus dari depan stasiun, 10 menit sampai.' },

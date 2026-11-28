@@ -115,11 +115,58 @@ export type TryoutQuestionType =
   | 'listening-qa'
   | 'reading-passage';
 
+export type QuestionVisualId =
+  | 'sign-closed-wed'
+  | 'sign-watch-step'
+  | 'sign-no-entry'
+  | 'sign-out-of-order'
+  | 'sign-no-photo'
+  | 'sign-no-rush'
+  | 'sign-bus-schedule'
+  | 'sign-bicycle-park'
+  | 'sign-priority-seat'
+  | 'sign-working'
+  | 'sign-keep-cold'
+  | 'sign-paid-bag'
+  | 'map-office-manual'
+  | 'map-cityhall-transit'
+  | 'map-station-platforms'
+  | 'map-station-meeting'
+  | 'map-living-room'
+  | 'map-cityhall-counters'
+  | 'map-dept-floors'
+  | 'map-bus-stop';
+
+export type OptionVisualId =
+  | 'opt-folding-umbrella'
+  | 'opt-heavy-coat'
+  | 'opt-hat-sunglasses'
+  | 'opt-empty-hands'
+  | 'opt-long-umbrella'
+  | 'opt-locker-key'
+  | 'opt-blue-notebook'
+  | 'opt-black-bag'
+  | 'opt-cup-table'
+  | 'opt-cup-shelf-bottom'
+  | 'opt-cup-shelf-top'
+  | 'opt-cup-fridge'
+  | 'opt-rain-boots'
+  | 'opt-sunglasses'
+  | 'opt-black-wallet'
+  | 'opt-white-umbrella'
+  | 'opt-blue-scarf'
+  | 'opt-smartphone'
+  | 'opt-check-pencil'
+  | 'opt-check-blue-ox'
+  | 'opt-check-red-ox'
+  | 'opt-check-blank';
+
 export interface TryoutOption {
   label: string;
   jp: string;
   reading?: string;
   en?: string;
+  visual?: OptionVisualId;
 }
 
 export interface TryoutQuestion {
@@ -130,6 +177,7 @@ export interface TryoutQuestion {
   stemJp: string;
   stemReading?: string;
   highlightTerm?: string;
+  visual?: QuestionVisualId;
   noticeBox?: {
     title: string;
     lines: string[];

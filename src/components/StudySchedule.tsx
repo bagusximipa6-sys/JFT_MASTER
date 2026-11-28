@@ -34,6 +34,7 @@ import {
   TryoutQuestion,
   VocabItem,
 } from '../types/study';
+import { OptionVisual, QuestionVisual } from './QuestionVisual';
 import { DrillKind, KanaGroupFilter, ScriptSubMode } from './ScriptStudio';
 
 interface StudyScheduleProps {
@@ -762,18 +763,24 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                       </div>
                     )}
 
-                    {/* Notice Box */}
-                    {q.noticeBox && (
-                      <div className="mt-3 rounded-lg border border-stone-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#14171E]">
-                        <p className="font-jp text-xs font-bold text-stone-800 dark:text-zinc-200">
-                          {q.noticeBox.title}
-                        </p>
-                        <div className="mt-1 space-y-0.5 font-jp text-xs text-stone-700 dark:text-zinc-300">
-                          {q.noticeBox.lines.map((line, li) => (
-                            <p key={li}>{line}</p>
-                          ))}
-                        </div>
+                    {/* Visual Sign / Floor Plan / Notice Box */}
+                    {q.visual ? (
+                      <div className="mt-3">
+                        <QuestionVisual visualId={q.visual} noticeBox={q.noticeBox} />
                       </div>
+                    ) : (
+                      q.noticeBox && (
+                        <div className="mt-3 rounded-lg border border-stone-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#14171E]">
+                          <p className="font-jp text-xs font-bold text-stone-800 dark:text-zinc-200">
+                            {q.noticeBox.title}
+                          </p>
+                          <div className="mt-1 space-y-0.5 font-jp text-xs text-stone-700 dark:text-zinc-300">
+                            {q.noticeBox.lines.map((line, li) => (
+                              <p key={li}>{line}</p>
+                            ))}
+                          </div>
+                        </div>
+                      )
                     )}
 
                     {/* Audio Dialogue for Choukai */}
@@ -867,30 +874,37 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                             onClick={() =>
                               setSampleAnswers((prev) => ({ ...prev, [ansKey]: oIdx }))
                             }
-                            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${cls}`}
+                            className={`flex flex-col justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${cls}`}
                           >
-                            <div className="min-w-0">
-                              <span className="font-jp font-medium">
-                                {opt.label}. {opt.jp}
-                              </span>
-                              {opt.en && isAnswered && (
-                                <span className="mt-0.5 block text-[11px] opacity-80">
-                                  {opt.en}
+                            {opt.visual && (
+                              <div className="w-full">
+                                <OptionVisual visualId={opt.visual} />
+                              </div>
+                            )}
+                            <div className="flex w-full items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="font-jp font-medium">
+                                  {opt.label}. {opt.jp}
                                 </span>
+                                {opt.en && isAnswered && (
+                                  <span className="mt-0.5 block text-[11px] opacity-80">
+                                    {opt.en}
+                                  </span>
+                                )}
+                              </div>
+                              {isAnswered && isCorrect && (
+                                <CheckCircle2
+                                  className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              {isAnswered && isChosen && !isCorrect && (
+                                <XCircle
+                                  className="h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
+                                  aria-hidden="true"
+                                />
                               )}
                             </div>
-                            {isAnswered && isCorrect && (
-                              <CheckCircle2
-                                className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
-                                aria-hidden="true"
-                              />
-                            )}
-                            {isAnswered && isChosen && !isCorrect && (
-                              <XCircle
-                                className="h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
-                                aria-hidden="true"
-                              />
-                            )}
                           </button>
                         );
                       })}

@@ -12,6 +12,7 @@ import { TRYOUT_EXAMS, TryoutExamConfig } from '../data/tryoutsIndex';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
 import { JftSection, SessionRecord, TryoutQuestion } from '../types/study';
+import { OptionVisual, QuestionVisual } from './QuestionVisual';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
 interface TryoutJft2Props {
@@ -410,6 +411,12 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                       {q.stemJp}
                     </p>
 
+                    {q.visual && (
+                      <div className="py-1">
+                        <QuestionVisual visualId={q.visual} noticeBox={q.noticeBox} />
+                      </div>
+                    )}
+
                     {q.audioDialogue && (
                       <div className="rounded-lg bg-[#FAF9F6] p-3 text-xs space-y-1 dark:bg-[#10131A]">
                         <div className="flex items-center justify-between font-medium text-stone-500 dark:text-zinc-400">
@@ -551,18 +558,25 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             </div>
           )}
 
-          {/* Sign / Notice Box */}
-          {currentQuestion.noticeBox && (
-            <div className="mx-auto max-w-md rounded-lg border-2 border-stone-800 bg-white p-5 text-center dark:border-zinc-300 dark:bg-[#10131A]">
-              <div className="font-jp text-xl font-bold tracking-wide text-stone-900 dark:text-white">
-                {currentQuestion.noticeBox.title}
-              </div>
-              {currentQuestion.noticeBox.lines.map((line, i) => (
-                <div key={i} className="font-jp mt-1.5 text-xs text-stone-600 dark:text-zinc-400">
-                  {line}
+          {/* Visual Sign / Floor Plan / Notice Box */}
+          {currentQuestion.visual ? (
+            <QuestionVisual
+              visualId={currentQuestion.visual}
+              noticeBox={currentQuestion.noticeBox}
+            />
+          ) : (
+            currentQuestion.noticeBox && (
+              <div className="mx-auto max-w-md rounded-lg border-2 border-stone-800 bg-white p-5 text-center dark:border-zinc-300 dark:bg-[#10131A]">
+                <div className="font-jp text-xl font-bold tracking-wide text-stone-900 dark:text-white">
+                  {currentQuestion.noticeBox.title}
                 </div>
-              ))}
-            </div>
+                {currentQuestion.noticeBox.lines.map((line, i) => (
+                  <div key={i} className="font-jp mt-1.5 text-xs text-stone-600 dark:text-zinc-400">
+                    {line}
+                  </div>
+                ))}
+              </div>
+            )
           )}
 
           {/* Audio Player (Choukai) */}
@@ -637,43 +651,81 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           </div>
 
           {/* Options */}
-          <div className="space-y-2.5">
-            {currentQuestion.options.map((opt, idx) => {
-              const isSelected = answers[currentQuestion.id] === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() =>
-                    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))
-                  }
-                  className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
-                    isSelected
-                      ? 'border-indigo-600 bg-indigo-50/80 text-stone-950 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-white'
-                      : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-800 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70 dark:text-zinc-200'
-                  }`}
-                >
-                  <span
-                    className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
-                      isSelected
-                        ? 'bg-indigo-700 text-white dark:bg-indigo-500'
-                        : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
-                    }`}
-                  >
-                    {opt.label}
-                  </span>
-                  <div>
-                    <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
-                    {showFurigana && opt.reading && (
-                      <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
-                        {opt.reading}
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {(() => {
+            const hasOptionVisuals = currentQuestion.options.some((o) => Boolean(o.visual));
+            return (
+              <div className={hasOptionVisuals ? 'grid gap-3 sm:grid-cols-2' : 'space-y-2.5'}>
+                {currentQuestion.options.map((opt, idx) => {
+                  const isSelected = answers[currentQuestion.id] === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() =>
+                        setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))
+                      }
+                      className={`flex w-full rounded-lg border transition-colors text-left ${
+                        hasOptionVisuals
+                          ? 'flex-col gap-2.5 p-3.5'
+                          : 'items-start gap-3 px-4 py-3'
+                      } ${
+                        isSelected
+                          ? 'border-indigo-600 bg-indigo-50/80 text-stone-950 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-white'
+                          : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-800 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70 dark:text-zinc-200'
+                      }`}
+                    >
+                      {opt.visual ? (
+                        <>
+                          <div className="flex w-full items-center gap-2.5">
+                            <span
+                              className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                                isSelected
+                                  ? 'bg-indigo-700 text-white dark:bg-indigo-500'
+                                  : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
+                              }`}
+                            >
+                              {opt.label}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="font-jp text-sm font-medium leading-snug">{opt.jp}</div>
+                              {showFurigana && opt.reading && (
+                                <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                                  {opt.reading}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="w-full">
+                            <OptionVisual visualId={opt.visual} />
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <span
+                            className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                              isSelected
+                                ? 'bg-indigo-700 text-white dark:bg-indigo-500'
+                                : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
+                            }`}
+                          >
+                            {opt.label}
+                          </span>
+                          <div>
+                            <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
+                            {showFurigana && opt.reading && (
+                              <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                                {opt.reading}
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           {/* Prev / Next Navigation */}
           <div className="flex items-center justify-between border-t border-stone-100 pt-4 dark:border-zinc-800">

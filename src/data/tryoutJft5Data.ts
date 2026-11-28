@@ -197,6 +197,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Anda melihat papan bertuliskan 「作業中」 di depan pintu gudang. Apa artinya?',
     stemJp: '倉庫のドアに「作業中」と書いてあります。どういう意味ですか。',
+    visual: 'sign-working',
+    noticeBox: {
+      title: '作業中',
+      lines: ['ただいま倉庫内で作業を行っております。']
+    },
     options: [
       { label: '1', jp: '今、中で掃除や仕事をしている。', en: 'Saat ini di dalam sedang dilakukan pekerjaan.' },
       { label: '2', jp: 'この倉庫はもう使われていない。', en: 'Gudang ini sudah tidak dipakai lagi.' },
@@ -213,6 +218,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Di dinding stasiun tertulis 「駆け込み乗車はおやめください」. Apa maksudnya?',
     stemJp: '駅のポスターに「駆け込み乗車はおやめください」と書いてあります。',
+    visual: 'sign-no-rush',
+    noticeBox: {
+      title: '駆け込み乗車はおやめください',
+      lines: ['ドアが閉まる直前に走って乗ると大変危険です。']
+    },
     options: [
       { label: '1', jp: '閉まりそうな電車に走って乗らないでください。', en: 'Jangan berlari memaksa naik ke kereta yang pintunya hampir tertutup.' },
       { label: '2', jp: '電車の中では静かに寝てください。', en: 'Silakan tidur dengan tenang di dalam kereta.' },
@@ -229,6 +239,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Di kemasan makanan tertulis 「要冷蔵（10℃以下）」. Bagaimana cara menyimpannya?',
     stemJp: '食品の袋に「要冷蔵（10℃以下）」と書いてあります。',
+    visual: 'sign-keep-cold',
+    noticeBox: {
+      title: '要冷蔵（10℃以下）',
+      lines: ['お買い上げ後は冷蔵庫に保管してください。']
+    },
     options: [
       { label: '1', jp: '電子レンジで10分温める。', en: 'Panaskan 10 menit di microwave.' },
       { label: '2', jp: '冷蔵庫に入れて保存する。', en: 'Simpan di dalam kulkas (suhu 10°C ke bawah).' },
@@ -245,6 +260,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Di kasir toko tertulis 「レジ袋有料（1枚5円）」. Apa artinya?',
     stemJp: 'お店のレジに「レジ袋有料（1枚5円）」と書いてあります。',
+    visual: 'sign-paid-bag',
+    noticeBox: {
+      title: 'レジ袋有料（1枚5円）',
+      lines: ['マイバッグのご持参にご協力ください。']
+    },
     options: [
       { label: '1', jp: '袋は無料でもらえる。', en: 'Kantong belanja didapat gratis.' },
       { label: '2', jp: '袋が欲しいときは1枚5円かかる。', en: 'Jika butuh kantong plastik, dikenakan biaya 5 yen per lembar.' },
@@ -592,10 +612,10 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'いえ、問題がないときは○を書いて、壊れているときは×を書いてください。ボールペンは赤を使ってくださいね。', en: 'Tidak, kalau tidak ada masalah tulis lingkaran (○), kalau rusak tulis silang (×). Pakai pulpen merah ya.' },
     ],
     options: [
-      { label: '1', jp: '鉛筆でチェックマークを書く', en: 'Menulis tanda centang dengan pensil' },
-      { label: '2', jp: '青いペンで○と×を書く', en: 'Menulis ○ dan × dengan pulpen biru' },
-      { label: '3', jp: '赤いボールペンで○や×を書く', en: 'Menulis ○ atau × dengan pulpen merah' },
-      { label: '4', jp: '何も書かなくてよい', en: 'Tidak perlu menulis apa pun' },
+      { label: '1', jp: '鉛筆でチェックマークを書く', en: 'Menulis tanda centang dengan pensil', visual: 'opt-check-pencil' },
+      { label: '2', jp: '青いペンで○と×を書く', en: 'Menulis ○ dan × dengan pulpen biru', visual: 'opt-check-blue-ox' },
+      { label: '3', jp: '赤いボールペンで○や×を書く', en: 'Menulis ○ atau × dengan pulpen merah', visual: 'opt-check-red-ox' },
+      { label: '4', jp: '何も書かなくてよい', en: 'Tidak perlu menulis apa pun', visual: 'opt-check-blank' },
     ],
     correctIndex: 2,
     explanation: 'Instruksi jelas: masalah tidak ada tulis ○, rusak tulis ×, dan pakai pulpen merah (赤いボールペン).',
@@ -605,8 +625,9 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     id: 'jft5_q35',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan dialog di loket balai kota tentang kartu Zairyu / alamat baru.',
+    promptInstruction: 'Dengarkan dialog di loket balai kota dan perhatikan denah lantai 1. Ke loket mana perempuan itu pergi sekarang?',
     stemJp: '女の人はこれから何番の窓口へ行きますか。',
+    visual: 'map-cityhall-counters',
     audioDialogue: [
       { speaker: 'A', jp: 'すみません、引っ越しをしたので住所を変更したいんですが。', en: 'Permisi, saya pindah rumah jadi mau ganti alamat.' },
       { speaker: 'B', jp: 'まずあちらの2番の窓口で紙をもらって書いてください。その後、1階の5番窓口に出してください。', en: 'Pertama ambil formulir dan isi di loket nomor 2 sana. Setelah itu serahkan ke loket nomor 5 di lantai 1.' },
@@ -647,8 +668,9 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     id: 'jft5_q37',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan pengumuman di toko elektronik. Lantai berapa tempat menjual rice cooker?',
+    promptInstruction: 'Dengarkan pengumuman dan perhatikan denah lantai toko elektronik. Di lantai berapa rice cooker dijual?',
     stemJp: '炊飯器はどの階にありますか。',
+    visual: 'map-dept-floors',
     audioDialogue: [
       { speaker: 'Narration', jp: 'さくら電気へようこそ。1階はスマートフォンとパソコンの売り場です。', en: 'Selamat datang di Sakura Denki. Lantai 1 adalah bagian smartphone dan PC.' },
       { speaker: 'Narration', jp: '冷蔵庫・洗濯機・電子レンジ・炊飯器などの生活家電は、エスカレーターで上がった2階にございます。', en: 'Kulkas, mesin cuci, microwave, rice cooker, dan alat rumah tangga lainnya ada di lantai 2 naik eskalator.' },
@@ -667,8 +689,9 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     id: 'jft5_q38',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan percakapan di halte bus. Bus mana yang naik untuk ke rumah sakit?',
+    promptInstruction: 'Dengarkan percakapan dan perhatikan peta halte bus. Bus mana yang menuju rumah sakit?',
     stemJp: '病院へ行くバスはどれですか。',
+    visual: 'map-bus-stop',
     audioDialogue: [
       { speaker: 'A', jp: 'すみません、中央病院へ行きたいんですが、このバス停からどのバスに乗ればいいですか。', en: 'Permisi, saya mau ke RS Chuo, dari halte ini harus naik bus nomor berapa?' },
       { speaker: 'B', jp: '10番は市役所行き、12番は大学行きですよ。病院へ行くなら15番に乗ってください。', en: 'Nomor 10 tujuan Balai Kota, nomor 12 tujuan Universitas. Kalau ke rumah sakit, naiklah nomor 15.' },

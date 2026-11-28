@@ -129,6 +129,7 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan tanda di area wisata ini. Apa artinya?',
     stemJp: 'お寺の入り口に下の表示があります。',
+    visual: 'sign-no-photo',
     noticeBox: {
       title: '建物内 撮影禁止',
       lines: ['カメラ・スマホでの写真や動画はご遠慮ください。']
@@ -149,6 +150,7 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan stiker pada kemasan makanan di supermarket. Apa artinya?',
     stemJp: 'お肉のパックにこのシールが貼ってあります。',
+    visual: 'sign-keep-cold',
     noticeBox: {
       title: '要冷蔵（10℃以下）',
       lines: ['消費期限：5月12日']
@@ -639,10 +641,10 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'いいえ、まだぬれているから、清潔なタオルでよくふいてから、一番下の棚にしまってください。', en: 'Jangan, karena masih basah, lap dulu dengan handuk bersih lalu simpan di rak paling bawah.' }
     ],
     options: [
-      { label: '1', jp: 'ぬれたままテーブルに並べる', en: 'Ditata di meja dalam keadaan basah' },
-      { label: '2', jp: 'タオルでふいてから、一番下の棚にしまう', en: 'Dilap dengan handuk lalu disimpan di rak paling bawah' },
-      { label: '3', jp: '一番上の棚に置く', en: 'Diletakkan di rak paling atas' },
-      { label: '4', jp: '冷蔵庫の中に入れる', en: 'Dimasukkan ke dalam kulkas' },
+      { label: '1', jp: 'ぬれたままテーブルに並べる', en: 'Ditata di meja dalam keadaan basah', visual: 'opt-cup-table' },
+      { label: '2', jp: 'タオルでふいてから、一番下の棚にしまう', en: 'Dilap dengan handuk lalu disimpan di rak paling bawah', visual: 'opt-cup-shelf-bottom' },
+      { label: '3', jp: '一番上の棚に置く', en: 'Diletakkan di rak paling atas', visual: 'opt-cup-shelf-top' },
+      { label: '4', jp: '冷蔵庫の中に入れる', en: 'Dimasukkan ke dalam kulkas', visual: 'opt-cup-fridge' },
     ],
     correctIndex: 1,
     explanation: 'Gelas harus dilap kering dulu (ふいてから) lalu disimpan di rak paling bawah (一番下の棚).',

@@ -139,6 +139,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan tanda di pintu pabrik berikut. Apa artinya?',
     stemJp: '工場のドアに下の表示（ひょうじ）が貼ってあります。',
+    visual: 'sign-no-entry',
     noticeBox: {
       title: '関係者以外 立入禁止',
       lines: ['かんけいしゃ いがい たちいりきんし']
@@ -159,6 +160,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan kertas yang ditempel di mesin penjual otomatis. Apa maksudnya?',
     stemJp: '飲み物の自動販売機（じどうはんばいき）にこの紙が貼ってあります。',
+    visual: 'sign-out-of-order',
     noticeBox: {
       title: '故障中',
       lines: ['ただいま使えません。ご迷惑をおかけします。']
@@ -513,8 +515,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     id: 'jft2_q29',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan pengumuman di stasiun kereta. Penumpang yang ingin ke Stasiun Tokyo sebaiknya naik dari peron nomor berapa?',
+    promptInstruction: 'Dengarkan pengumuman di stasiun dan perhatikan denah peron. Penumpang yang ingin ke Stasiun Tokyo sebaiknya naik dari peron nomor berapa?',
     stemJp: '質問：東京駅へ行く人は、何番線へ行くのがいいですか。',
+    visual: 'map-station-platforms',
     audioDialogue: [
       { speaker: 'Narration', jp: 'お知らせいたします。ただいま、一番線の電車は大雨の影響で、十分ほど遅れております。', en: 'Pengumuman. Saat ini kereta di Jalur 1 mengalami keterlambatan sekitar 10 menit akibat hujan deras.' },
       { speaker: 'Narration', jp: 'お急ぎのお客様は、隣りの二番線から出る快速電車をご利用ください。二番線の電車は、東京駅まで先につきます。', en: 'Bagi penumpang yang terburu-buru, silakan gunakan kereta ekspres dari Jalur 2 di sebelahnya. Kereta Jalur 2 akan tiba lebih dulu di Stasiun Tokyo.' }
@@ -682,8 +685,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     id: 'jft2_q37',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan pesan suara di telepon dari teman. Di mana mereka akan bertemu?',
+    promptInstruction: 'Dengarkan pesan suara dan perhatikan denah stasiun. Di mana mereka akan bertemu?',
     stemJp: '質問：二人はどこで会いますか。',
+    visual: 'map-station-meeting',
     audioDialogue: [
       { speaker: 'Narration', jp: 'もしもし、田中です。ごめん、電車が遅れていて五分ぐらい遅れそうです。', en: 'Halo, ini Tanaka. Maaf, keretanya terlambat jadi sepertinya saya telat sekitar 5 menit.' },
       { speaker: 'Narration', jp: '改札の前は人が多いので、駅の中の本屋の前で待っていてくれませんか。すぐ行きます。', en: 'Karena depan gerbang tiket ramai, bisakah tunggu di depan toko buku di dalam stasiun? Saya segera ke sana.' }
@@ -710,10 +714,10 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'あ、本当だ！それは私のです。ありがとう！', en: 'Oh, benar! Itu milik saya. Terima kasih!' }
     ],
     options: [
-      { label: '1', jp: '傘', en: 'Payung' },
-      { label: '2', jp: 'ロッカーの鍵', en: 'Kunci loker' },
-      { label: '3', jp: '青いノート', en: 'Buku catatan biru' },
-      { label: '4', jp: '黒いバッグ', en: 'Tas hitam' },
+      { label: '1', jp: '傘', en: 'Payung', visual: 'opt-long-umbrella' },
+      { label: '2', jp: 'ロッカーの鍵', en: 'Kunci loker', visual: 'opt-locker-key' },
+      { label: '3', jp: '青いノート', en: 'Buku catatan biru', visual: 'opt-blue-notebook' },
+      { label: '4', jp: '黒いバッグ', en: 'Tas hitam', visual: 'opt-black-bag' },
     ],
     correctIndex: 2,
     explanation: 'Payungnya ternyata sudah disimpan di loker; barang yang tertinggal di ruang rapat adalah buku catatan biru (青いノート).',

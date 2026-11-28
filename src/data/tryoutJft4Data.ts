@@ -129,6 +129,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan tanda di stasiun kereta ini. Apa artinya?',
     stemJp: '駅のホームの階段にこの表示があります。',
+    visual: 'sign-no-rush',
     noticeBox: {
       title: '駆け込み乗車はおやめください',
       lines: ['ドアが閉まる直前に走って乗ると大変危険です。']
@@ -149,6 +150,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan papan informasi di halte bus ini. Kapan bus ini berangkat?',
     stemJp: '駅前のバス停に下の案内が出ています。',
+    visual: 'sign-bus-schedule',
     noticeBox: {
       title: '市役所行き バス時刻表',
       lines: ['平日：8:10 / 8:40 / 9:10', '土日祝：運休（バスは出ません）']
@@ -169,6 +171,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan tanda di area parkir apartemen ini. Apa aturannya?',
     stemJp: 'マンションの自転車置き場に貼ってある紙です。',
+    visual: 'sign-bicycle-park',
     noticeBox: {
       title: '駐輪場のご案内',
       lines: ['登録シールがない自転車は撤去します。', '管理室で無料シールをもらってください。']
@@ -189,6 +192,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
     questionType: 'sign-notice',
     promptInstruction: 'Perhatikan rambu lalu lintas / fasilitas umum ini. Apa maksudnya?',
     stemJp: '病院の待合室にこの表示があります。',
+    visual: 'sign-priority-seat',
     noticeBox: {
       title: '優先席',
       lines: ['お年寄り・体の不自由な方・妊婦さんにお譲りください。']
@@ -560,8 +564,9 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
     id: 'jft4_q32',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
-    promptInstruction: 'Dengarkan percakapan di rumah. Barang apa yang dicari pria itu?',
+    promptInstruction: 'Dengarkan percakapan di rumah dan perhatikan denah ruang tamu. Di mana kacamata pria itu ditemukan?',
     stemJp: '男の人の眼鏡はどこにありましたか。',
+    visual: 'map-living-room',
     audioDialogue: [
       { speaker: 'A', jp: 'あれ、僕の眼鏡を見なかった？テーブルの上に置いたはずなんだけど。', en: 'Eh, lihat kacamataku? Harusnya kutaruh di atas meja.' },
       { speaker: 'B', jp: 'テーブルにはないよ。あ、さっきソファの横のカバンの中に落ちてなかった？', en: 'Di meja nggak ada. Eh, bukannya tadi jatuh di dalam tas sebelah sofa?' },
@@ -631,10 +636,10 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'わかりました、そうします。', en: 'Baik, saya akan lakukan itu.' },
     ],
     options: [
-      { label: '1', jp: '小さい折り畳み傘', en: 'Payung lipat kecil' },
-      { label: '2', jp: '厚いコートと帽子', en: 'Mantel tebal dan topi' },
-      { label: '3', jp: '長い雨靴', en: 'Sepatu bot hujan panjang' },
-      { label: '4', jp: 'サングラス', en: 'Kacamata hitam' },
+      { label: '1', jp: '小さい折り畳み傘', en: 'Payung lipat kecil', visual: 'opt-folding-umbrella' },
+      { label: '2', jp: '厚いコートと帽子', en: 'Mantel tebal dan topi', visual: 'opt-heavy-coat' },
+      { label: '3', jp: '長い雨靴', en: 'Sepatu bot hujan panjang', visual: 'opt-rain-boots' },
+      { label: '4', jp: 'サングラス', en: 'Kacamata hitam', visual: 'opt-sunglasses' },
     ],
     correctIndex: 0,
     explanation: 'Karena pagi cerah tapi siang hujan, disarankan membawa payung lipat kecil (小さい折り畳み傘).',
@@ -715,10 +720,10 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'Narration', jp: 'お心当たりの方は、1階のサービスカウンターまでお越しください。', en: 'Bagi yang merasa memiliki, silakan datang ke konter layanan lantai 1.' },
     ],
     options: [
-      { label: '1', jp: '黒い財布', en: 'Dompet hitam' },
-      { label: '2', jp: '白い傘', en: 'Payung putih' },
-      { label: '3', jp: '青いマフラー', en: 'Syal biru' },
-      { label: '4', jp: 'スマートフォン', en: 'Smartphone' },
+      { label: '1', jp: '黒い財布', en: 'Dompet hitam', visual: 'opt-black-wallet' },
+      { label: '2', jp: '白い傘', en: 'Payung putih', visual: 'opt-white-umbrella' },
+      { label: '3', jp: '青いマフラー', en: 'Syal biru', visual: 'opt-blue-scarf' },
+      { label: '4', jp: 'スマートフォン', en: 'Smartphone', visual: 'opt-smartphone' },
     ],
     correctIndex: 0,
     explanation: 'Staf mengumumkan barang hilang berupa dompet hitam (黒い財布) di dekat toilet lantai 2.',
