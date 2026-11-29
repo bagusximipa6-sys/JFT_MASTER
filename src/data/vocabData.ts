@@ -1,6 +1,7 @@
 import { VocabItem } from '../types/study';
 import { VOCAB_EXTRA_1 } from './vocabExtra1';
 import { VOCAB_EXTRA_2 } from './vocabExtra2';
+import { VOCAB_EXTRA_3 } from './vocabExtra3';
 import { VOCAB_FOUNDATION_1 } from './vocabFoundation1';
 import { VOCAB_FOUNDATION_2 } from './vocabFoundation2';
 
@@ -542,6 +543,7 @@ const A2_CORE: VocabItem[] = [
   ...VOCAB_BASE,
   ...VOCAB_EXTRA_1,
   ...VOCAB_EXTRA_2,
+  ...VOCAB_EXTRA_3,
 ].map((item) => ({ ...item, level: item.level ?? 'A2' }));
 
 export const VOCAB_DATA: VocabItem[] = [

@@ -29,10 +29,10 @@ interface TryoutJft2Props {
 type ExamPhase = 'briefing' | 'active' | 'results';
 
 const SECTION_LABELS: Record<JftSection, string> = {
-  'Script & Vocabulary': 'Kosakata & Tata Bahasa (Moji/Goi/Bunpo)',
-  'Conversation & Expression': 'Percakapan & Ekspresi (Kaiwa/Hyogen)',
-  'Listening Comprehension': 'Mendengarkan (Choukai)',
-  'Reading Comprehension': 'Membaca (Dokkai)',
+  'Script & Vocabulary': 'Bagian 1 · 文字と語彙 (Huruf & Kosakata)',
+  'Conversation & Expression': 'Bagian 2 · 会話と表現 (Percakapan & Ekspresi)',
+  'Listening Comprehension': 'Bagian 3 · 聴解 (Mendengarkan)',
+  'Reading Comprehension': 'Bagian 4 · 読解 (Membaca)',
 };
 
 const SECTION_ORDER: JftSection[] = [
@@ -73,6 +73,10 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   const [startedAt, setStartedAt] = useState<number>(Date.now());
   const [completedSession, setCompletedSession] = useState<SessionRecord | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect'>('all');
+  // Official JFT-Basic CBT sequential section lock & Listening forward-only state (when timedMode === true)
+  const [unlockedSectionIdx, setUnlockedSectionIdx] = useState(0);
+  const [maxListeningIdx, setMaxListeningIdx] = useState(-1);
+  const [pendingAction, setPendingAction] = useState<'next-section' | 'finish' | null>(null);
 
   const { speakDialogue, stop, isSpeaking, activeKey } = useJapaneseAudio();
 
@@ -86,6 +90,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
   const finishExam = useCallback(() => {
     stop();
+    setPendingAction(null);
     const results = questions.map((q) => ({
       itemId: q.id,
       category: SECTION_LABELS[q.section],
@@ -141,6 +146,9 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     setFlagged({});
     setAudioPlays({});
     setShowScriptHint({});
+    setUnlockedSectionIdx(0);
+    setMaxListeningIdx(-1);
+    setPendingAction(null);
     setStartedAt(Date.now());
     setCompletedSession(null);
     setReviewFilter('all');
@@ -181,6 +189,60 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
         .filter(({ q }) => q.section === sec),
     }));
   }, [questions]);
+
+  const currentSectionOrderIdx = SECTION_ORDER.indexOf(currentQuestion.section);
+  const currentSectionBounds = useMemo(() => {
+    const first = questions.findIndex((q) => q.section === currentQuestion.section);
+    let last = first;
+    for (let i = first; i < questions.length; i++) {
+      if (questions[i].section === currentQuestion.section) last = i;
+    }
+    return { first, last };
+  }, [currentQuestion.section, questions]);
+
+  const isListeningStrict = timedMode && currentQuestion.section === 'Listening Comprehension';
+
+  const navigateToQuestion = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx < 0 || nextIdx >= questions.length) return;
+      const targetQ = questions[nextIdx];
+      const targetSecIdx = SECTION_ORDER.indexOf(targetQ.section);
+
+      if (timedMode) {
+        if (targetSecIdx !== unlockedSectionIdx) return;
+        if (targetQ.section === 'Listening Comprehension' && nextIdx < maxListeningIdx) return;
+      }
+
+      stop();
+      setPendingAction(null);
+      setCurrentIndex(nextIdx);
+      if (targetQ.section === 'Listening Comprehension') {
+        setMaxListeningIdx((prev) => Math.max(prev, nextIdx));
+      }
+    },
+    [maxListeningIdx, questions, stop, timedMode, unlockedSectionIdx]
+  );
+
+  const confirmAdvanceSection = useCallback(() => {
+    const nextSecIdx = unlockedSectionIdx + 1;
+    if (nextSecIdx >= SECTION_ORDER.length) {
+      finishExam();
+      return;
+    }
+    const nextSec = SECTION_ORDER[nextSecIdx];
+    const nextFirstIdx = questions.findIndex((q) => q.section === nextSec);
+    if (nextFirstIdx === -1) {
+      finishExam();
+      return;
+    }
+    stop();
+    setPendingAction(null);
+    setUnlockedSectionIdx(nextSecIdx);
+    setCurrentIndex(nextFirstIdx);
+    if (nextSec === 'Listening Comprehension') {
+      setMaxListeningIdx(nextFirstIdx);
+    }
+  }, [finishExam, questions, stop, unlockedSectionIdx]);
 
   // ==========================================
   // PHASE 1: BRIEFING & 5 TRYOUT PACKAGES
@@ -312,20 +374,32 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             ))}
           </div>
 
+          <div className="mt-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs text-stone-600 space-y-1 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
+            <p className="font-semibold text-stone-800 dark:text-zinc-100">
+              Aturan Simulasi CBT Resmi (sesuai Japan Foundation / Prometric):
+            </p>
+            <p>
+              • Ujian berjalan berurutan dari Bagian 1 → 2 → 3 → 4. Setelah lanjut ke bagian berikutnya, bagian sebelumnya terkunci.
+            </p>
+            <p>
+              • Pada Bagian 3 (聴解 / Listening), audio maksimal diputar 2x per soal dan tidak dapat mundur ke soal sebelumnya.
+            </p>
+          </div>
+
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => startExam(true, activeExam.id)}
               className="rounded-lg bg-indigo-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
-              Mulai {activeExam.shortLabel} (CBT 60 Menit)
+              Mulai {activeExam.shortLabel} (CBT Resmi 60 Menit)
             </button>
             <button
               type="button"
               onClick={() => startExam(false, activeExam.id)}
               className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              Mode Latihan (Tanpa Timer)
+              Mode Latihan (Bebas Navigasi & Furigana)
             </button>
           </div>
         </div>
@@ -513,13 +587,47 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
           <button
             type="button"
-            onClick={finishExam}
+            onClick={() => setPendingAction('finish')}
             className="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
           >
             Selesai & Hitung Skor
           </button>
         </div>
       </div>
+
+      {/* Inline Confirm Banner for Official CBT Section Lock / Early Finish */}
+      {pendingAction && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-xs dark:border-amber-700 dark:bg-amber-950/40">
+          <div className="space-y-0.5 text-amber-950 dark:text-amber-100">
+            <p className="font-semibold">
+              {pendingAction === 'next-section'
+                ? `Pindah ke ${SECTION_LABELS[SECTION_ORDER[unlockedSectionIdx + 1]]}?`
+                : 'Kumpulkan ujian dan hitung skor sekarang?'}
+            </p>
+            <p className="text-amber-800 dark:text-amber-200">
+              {pendingAction === 'next-section'
+                ? 'Sesuai aturan CBT JFT-Basic resmi, setelah pindah ke bagian berikutnya Anda tidak dapat kembali ke bagian ini.'
+                : `Anda baru menjawab ${answeredCount} dari ${totalCount} soal.`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPendingAction(null)}
+              className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-900 dark:text-amber-200"
+            >
+              Periksa Lagi
+            </button>
+            <button
+              type="button"
+              onClick={pendingAction === 'next-section' ? confirmAdvanceSection : finishExam}
+              className="rounded-lg bg-indigo-700 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600"
+            >
+              {pendingAction === 'next-section' ? 'Ya, Lanjut Bagian' : 'Ya, Kumpulkan'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Main Question Stage */}
@@ -528,24 +636,26 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             <span className="text-xs font-medium text-stone-600 dark:text-zinc-300">
               {currentQuestion.promptInstruction}
             </span>
-            <button
-              type="button"
-              onClick={() =>
-                setFlagged((prev) => ({
-                  ...prev,
-                  [currentQuestion.id]: !prev[currentQuestion.id],
-                }))
-              }
-              aria-pressed={!!flagged[currentQuestion.id]}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors shrink-0 ${
-                flagged[currentQuestion.id]
-                  ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200'
-                  : 'border-stone-200 text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-              {flagged[currentQuestion.id] ? 'Ditandai' : 'Tandai'}
-            </button>
+            {!isListeningStrict && (
+              <button
+                type="button"
+                onClick={() =>
+                  setFlagged((prev) => ({
+                    ...prev,
+                    [currentQuestion.id]: !prev[currentQuestion.id],
+                  }))
+                }
+                aria-pressed={!!flagged[currentQuestion.id]}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors shrink-0 ${
+                  flagged[currentQuestion.id]
+                    ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200'
+                    : 'border-stone-200 text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                {flagged[currentQuestion.id] ? 'Ditandai' : 'Tandai'}
+              </button>
+            )}
           </div>
 
           {/* Reading Passage (Dokkai) */}
@@ -613,23 +723,29 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setShowScriptHint((prev) => ({
-                      ...prev,
-                      [currentQuestion.id]: !prev[currentQuestion.id],
-                    }))
-                  }
-                  className="text-xs font-medium text-stone-600 hover:text-stone-900 underline dark:text-zinc-400 dark:hover:text-zinc-200"
-                >
-                  {showScriptHint[currentQuestion.id]
-                    ? 'Sembunyikan Teks Audio'
-                    : 'Buka Teks Audio (Jika Audio Perangkat Mati)'}
-                </button>
+                {!timedMode ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowScriptHint((prev) => ({
+                        ...prev,
+                        [currentQuestion.id]: !prev[currentQuestion.id],
+                      }))
+                    }
+                    className="text-xs font-medium text-stone-600 hover:text-stone-900 underline dark:text-zinc-400 dark:hover:text-zinc-200"
+                  >
+                    {showScriptHint[currentQuestion.id]
+                      ? 'Sembunyikan Teks Audio'
+                      : 'Buka Teks Audio (Mode Latihan)'}
+                  </button>
+                ) : (
+                  <span className="text-[11px] font-medium text-stone-500 dark:text-zinc-400">
+                    CBT Resmi · Maju searah, maks 2x putar
+                  </span>
+                )}
               </div>
 
-              {showScriptHint[currentQuestion.id] && (
+              {!timedMode && showScriptHint[currentQuestion.id] && (
                 <div className="border-t border-stone-200 pt-3 space-y-1 text-xs dark:border-zinc-800">
                   {currentQuestion.audioDialogue.map((t, idx) => (
                     <p key={idx} className="font-jp text-stone-800 dark:text-zinc-200">
@@ -647,7 +763,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             <p className="font-jp whitespace-pre-line text-lg font-semibold leading-relaxed text-stone-900 dark:text-white">
               {currentQuestion.stemJp}
             </p>
-            {showFurigana && currentQuestion.stemReading && (
+            {!timedMode && showFurigana && currentQuestion.stemReading && (
               <p className="font-jp mt-1.5 text-xs text-stone-500 dark:text-zinc-400">
                 {currentQuestion.stemReading}
               </p>
@@ -692,7 +808,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="font-jp text-sm font-medium leading-snug">{opt.jp}</div>
-                              {showFurigana && opt.reading && (
+                              {!timedMode && showFurigana && opt.reading && (
                                 <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
                                   {opt.reading}
                                 </div>
@@ -716,7 +832,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                           </span>
                           <div>
                             <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
-                            {showFurigana && opt.reading && (
+                            {!timedMode && showFurigana && opt.reading && (
                               <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
                                 {opt.reading}
                               </div>
@@ -735,26 +851,34 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           <div className="flex items-center justify-between border-t border-stone-100 pt-4 dark:border-zinc-800">
             <button
               type="button"
-              disabled={currentIndex === 0}
-              onClick={() => {
-                stop();
-                setCurrentIndex((i) => Math.max(0, i - 1));
-              }}
+              disabled={
+                currentIndex === 0 ||
+                (timedMode &&
+                  (currentIndex <= currentSectionBounds.first || isListeningStrict))
+              }
+              onClick={() => navigateToQuestion(currentIndex - 1)}
               className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Sebelumnya
             </button>
             {currentIndex + 1 < totalCount ? (
-              <button
-                type="button"
-                onClick={() => {
-                  stop();
-                  setCurrentIndex((i) => Math.min(totalCount - 1, i + 1));
-                }}
-                className="rounded-lg bg-stone-900 px-5 py-2 text-xs font-semibold text-white hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-              >
-                Soal Berikutnya
-              </button>
+              timedMode && currentIndex === currentSectionBounds.last ? (
+                <button
+                  type="button"
+                  onClick={() => setPendingAction('next-section')}
+                  className="rounded-lg bg-indigo-700 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                >
+                  Lanjut ke Bagian {currentSectionOrderIdx + 2} →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigateToQuestion(currentIndex + 1)}
+                  className="rounded-lg bg-stone-900 px-5 py-2 text-xs font-semibold text-white hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                >
+                  Soal Berikutnya
+                </button>
+              )
             ) : (
               <button
                 type="button"
@@ -779,51 +903,72 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           </div>
 
           <div className="space-y-4">
-            {sectionCounts.map((sec) => (
-              <div key={sec.section}>
-                <div className="mb-1.5 text-[11px] font-medium text-stone-500 dark:text-zinc-400">
-                  {sec.label}
-                </div>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {sec.items.map(({ q, idx }) => {
-                    const isCurrent = idx === currentIndex;
-                    const isAns = answers[q.id] !== undefined;
-                    const isFlag = !!flagged[q.id];
+            {sectionCounts.map((sec, secIdx) => {
+              const secLocked = timedMode && secIdx !== unlockedSectionIdx;
+              const secStatus = !timedMode
+                ? ''
+                : secIdx < unlockedSectionIdx
+                  ? ' · Terkunci (Selesai)'
+                  : secIdx > unlockedSectionIdx
+                    ? ' · Belum Dibuka'
+                    : ' · Aktif';
+              return (
+                <div key={sec.section}>
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-stone-500 dark:text-zinc-400">
+                    <span className="truncate">{sec.label}</span>
+                    {secStatus && <span className="shrink-0">{secStatus}</span>}
+                  </div>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {sec.items.map(({ q, idx }) => {
+                      const isCurrent = idx === currentIndex;
+                      const isAns = answers[q.id] !== undefined;
+                      const isFlag = !!flagged[q.id];
+                      const isListeningPast =
+                        timedMode &&
+                        sec.section === 'Listening Comprehension' &&
+                        idx < maxListeningIdx;
+                      const isDisabled = secLocked || isListeningPast;
 
-                    let cellCls =
-                      'border-stone-200 bg-[#FAF9F6] text-stone-700 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300 dark:hover:bg-zinc-800';
-                    if (isCurrent) {
-                      cellCls =
-                        'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600';
-                    } else if (isFlag) {
-                      cellCls =
-                        'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200';
-                    } else if (isAns) {
-                      cellCls =
-                        'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200';
-                    }
+                      let cellCls =
+                        'border-stone-200 bg-[#FAF9F6] text-stone-700 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300 dark:hover:bg-zinc-800';
+                      if (isCurrent) {
+                        cellCls =
+                          'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600';
+                      } else if (isDisabled) {
+                        cellCls = isAns
+                          ? 'border-emerald-200/70 bg-emerald-50/50 text-emerald-700/60 opacity-60 cursor-not-allowed dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-400/60'
+                          : 'border-stone-200/70 bg-stone-100/70 text-stone-400 opacity-60 cursor-not-allowed dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-600';
+                      } else if (isFlag) {
+                        cellCls =
+                          'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200';
+                      } else if (isAns) {
+                        cellCls =
+                          'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200';
+                      }
 
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => {
-                          stop();
-                          setCurrentIndex(idx);
-                        }}
-                        className={`font-mono-num h-8 rounded-md border text-xs font-medium transition-colors ${cellCls}`}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          disabled={isDisabled}
+                          onClick={() => navigateToQuestion(idx)}
+                          className={`font-mono-num h-8 rounded-md border text-xs font-medium transition-colors ${cellCls}`}
+                        >
+                          {idx + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="border-t border-stone-100 pt-3 text-[11px] text-stone-500 space-y-1 dark:border-zinc-800 dark:text-zinc-400">
             <p>Hijau: Sudah dijawab · Kuning: Ditandai · Biru: Aktif</p>
+            {timedMode && (
+              <p>Mode CBT Resmi: Bagian tidak bisa mundur & Listening maju searah.</p>
+            )}
           </div>
         </aside>
       </div>

@@ -82,8 +82,71 @@ const KANJI_BY_CHAR = new Map<string, KanjiItem>(
   KANJI_250_DATA.map((k) => [k.kanji, k])
 );
 
+// Fallback lookup for kanji chars that appear in VOCAB_DATA but not in KANJI_250_DATA (e.g. 狭, 痛, 貼, 何, 阪, 建, 棚, 壁, 惑)
+const VOCAB_BY_KANJI_CHAR = new Map<string, VocabItem>();
+for (const v of [...VOCAB_DATA].sort((a, b) => cleanPrimaryTerm(a.kanji).length - cleanPrimaryTerm(b.kanji).length)) {
+  for (const ch of extractKanjiChars(v.kanji)) {
+    if (!VOCAB_BY_KANJI_CHAR.has(ch)) {
+      VOCAB_BY_KANJI_CHAR.set(ch, v);
+    }
+  }
+}
+
 // Accurate readings for grammar exercise option stems and non-syllabus words in grammar sentences
 const STEM_READING_PAIRS: [string, string][] = [
+  ['相談させていただけません', 'そうだんさせていただけません'],
+  ['ご相談します', 'ごそうだんします'],
+  ['相談しまして', 'そうだんしまして'],
+  ['相談ください', 'そうだんください'],
+  ['相談して', 'そうだんして'],
+  ['お取りください', 'おとりください'],
+  ['ご取りください', 'ごとりください'],
+  ['取りおください', 'とりおください'],
+  ['取ってくださいだ', 'とってくださいだ'],
+  ['準備してあります', 'じゅんびしてあります'],
+  ['準備したいです', 'じゅんびしたいです'],
+  ['準備してください', 'じゅんびしてください'],
+  ['準備します', 'じゅんびします'],
+  ['勉強しすぎて', 'べんきょうしすぎて'],
+  ['勉強してすぎて', 'べんきょうしてすぎて'],
+  ['勉強するすぎて', 'べんきょうするすぎて'],
+  ['勉強したすぎて', 'べんきょうしたすぎて'],
+  ['参加するかどうか', 'さんかするかどうか'],
+  ['参加しますかどうか', 'さんかしますかどうか'],
+  ['参加してかどうか', 'さんかしてかどうか'],
+  ['参加するなら', 'さんかするなら'],
+  ['掃除されています', 'そうじされています'],
+  ['掃除させています', 'そうじさせています'],
+  ['掃除できます', 'そうじできます'],
+  ['掃除します', 'そうじします'],
+  ['話されました', 'はなされました'],
+  ['話させました', 'はなさせました'],
+  ['話しました', 'はなしました'],
+  ['話せました', 'はなせました'],
+  ['書いてあります', 'かいてあります'],
+  ['書いています', 'かいています'],
+  ['書きました', 'かきました'],
+  ['書きます', 'かきます'],
+  ['作るように', 'つくるように'],
+  ['作ってように', 'つくってように'],
+  ['作りように', 'つくりように'],
+  ['作ったように', 'つくったように'],
+  ['寒くなって', 'さむくなって'],
+  ['寒いになって', 'さむいになって'],
+  ['寒くになって', 'さむくになって'],
+  ['寒くなる', 'さむくなる'],
+  ['痛いんです', 'いたいんです'],
+  ['痛いなのです', 'いたいなのです'],
+  ['痛いですんです', 'いたいですんです'],
+  ['痛だんです', 'いただんです'],
+  ['狭すぎる', 'せますぎる'],
+  ['狭いすぎる', 'せまいすぎる'],
+  ['狭くすぎる', 'せまくすぎる'],
+  ['狭すぎだ', 'せますぎだ'],
+  ['行くなら', 'いくなら'],
+  ['行ってなら', 'いってなら'],
+  ['行きますなら', 'いきますなら'],
+  ['行くと', 'いくと'],
   ['乗り過ごして', 'のりすごして'],
   ['乗り過ごす', 'のりすごす'],
   ['持っていか', 'もっていか'],
@@ -171,6 +234,10 @@ const STEM_READING_PAIRS: [string, string][] = [
   ['終わっ', 'おわっ'],
   ['運んで', 'はこんで'],
   ['運び', 'はこび'],
+  ['休んで', 'やすんで'],
+  ['休んだ', 'やすんだ'],
+  ['休む', 'やすむ'],
+  ['休み', 'やすみ'],
   ['暑かった', 'あつかった'],
   ['暑い', 'あつい'],
   ['暑く', 'あつく'],
@@ -215,7 +282,6 @@ const STEM_READING_PAIRS: [string, string][] = [
   ['部屋', 'へや'],
   ['友達', 'ともだち'],
   ['料理', 'りょうり'],
-  ['休み', 'やすみ'],
   ['読み方', 'よみかた'],
   ['日本', 'にほん'],
   ['仕事', 'しごと'],
@@ -225,6 +291,10 @@ const STEM_READING_PAIRS: [string, string][] = [
   ['道', 'みち'],
   ['中', 'なか'],
   ['私', 'わたし'],
+  ['雨だ', 'あめだ'],
+  ['雨な', 'あめな'],
+  ['雨で', 'あめで'],
+  ['雨', 'あめ'],
   ['日', 'ひ'],
   ['朝', 'あさ'],
   ['次', 'つぎ'],
@@ -386,6 +456,11 @@ export function getQuestionDailyConnections(
   return { matchedVocab, matchedKanji, matchedGrammar };
 }
 
+const ALL_SYLLABUS_KANJI = new Set<string>([
+  ...KANJI_250_DATA.map((k) => k.kanji),
+  ...VOCAB_DATA.flatMap((v) => extractKanjiChars(v.kanji)),
+]);
+
 function buildDailyScheduleArtifacts(params: {
   dayId: string;
   dayIndex: number;
@@ -393,12 +468,25 @@ function buildDailyScheduleArtifacts(params: {
   baseKanjiIds: string[];
   grammarIds: string[];
   kanaTarget?: ScheduleDay['kanaTarget'];
+  priorVocabSet: Set<string>;
+  priorKanjiIdSet: Set<string>;
+  priorKnownKanjiChars: Set<string>;
 }): {
   vocabIds: string[];
   kanjiIds: string[];
   sampleQuestionIds: string[];
 } {
-  const { dayId, dayIndex, baseVocabIds, baseKanjiIds, grammarIds, kanaTarget } = params;
+  const {
+    dayId,
+    dayIndex,
+    baseVocabIds,
+    baseKanjiIds,
+    grammarIds,
+    kanaTarget,
+    priorVocabSet,
+    priorKanjiIdSet,
+    priorKnownKanjiChars,
+  } = params;
   const isKanaOnlyDay = baseKanjiIds.length === 0;
 
   const baseVocabs = baseVocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
@@ -434,7 +522,8 @@ function buildDailyScheduleArtifacts(params: {
     listenGrammar?.examples[dayIndex % listenGrammar.examples.length] ??
     ALL_GRAMMAR_EXAMPLES[dayIndex % ALL_GRAMMAR_EXAMPLES.length];
 
-  // Auto-link supporting VOCAB_DATA & KANJI_250_DATA from the selected grammar & context sentences on kanji-enabled days
+  // Auto-link supporting VOCAB_DATA & KANJI_250_DATA from today's grammar examples/exercises & context sentences
+  // so every vocab word and kanji in daily examples and tests has been taught on Days 1..D (no furigana needed!)
   const effectiveVocabIds = [...baseVocabIds];
   const effectiveVocabSet = new Set(baseVocabIds);
   const effectiveKanjiIds = [...baseKanjiIds];
@@ -442,23 +531,49 @@ function buildDailyScheduleArtifacts(params: {
 
   const registerKanjiFromText = (text: string) => {
     if (isKanaOnlyDay) return;
+
+    // 1. Link exact multi-kanji VOCAB_DATA terms appearing in the sentence
     for (const [kWord, vItem] of VOCAB_EXACT_KANJI_ENTRIES) {
-      if (text.includes(kWord) && !effectiveVocabSet.has(vItem.id)) {
+      if (
+        text.includes(kWord) &&
+        !effectiveVocabSet.has(vItem.id) &&
+        !priorVocabSet.has(vItem.id)
+      ) {
         effectiveVocabSet.add(vItem.id);
         effectiveVocabIds.push(vItem.id);
       }
     }
+
+    // 2. Link every individual kanji char not yet covered by Days 1..(D-1) or today's kanjiIds/vocabIds
     for (const ch of extractKanjiChars(text)) {
+      if (priorKnownKanjiChars.has(ch)) continue;
+
       const kItem = KANJI_BY_CHAR.get(ch);
-      if (kItem && !effectiveKanjiSet.has(kItem.id)) {
-        effectiveKanjiSet.add(kItem.id);
-        effectiveKanjiIds.push(kItem.id);
+      if (kItem) {
+        if (!effectiveKanjiSet.has(kItem.id) && !priorKanjiIdSet.has(kItem.id)) {
+          effectiveKanjiSet.add(kItem.id);
+          effectiveKanjiIds.push(kItem.id);
+        }
+        continue;
+      }
+
+      // If kanji is not in KANJI_250_DATA, ensure at least one VocabItem teaching that kanji is in Days 1..D
+      const alreadyInTodayVocab = effectiveVocabIds.some((vid) =>
+        VOCAB_BY_ID[vid]?.kanji.includes(ch)
+      );
+      if (!alreadyInTodayVocab) {
+        const vMatch = VOCAB_BY_KANJI_CHAR.get(ch);
+        if (vMatch && !effectiveVocabSet.has(vMatch.id)) {
+          effectiveVocabSet.add(vMatch.id);
+          effectiveVocabIds.push(vMatch.id);
+        }
       }
     }
   };
 
-  // Pick 2 cleanest VocabItem context examples (blankable verbatim & fewest external kanji)
+  // Pick 2 cleanest VocabItem context examples (0 unlisted kanji, blankable verbatim, fewest external kanji)
   const initialKnownKanji = new Set<string>([
+    ...priorKnownKanjiChars,
     ...baseKanjis.map((k) => k.kanji),
     ...baseVocabs.flatMap((v) => extractKanjiChars(v.kanji)),
   ]);
@@ -468,12 +583,16 @@ function buildDailyScheduleArtifacts(params: {
       const term = isKanaOnlyDay ? cleanPrimaryTerm(v.reading) : cleanPrimaryTerm(v.kanji);
       const sentence = isKanaOnlyDay ? v.exampleReading : v.exampleJp;
       const canBlank = term.length >= 2 && sentence.includes(term);
+      const unlistedCount = isKanaOnlyDay
+        ? 0
+        : extractKanjiChars(v.exampleJp).filter((c) => !ALL_SYLLABUS_KANJI.has(c)).length;
       const unknownCount = isKanaOnlyDay
         ? 0
         : extractKanjiChars(v.exampleJp).filter((c) => !initialKnownKanji.has(c)).length;
-      return { v, term, sentence, canBlank, unknownCount };
+      return { v, term, sentence, canBlank, unlistedCount, unknownCount };
     })
     .sort((a, b) => {
+      if (a.unlistedCount !== b.unlistedCount) return a.unlistedCount - b.unlistedCount;
       if (a.canBlank !== b.canBlank) return a.canBlank ? -1 : 1;
       return a.unknownCount - b.unknownCount;
     });
@@ -484,15 +603,23 @@ function buildDailyScheduleArtifacts(params: {
     for (const item of chosenContextItems) {
       registerKanjiFromText(item.v.exampleJp);
     }
-    for (const { ex } of chosenGrammarExercises) {
-      registerKanjiFromText(`${ex.promptBefore}${ex.promptAfter}${ex.options.join(' ')}`);
+    // Ensure ALL grammar examples & exercises for today's grammar patterns have their vocab/kanji taught on Days 1..D
+    for (const g of dayGrammars) {
+      for (const ex of g.examples) {
+        registerKanjiFromText(ex.jp);
+      }
+      for (const ex of g.exercises) {
+        registerKanjiFromText(`${ex.promptBefore}${ex.promptAfter}${ex.options.join(' ')}`);
+      }
     }
+    registerKanjiFromText(listenEx.jp);
   }
 
   const finalVocabs = effectiveVocabIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
   const finalKanjis = effectiveKanjiIds.map((id) => KANJI_BY_ID[id]).filter(Boolean);
 
   const finalKnownKanji = new Set<string>([
+    ...priorKnownKanjiChars,
     ...finalKanjis.map((k) => k.kanji),
     ...finalVocabs.flatMap((v) => extractKanjiChars(v.kanji)),
   ]);
@@ -715,7 +842,7 @@ function buildDailyScheduleArtifacts(params: {
       section: 'Script & Vocabulary',
       questionType: 'kanji-reading',
       promptInstruction: 'Pilih arti yang tepat untuk kanji harian berikut.',
-      stemJp: `漢字（かんじ）「${kj1.kanji}」の いみは どれですか。`,
+      stemJp: `かんじ「${kj1.kanji}」の いみは どれですか。`,
       stemReading: `Onyomi: ${kj1.onyomi} · Kunyomi: ${kj1.kunyomi}`,
       options: kjo1.options,
       correctIndex: kjo1.correctIndex,
@@ -910,9 +1037,7 @@ function buildDailyScheduleArtifacts(params: {
     questionType: 'listening-qa',
     promptInstruction:
       'Putar audio kalimat berikut (dibuat dari tata bahasa & kosakata materi hari ini), lalu pilih arti yang tepat.',
-    stemJp: isKanaOnlyDay
-      ? 'おんせいを きいて、ただしい いみを えらんで ください。'
-      : '音声（おんせい）を きいて、ただしい いみを えらんで ください。',
+    stemJp: 'おんせいを きいて、ただしい いみを えらんで ください。',
     audioDialogue: [
       {
         speaker: 'A',
@@ -1037,9 +1162,9 @@ const PLAN_20_META: Plan20Meta[] = [
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
     title: 'Hari 10 — Evaluasi Tengah: Tryout JFT 2 (Standar CBT A2)',
-    focusSummary: 'Menuntaskan simulasi standar CBT A2 dan membandingkan kenaikan skor dari Tryout 1.',
+    focusSummary: 'Menuntaskan simulasi standar CBT A2, pola penjelasan 〜んです, dan membandingkan kenaikan skor dari Tryout 1.',
     minutes: 85,
-    grammarIds: ['g_07'],
+    grammarIds: ['g_07', 'g_34'],
     stage: 'mid',
     tryoutId: 'tryout-jft-2',
     extraTasks: ['Kerjakan Tryout JFT 2 dalam mode timer 60 menit', 'Tinjau seluruh soal Choukai yang salah'],
@@ -1055,19 +1180,19 @@ const PLAN_20_META: Plan20Meta[] = [
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
-    title: 'Hari 12 — Transportasi, Transit & Rencana (〜つもり・〜てみる)',
-    focusSummary: 'Kosakata kereta, halte, balai kota serta pola mencoba (〜てみる) dan rencana (〜つもりです).',
+    title: 'Hari 12 — Transportasi, Transit & Rencana (〜つもり・〜予定)',
+    focusSummary: 'Kosakata kereta, halte, balai kota serta pola mencoba (〜てみる) dan rencana/jadwal (〜つもりです・〜予定です).',
     minutes: 75,
-    grammarIds: ['g_10', 'g_11'],
+    grammarIds: ['g_10', 'g_11', 'g_31'],
     stage: 'mid',
     extraTasks: ['Hafalkan istilah stasiun (改札・乗り換え・特急)', 'Latih 10 contoh soal terhubung termasuk pengumuman kereta & bus'],
   },
   {
     phase: 'Fase 2 · Kehidupan & Layanan A2',
     title: 'Hari 13 — Simulasi Prosedur Kerja: Tryout JFT 3 (50 Soal)',
-    focusSummary: 'Menguji pemahaman prosedur imigrasi, bank, pos, inspeksi pabrik, dan negosiasi jadwal kerja.',
+    focusSummary: 'Menguji pemahaman prosedur imigrasi, bank, pos, keadaan hasil persiapan (〜てあります), dan jadwal kerja.',
     minutes: 85,
-    grammarIds: ['g_12'],
+    grammarIds: ['g_12', 'g_35'],
     stage: 'mid',
     tryoutId: 'tryout-jft-3',
     extraTasks: ['Kerjakan Tryout JFT 3 (50 soal / 60 menit)', 'Fokus perbaikan pada bagian Dokkai yang memakan waktu'],
@@ -1076,47 +1201,47 @@ const PLAN_20_META: Plan20Meta[] = [
   // Fase 3: Dunia Kerja, Layanan Publik & Final CBT (Hari 14–20)
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
-    title: 'Hari 14 — Perubahan Kondisi & Kontras (〜ようになる・〜のに)',
-    focusSummary: 'Kosakata kerja pabrik/kantor, perubahan kemampuan (〜ようになる), serta kalimat kontras 〜のに / 〜ても.',
+    title: 'Hari 14 — Perubahan Kondisi & Kontras (〜ようになる・〜てきます)',
+    focusSummary: 'Kosakata kerja pabrik/kantor, perubahan kemampuan (〜ようになる・〜てきます), serta kalimat kontras 〜のに / 〜ても.',
     minutes: 75,
-    grammarIds: ['g_13', 'g_26'],
+    grammarIds: ['g_13', 'g_26', 'g_32'],
     stage: 'late',
     extraTasks: ['Latih 10-Item Drill di Grammar Studio', 'Baca keras-keras contoh kalimat cerita kerja Dokkai'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
-    title: 'Hari 15 — Memberi/Menerima Bantuan (〜てあげる・もらう・くれる)',
-    focusSummary: 'Menguasai arah tindakan antar rekan/atasan dengan tepat dan menyimak berita/prakiraan cuaca (〜そうです).',
+    title: 'Hari 15 — Bantuan & Batas Wajar (〜てあげる・〜すぎる)',
+    focusSummary: 'Menguasai arah bantuan (〜てあげる/もらう/くれる), ungkapan berlebihan (〜すぎる), serta perbandingan & pendapat.',
     minutes: 75,
-    grammarIds: ['g_27', 'g_28', 'g_29'],
+    grammarIds: ['g_27', 'g_28', 'g_29', 'g_36'],
     stage: 'late',
     extraTasks: ['Tuntaskan seluruh sisa Kanji A2 dengan Kanji SRS', 'Kerjakan 10 contoh soal terhubung dialog kerja & berita'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
-    title: 'Hari 16 — Layanan Publik & Komunitas: Tryout JFT 4 (50 Soal)',
-    focusSummary: 'Simulasi keempat fokus pada klinik, balai warga, slip kurir (不在連絡票), dan pengumuman gedung.',
+    title: 'Hari 16 — Layanan Publik & Dugaan: Tryout JFT 4 (50 Soal)',
+    focusSummary: 'Simulasi keempat fokus pada klinik, balai warga, kabar/kemungkinan (〜そうです・〜かもしれません), dan konfirmasi 〜かどうか.',
     minutes: 85,
-    grammarIds: ['g_30'],
+    grammarIds: ['g_30', 'g_33', 'g_37'],
     stage: 'late',
     tryoutId: 'tryout-jft-4',
     extraTasks: ['Kerjakan Tryout JFT 4 secara penuh', 'Review hasil tiap seksi (target tiap seksi ≥ 75%)'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
-    title: 'Hari 17 — Pengulangan Kotoba & Kanji A2 Final (SM-2 Queue)',
-    focusSummary: 'Menuntaskan kotoba A2 terakhir (target kumulatif 680 kata) dan mengulang kartu yang masih berstatus Learning.',
+    title: 'Hari 17 — Pengulangan Kotoba, Syarat 〜なら/〜ば & Pasif A2',
+    focusSummary: 'Menuntaskan kotoba A2 terakhir (target kumulatif 730 kata), bentuk syarat 〜なら/〜ば, dan kalimat pasif pengumuman.',
     minutes: 70,
-    grammarIds: ['g_14', 'g_29'],
+    grammarIds: ['g_14', 'g_38', 'g_39'],
     stage: 'late',
-    extraTasks: ['Habiskan antrean Review Due kotoba & kanji hari ini', 'Kerjakan 10 contoh soal terhubung rambu & label makanan'],
+    extraTasks: ['Habiskan antrean Review Due kotoba & kanji hari ini', 'Kerjakan 10 contoh soal terhubung rambu & pengumuman pasif'],
   },
   {
     phase: 'Fase 3 · Kerja A2 & Simulasi Final',
-    title: 'Hari 18 — Pengulangan Bunpo, Pendapat & Dugaan (〜と思います)',
-    focusSummary: 'Memantapkan 30 pola tata bahasa, cara menyatakan pendapat/dugaan sopan (〜でしょうか), dan kecepatan membaca Dokkai.',
+    title: 'Hari 18 — Pemantapan 40 Bunpo & Keigo Layanan (お〜ください)',
+    focusSummary: 'Memantapkan 40 pola tata bahasa JFT A2, keigo ringan layanan publik/kerja (お〜ください・ご〜ください), dan kecepatan Dokkai.',
     minutes: 70,
-    grammarIds: ['g_28', 'g_30'],
+    grammarIds: ['g_28', 'g_30', 'g_40'],
     stage: 'late',
     extraTasks: ['Uji 10 soal Grammar Drill secara acak', 'Latih 10 contoh soal terhubung termasuk Choukai batas putar audio 2x'],
   },
@@ -1125,7 +1250,7 @@ const PLAN_20_META: Plan20Meta[] = [
     title: 'Hari 19 — Simulasi Akhir Gabungan: Tryout JFT 5 (Target ≥ 200)',
     focusSummary: 'Gladi bersih terakhir dengan Tryout JFT 5 berdurasi 60 menit penuh untuk membuktikan kesiapan lulus skor ≥ 200/250.',
     minutes: 85,
-    grammarIds: ['g_05', 'g_14'],
+    grammarIds: ['g_05', 'g_14', 'g_40'],
     stage: 'late',
     tryoutId: 'tryout-jft-5',
     extraTasks: ['Kerjakan Tryout JFT 5 tanpa melihat kamus/furigana', 'Pastikan skor tembus ≥ 200/250'],
@@ -1141,48 +1266,72 @@ const PLAN_20_META: Plan20Meta[] = [
   },
 ];
 
-export const SCHEDULE_20_DAYS: ScheduleDay[] = PLAN_20_META.map((meta, idx) => {
-  // Distribute all 680 vocab across days 1..18; days 19..20 use high-value review slice
-  const baseVocabIds =
-    idx < 18
-      ? chunkIds(VOCAB_ORDERED, idx, 18)
-      : VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
+export const SCHEDULE_20_DAYS: ScheduleDay[] = (() => {
+  const priorVocabSet = new Set<string>();
+  const priorKanjiIdSet = new Set<string>();
+  const priorKnownKanjiChars = new Set<string>();
 
-  // Distribute all 250 kanji across days 1..18; days 19..20 focus on key A2 review kanji
-  const baseKanjiIds =
-    idx < 18
-      ? chunkIds(KANJI_ORDERED, idx, 18)
-      : KANJI_ORDERED.slice(-20).map((k) => k.id);
+  return PLAN_20_META.map((meta, idx) => {
+    // Distribute all 730 vocab across days 1..18 (excluding items already pulled early); days 19..20 use high-value review slice
+    const baseVocabIds =
+      idx < 18
+        ? chunkIds(VOCAB_ORDERED, idx, 18).filter((id) => !priorVocabSet.has(id))
+        : VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
 
-  const dayId = `20d-${idx + 1}`;
-  const built = buildDailyScheduleArtifacts({
-    dayId,
-    dayIndex: idx,
-    baseVocabIds,
-    baseKanjiIds,
-    grammarIds: meta.grammarIds,
+    // Distribute all 250 kanji across days 1..18 (excluding items already pulled early); days 19..20 focus on key A2 review kanji
+    const baseKanjiIds =
+      idx < 18
+        ? chunkIds(KANJI_ORDERED, idx, 18).filter((id) => !priorKanjiIdSet.has(id))
+        : KANJI_ORDERED.slice(-20).map((k) => k.id);
+
+    const dayId = `20d-${idx + 1}`;
+    const built = buildDailyScheduleArtifacts({
+      dayId,
+      dayIndex: idx,
+      baseVocabIds,
+      baseKanjiIds,
+      grammarIds: meta.grammarIds,
+      priorVocabSet,
+      priorKanjiIdSet,
+      priorKnownKanjiChars,
+    });
+
+    for (const vid of built.vocabIds) {
+      priorVocabSet.add(vid);
+      const vItem = VOCAB_BY_ID[vid];
+      if (vItem) {
+        for (const ch of extractKanjiChars(vItem.kanji)) {
+          priorKnownKanjiChars.add(ch);
+        }
+      }
+    }
+    for (const kid of built.kanjiIds) {
+      priorKanjiIdSet.add(kid);
+      const kItem = KANJI_BY_ID[kid];
+      if (kItem) priorKnownKanjiChars.add(kItem.kanji);
+    }
+
+    return {
+      id: dayId,
+      track: '20d' as const,
+      dayNumber: idx + 1,
+      phase: meta.phase,
+      title: meta.title,
+      focusSummary: meta.focusSummary,
+      estimatedMinutes: meta.minutes,
+      vocabIds: built.vocabIds,
+      kanjiIds: built.kanjiIds,
+      grammarIds: meta.grammarIds,
+      sampleQuestionIds: built.sampleQuestionIds,
+      recommendedTryoutId: meta.tryoutId,
+      checklistTasks: [
+        `Pelajari & review ${built.vocabIds.length} kotoba hari ini (SRS / Quiz)`,
+        `Tinjau ${built.kanjiIds.length} kanji & ${meta.grammarIds.length} pola tata bahasa`,
+        ...meta.extraTasks,
+      ],
+    };
   });
-
-  return {
-    id: dayId,
-    track: '20d',
-    dayNumber: idx + 1,
-    phase: meta.phase,
-    title: meta.title,
-    focusSummary: meta.focusSummary,
-    estimatedMinutes: meta.minutes,
-    vocabIds: built.vocabIds,
-    kanjiIds: built.kanjiIds,
-    grammarIds: meta.grammarIds,
-    sampleQuestionIds: built.sampleQuestionIds,
-    recommendedTryoutId: meta.tryoutId,
-    checklistTasks: [
-      `Pelajari & review ${built.vocabIds.length} kotoba hari ini (SRS / Quiz)`,
-      `Tinjau ${built.kanjiIds.length} kanji & ${meta.grammarIds.length} pola tata bahasa`,
-      ...meta.extraTasks,
-    ],
-  };
-});
+})();
 
 // ============================================================================
 // TRACK 2: JALUR 30 HARI (BELUM BISA HIRAGANA & KATAKANA)
@@ -1369,10 +1518,10 @@ const PLAN_30_META: Plan30Meta[] = [
   },
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
-    title: 'Hari 18 — Kesehatan, Klinik & Saran (〜たほうがいい・〜とき)',
-    focusSummary: 'Kosakata gejala sakit, apotek, klinik, dan cara memberi saran serta menjelaskan kondisi.',
+    title: 'Hari 18 — Kesehatan, Klinik & Alasan (〜たほうがいい・〜んです)',
+    focusSummary: 'Kosakata gejala sakit, apotek, klinik, memberi saran, dan menjelaskan keluhan/alasan (〜んです).',
     minutes: 70,
-    grammarIds: ['g_08', 'g_25'],
+    grammarIds: ['g_08', 'g_25', 'g_34'],
     stage: 'mid',
     extraTasks: ['Dengarkan audio kotoba Health & Safety', 'Kerjakan 10 contoh soal terhubung dialog klinik & aturan obat'],
   },
@@ -1388,9 +1537,9 @@ const PLAN_30_META: Plan30Meta[] = [
   {
     phase: 'Fase 2 · Fondasi A1 ke A2',
     title: 'Hari 20 — Simulasi Kedua: Tryout JFT 2 (Standar CBT A2)',
-    focusSummary: 'Uji kemajuan di hari ke-20 dengan Tryout JFT 2 (target kenaikan skor +25 poin dibanding Tryout 1).',
+    focusSummary: 'Uji kemajuan di hari ke-20 dengan Tryout JFT 2 dan pola keadaan hasil persiapan (〜てあります).',
     minutes: 85,
-    grammarIds: ['g_10'],
+    grammarIds: ['g_10', 'g_35'],
     stage: 'mid',
     tryoutId: 'tryout-jft-2',
     extraTasks: ['Selesaikan Tryout JFT 2 mode timer 60 menit', 'Evaluasi peningkatan di bagian Moji/Goi & Kaiwa'],
@@ -1399,72 +1548,72 @@ const PLAN_30_META: Plan30Meta[] = [
   // Fase 3: Penguasaan A2 Kerja, Choukai/Dokkai & Tryout 3–5 (Hari 21–30)
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 21 — Kehidupan Apartemen & Mencoba Hal Baru (〜てみる)',
-    focusSummary: 'Kosakata lingkungan tinggal, pemilahan sampah, perbaikan kerusakan, serta pola 〜てみる & 〜つもり.',
+    title: 'Hari 21 — Kehidupan Apartemen & Rencana (〜てみる・〜つもり・〜予定)',
+    focusSummary: 'Kosakata lingkungan tinggal, pemilahan sampah, perbaikan kerusakan, serta pola 〜てみる & 〜つもり/〜予定です.',
     minutes: 70,
-    grammarIds: ['g_10', 'g_11'],
+    grammarIds: ['g_10', 'g_11', 'g_31'],
     stage: 'late',
     extraTasks: ['Baca contoh memo aturan apartemen', 'Kerjakan 10 contoh soal terhubung Daily Life'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 22 — Transportasi, Stasiun & Kebiasaan Baru (〜ようになる)',
-    focusSummary: 'Kosakata transit kereta, bus, dan menggambarkan perubahan kebiasaan/kemampuan.',
+    title: 'Hari 22 — Transportasi & Perubahan (〜ようになる・〜てきます)',
+    focusSummary: 'Kosakata transit kereta, bus, dan menggambarkan perubahan kebiasaan/kemampuan (〜ようになる・〜てきます).',
     minutes: 70,
-    grammarIds: ['g_12', 'g_13'],
+    grammarIds: ['g_12', 'g_13', 'g_32'],
     stage: 'late',
     extraTasks: ['Pelajari kanji Transportasi & Arah', 'Kerjakan 10 contoh soal terhubung petunjuk jalan & stasiun'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 23 — Dunia Kerja A2 & Memberi/Menerima (〜てあげる・もらう・くれる)',
-    focusSummary: 'Kosakata shift, lembur, laporan kerja serta penggunaan tepat 〜てあげる/もらう/くれる dengan atasan/rekan.',
+    title: 'Hari 23 — Dunia Kerja A2, Bantuan & Batas Wajar (〜すぎる)',
+    focusSummary: 'Kosakata shift, lembur, laporan kerja, penggunaan 〜てあげる/もらう/くれる, dan ungkapan berlebihan (〜すぎる).',
     minutes: 75,
-    grammarIds: ['g_27', 'g_28'],
+    grammarIds: ['g_27', 'g_28', 'g_36'],
     stage: 'late',
     extraTasks: ['Drill kotoba kategori Workplace', 'Latih 10 soal Grammar Studio khusus A2'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 24 — Simulasi Ketiga: Tryout JFT 3 (Kerja & Prosedur)',
-    focusSummary: 'Menguji kosakata prosedur resmi (bank, pos, imigrasi) dan kerja lapangan pada Tryout JFT 3.',
+    title: 'Hari 24 — Simulasi Ketiga: Tryout JFT 3 (Kerja & Dugaan)',
+    focusSummary: 'Menguji kosakata prosedur resmi, kerja lapangan, kemungkinan (〜かもしれません), dan konfirmasi 〜かどうか.',
     minutes: 85,
-    grammarIds: ['g_29'],
+    grammarIds: ['g_29', 'g_33', 'g_37'],
     stage: 'late',
     tryoutId: 'tryout-jft-3',
     extraTasks: ['Kerjakan Tryout JFT 3 (50 soal / 60 menit)', 'Fokus mempercepat bacaan Dokkai'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 25 — Prakiraan, Berita & Kontras (〜そうです・〜のに・〜ても)',
-    focusSummary: 'Menyelesaikan pola A2 terakhir tentang kabar angin (〜そうです), tampilan, dan kalimat pertentangan.',
+    title: 'Hari 25 — Prakiraan, Berita & Syarat Lanjutan (〜そうです・〜なら/〜ば)',
+    focusSummary: 'Menuntaskan seluruh 730 kotoba & 250 kanji serta menguasai kabar angin (〜そうです) dan syarat 〜なら/〜ば.',
     minutes: 75,
-    grammarIds: ['g_29', 'g_30', 'g_26'],
+    grammarIds: ['g_29', 'g_30', 'g_38'],
     stage: 'late',
-    extraTasks: ['Tuntaskan sisa kotoba hingga lengkap 680 kata', 'Tuntaskan seluruh 250 kanji'],
+    extraTasks: ['Tuntaskan sisa kotoba hingga lengkap 730 kata', 'Tuntaskan seluruh 250 kanji'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 26 — Fokus Choukai (Mendengarkan) & Pengumuman Publik',
-    focusSummary: 'Melatih pendengaran audio dialog cepat 2x putar: pengumuman toko, kereta, dan instruksi mandor.',
-    minutes: 65,
-    grammarIds: ['g_14'],
+    title: 'Hari 26 — Choukai, Pasif & Keigo Layanan (〜られます・お〜ください)',
+    focusSummary: 'Melatih pendengaran pengumuman toko, stasiun, kalimat pasif (〜(ら)れます), dan keigo ringan (お〜ください・ご〜ください).',
+    minutes: 70,
+    grammarIds: ['g_14', 'g_39', 'g_40'],
     stage: 'late',
-    extraTasks: ['Kerjakan 10 contoh soal terhubung termasuk audio Choukai tanpa lihat transkrip dulu', 'Catat kata kunci jebakan listening (waktu & perubahan)'],
+    extraTasks: ['Kerjakan 10 contoh soal terhubung termasuk audio Choukai batas 2x putar', 'Catat kata kunci pengumuman pasif & keigo layanan'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
     title: 'Hari 27 — Simulasi Keempat: Tryout JFT 4 (Layanan Publik)',
-    focusSummary: 'Menguji kesiapan menghadapi bacaan memo, jadwal klinik, slip paket, dan percakapan layanan publik.',
+    focusSummary: 'Menguji kesiapan menghadapi bacaan memo, jadwal klinik, slip paket, keigo layanan, dan percakapan publik.',
     minutes: 85,
-    grammarIds: ['g_27'],
+    grammarIds: ['g_27', 'g_40'],
     stage: 'late',
     tryoutId: 'tryout-jft-4',
     extraTasks: ['Kerjakan Tryout JFT 4 secara penuh', 'Targetkan skor ≥ 190–200/250'],
   },
   {
     phase: 'Fase 3 · Penguasaan A2 & Final CBT',
-    title: 'Hari 28 — Review SM-2 Menyeluruh (Kotoba, Kanji & Bunpo)',
+    title: 'Hari 28 — Review SM-2 Menyeluruh (730 Kotoba, 250 Kanji & 40 Bunpo)',
     focusSummary: 'Membersihkan seluruh antrean kartu Review Due agar retensi berada di puncak sebelum Tryout terakhir.',
     minutes: 70,
     grammarIds: ['g_04', 'g_09', 'g_30'],
@@ -1476,7 +1625,7 @@ const PLAN_30_META: Plan30Meta[] = [
     title: 'Hari 29 — Simulasi Akhir: Tryout JFT 5 (Target Lulus ≥ 200)',
     focusSummary: 'Ujian gladi bersih terakhir dengan Tryout JFT 5 (Gabungan A1–A2) dalam kondisi CBT penuh 60 menit.',
     minutes: 85,
-    grammarIds: ['g_05', 'g_28'],
+    grammarIds: ['g_05', 'g_28', 'g_39'],
     stage: 'late',
     tryoutId: 'tryout-jft-5',
     extraTasks: ['Kerjakan Tryout JFT 5 tanpa jeda dan tanpa melihat bantuan', 'Verifikasi kelulusan di skor ≥ 200/250'],
@@ -1492,60 +1641,87 @@ const PLAN_30_META: Plan30Meta[] = [
   },
 ];
 
-// Days 1..7 cover 15 foundational A1 words/day (105 words); Days 8..28 distribute remaining 575 words across 21 buckets -> total 680/680!
+// Days 1..7 cover 15 foundational A1 words/day (105 words); Days 8..28 distribute remaining words across 21 buckets -> total 730/730!
 // Days 8..28 distribute all 250 kanji across 21 buckets -> total 250/250!
-export const SCHEDULE_30_DAYS: ScheduleDay[] = PLAN_30_META.map((meta, idx) => {
+export const SCHEDULE_30_DAYS: ScheduleDay[] = (() => {
   const earlyVocabSlice = VOCAB_ORDERED.slice(0, 105);
   const mainVocabSlice = VOCAB_ORDERED.slice(105);
 
-  let baseVocabIds: string[] = [];
-  if (idx < 7) {
-    baseVocabIds = chunkIds(earlyVocabSlice, idx, 7);
-  } else if (idx < 28) {
-    baseVocabIds = chunkIds(mainVocabSlice, idx - 7, 21);
-  } else {
-    baseVocabIds = VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
-  }
+  const priorVocabSet = new Set<string>();
+  const priorKanjiIdSet = new Set<string>();
+  // Only start tracking taught Kanji characters once Kanji lessons begin (Day 8+)
+  const priorKnownKanjiChars = new Set<string>();
 
-  let baseKanjiIds: string[] = [];
-  if (idx >= 7 && idx < 28) {
-    baseKanjiIds = chunkIds(KANJI_ORDERED, idx - 7, 21);
-  } else if (idx >= 28) {
-    baseKanjiIds = KANJI_ORDERED.slice(-20).map((k) => k.id);
-  }
+  return PLAN_30_META.map((meta, idx) => {
+    let baseVocabIds: string[] = [];
+    if (idx < 7) {
+      baseVocabIds = chunkIds(earlyVocabSlice, idx, 7);
+    } else if (idx < 28) {
+      baseVocabIds = chunkIds(mainVocabSlice, idx - 7, 21).filter((id) => !priorVocabSet.has(id));
+    } else {
+      baseVocabIds = VOCAB_ORDERED.slice(0, 20).map((v) => v.id);
+    }
 
-  const dayId = `30d-${idx + 1}`;
-  const built = buildDailyScheduleArtifacts({
-    dayId,
-    dayIndex: idx + 100,
-    baseVocabIds,
-    baseKanjiIds,
-    grammarIds: meta.grammarIds,
-    kanaTarget: meta.kanaTarget,
+    let baseKanjiIds: string[] = [];
+    if (idx >= 7 && idx < 28) {
+      baseKanjiIds = chunkIds(KANJI_ORDERED, idx - 7, 21).filter((id) => !priorKanjiIdSet.has(id));
+    } else if (idx >= 28) {
+      baseKanjiIds = KANJI_ORDERED.slice(-20).map((k) => k.id);
+    }
+
+    const dayId = `30d-${idx + 1}`;
+    const built = buildDailyScheduleArtifacts({
+      dayId,
+      dayIndex: idx + 100,
+      baseVocabIds,
+      baseKanjiIds,
+      grammarIds: meta.grammarIds,
+      kanaTarget: meta.kanaTarget,
+      priorVocabSet,
+      priorKanjiIdSet,
+      priorKnownKanjiChars,
+    });
+
+    for (const vid of built.vocabIds) {
+      priorVocabSet.add(vid);
+      if (idx >= 7) {
+        const vItem = VOCAB_BY_ID[vid];
+        if (vItem) {
+          for (const ch of extractKanjiChars(vItem.kanji)) {
+            priorKnownKanjiChars.add(ch);
+          }
+        }
+      }
+    }
+    for (const kid of built.kanjiIds) {
+      priorKanjiIdSet.add(kid);
+      const kItem = KANJI_BY_ID[kid];
+      if (kItem) priorKnownKanjiChars.add(kItem.kanji);
+    }
+
+    return {
+      id: dayId,
+      track: '30d' as const,
+      dayNumber: idx + 1,
+      phase: meta.phase,
+      title: meta.title,
+      focusSummary: meta.focusSummary,
+      estimatedMinutes: meta.minutes,
+      kanaTarget: meta.kanaTarget,
+      vocabIds: built.vocabIds,
+      kanjiIds: built.kanjiIds,
+      grammarIds: meta.grammarIds,
+      sampleQuestionIds: built.sampleQuestionIds,
+      recommendedTryoutId: meta.tryoutId,
+      checklistTasks: [
+        ...(meta.kanaTarget ? [`Latih ${meta.kanaTarget.label}`] : []),
+        `Pelajari ${built.vocabIds.length} kotoba terhubung hari ini`,
+        ...(built.kanjiIds.length > 0 ? [`Pelajari ${built.kanjiIds.length} kanji dasar`] : []),
+        ...meta.extraTasks,
+      ],
+    };
   });
-
-  return {
-    id: dayId,
-    track: '30d',
-    dayNumber: idx + 1,
-    phase: meta.phase,
-    title: meta.title,
-    focusSummary: meta.focusSummary,
-    estimatedMinutes: meta.minutes,
-    kanaTarget: meta.kanaTarget,
-    vocabIds: built.vocabIds,
-    kanjiIds: built.kanjiIds,
-    grammarIds: meta.grammarIds,
-    sampleQuestionIds: built.sampleQuestionIds,
-    recommendedTryoutId: meta.tryoutId,
-    checklistTasks: [
-      ...(meta.kanaTarget ? [`Latih ${meta.kanaTarget.label}`] : []),
-      `Pelajari ${built.vocabIds.length} kotoba terhubung hari ini`,
-      ...(built.kanjiIds.length > 0 ? [`Pelajari ${built.kanjiIds.length} kanji dasar`] : []),
-      ...meta.extraTasks,
-    ],
-  };
-});
+})();
 
 export const SCHEDULE_TRACKS: Record<
   ScheduleTrackId,
@@ -1563,7 +1739,7 @@ export const SCHEDULE_TRACKS: Record<
     label: 'Jalur 20 Hari',
     subtitle: 'Sudah Bisa Hiragana & Katakana',
     audience: 'Cocok jika kamu sudah lancar membaca dan membedakan seluruh huruf Hiragana & Katakana.',
-    dailyPace: '65–85 menit/hari · Langsung masuk A1–A2, 250 kanji, 30 pola bunpo & 5 Tryout',
+    dailyPace: '65–85 menit/hari · Langsung masuk A1–A2, 730 kotoba, 250 kanji, 40 pola bunpo & 5 Tryout',
     days: SCHEDULE_20_DAYS,
   },
   '30d': {
@@ -1571,7 +1747,7 @@ export const SCHEDULE_TRACKS: Record<
     label: 'Jalur 30 Hari',
     subtitle: 'Belum Bisa Hiragana & Katakana',
     audience: 'Cocok untuk pemula dari nol: Hari 1–10 khusus menguasai Hiragana & Katakana bertahap sebelum ke A1–A2.',
-    dailyPace: '45–80 menit/hari · Hari 1–10 Kana + Kotoba ringan, Hari 11–30 A1–A2 & 5 Tryout',
+    dailyPace: '45–85 menit/hari · Hari 1–10 Kana + Kotoba ringan, Hari 11–30 A1–A2 (40 pola bunpo) & 5 Tryout',
     days: SCHEDULE_30_DAYS,
   },
 };

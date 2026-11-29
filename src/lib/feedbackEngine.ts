@@ -66,13 +66,15 @@ export function generateSessionRecord(input: BuildFeedbackInput): SessionRecord 
   if (lang === 'en') {
     if (isTryout && scaledScore !== undefined) {
       if (scaledScore >= 220) {
-        feedbackSummary = `Strong JFT-Basic A2 readiness (${scaledScore}/250). Your comprehension across workplace and daily contexts exceeds the 200-point passing threshold.`;
+        feedbackSummary = `Strong JFT-Basic A2.2 readiness (${scaledScore}/250 · CEFR A2.2). Your comprehension across workplace and daily contexts well exceeds the 200-point SSW passing threshold.`;
       } else if (scaledScore >= 200) {
-        feedbackSummary = `Passing performance (${scaledScore}/250). You cleared the 200-point benchmark, with room to sharpen speed and accuracy in your weaker sections.`;
-      } else if (scaledScore >= 165) {
-        feedbackSummary = `Approaching passing level (${scaledScore}/250). Focus on the sections below 75% to bridge the remaining ${200 - scaledScore} points before exam day.`;
+        feedbackSummary = `Passing performance (${scaledScore}/250 · CEFR A2.2). You cleared the 200-point official passing benchmark, with room to sharpen speed and accuracy in your weaker sections.`;
+      } else if (scaledScore >= 175) {
+        feedbackSummary = `Approaching passing level (${scaledScore}/250 · CEFR A2.1). Focus on the sections below 75% to bridge the remaining ${200 - scaledScore} points to reach A2.2 (200+).`;
+      } else if (scaledScore >= 145) {
+        feedbackSummary = `Basic level (${scaledScore}/250 · CEFR A1). Strengthen A2 vocabulary, kanji, and listening drills daily to move from A1 into A2.2 (200+).`;
       } else {
-        feedbackSummary = `Foundation building stage (${scaledScore}/250). Consistent daily spaced-repetition vocabulary and grammar drills will rapidly lift your baseline.`;
+        feedbackSummary = `Foundation building stage (${scaledScore}/250 · Below A1). Consistent daily spaced-repetition vocabulary and grammar drills will rapidly lift your baseline.`;
       }
     } else {
       if (accuracyPct >= 85) {
@@ -107,13 +109,15 @@ export function generateSessionRecord(input: BuildFeedbackInput): SessionRecord 
   } else {
     if (isTryout && scaledScore !== undefined) {
       if (scaledScore >= 220) {
-        feedbackSummary = `Kesiapan JFT-Basic A2 sangat kuat (${scaledScore}/250). Pemahaman Anda di konteks kerja dan kehidupan sehari-hari melampaui batas lulus 200 poin.`;
+        feedbackSummary = `Kesiapan JFT-Basic sangat kuat (${scaledScore}/250 · Level CEFR A2.2). Pemahaman Anda di konteks kerja dan kehidupan sehari-hari melampaui batas lulus 200 poin SSW/Tokutei Ginou.`;
       } else if (scaledScore >= 200) {
-        feedbackSummary = `Memenuhi batas lulus (${scaledScore}/250). Anda telah melewati ambang 200 poin, dan masih bisa mempertajam kecepatan serta akurasi pada bagian yang lebih lemah.`;
-      } else if (scaledScore >= 165) {
-        feedbackSummary = `Mendekati batas lulus (${scaledScore}/250). Fokuslah pada bagian di bawah 75% untuk menutup selisih ${200 - scaledScore} poin sebelum hari ujian.`;
+        feedbackSummary = `Lulus batas resmi (${scaledScore}/250 · Level CEFR A2.2). Anda telah melewati ambang 200 poin, dan masih bisa mempertajam kecepatan serta akurasi pada bagian yang lebih lemah.`;
+      } else if (scaledScore >= 175) {
+        feedbackSummary = `Mendekati batas lulus (${scaledScore}/250 · Level CEFR A2.1). Fokuslah pada bagian di bawah 75% untuk menutup selisih ${200 - scaledScore} poin menuju A2.2 (200+).`;
+      } else if (scaledScore >= 145) {
+        feedbackSummary = `Tahap dasar (${scaledScore}/250 · Level CEFR A1). Tingkatkan penguasaan kotoba A2, kanji, dan latihan Choukai harian agar naik ke A2.2 (200+).`;
       } else {
-        feedbackSummary = `Tahap penguatan dasar (${scaledScore}/250). Latihan kosakata SM-2 dan tata bahasa secara rutin setiap hari akan cepat mengangkat skor dasar Anda.`;
+        feedbackSummary = `Tahap penguatan awal (${scaledScore}/250 · Di bawah A1). Latihan kosakata SM-2 dan tata bahasa secara rutin setiap hari akan cepat mengangkat skor dasar Anda.`;
       }
     } else {
       if (accuracyPct >= 85) {

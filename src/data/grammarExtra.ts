@@ -18,9 +18,9 @@ export const GRAMMAR_EXTRA: GrammarItem[] = [
         scenario: 'Memberi petunjuk arah'
       },
       {
-        jp: '事務所の中に田中さんがいますか。',
-        reading: 'じむしょの なかに たなかさんが いますか。',
-        en: 'Apakah Pak Tanaka ada di dalam kantor?',
+        jp: '事務所の中にマリアさんがいますか。',
+        reading: 'じむしょの なかに マリアさんが いますか。',
+        en: 'Apakah Maria ada di dalam kantor?',
         scenario: 'Pengecekan di tempat kerja'
       }
     ],
@@ -183,10 +183,10 @@ export const GRAMMAR_EXTRA: GrammarItem[] = [
       {
         id: 'ge_18b',
         grammarId: 'g_18',
-        promptBefore: '田中さんの電話番号を',
+        promptBefore: 'マリアさんの電話番号を',
         promptAfter: 'か。— いいえ、知りません。',
-        promptReading: 'たなかさんの でんわばんごうを [ ___ ] か。— いいえ、しりません。',
-        promptEn: 'Apakah Anda tahu nomor telepon Pak Tanaka? — Tidak, saya tidak tahu.',
+        promptReading: 'マリアさんの でんわばんごうを [ ___ ] か。— いいえ、しりません。',
+        promptEn: 'Apakah Anda tahu nomor telepon Maria? — Tidak, saya tidak tahu.',
         options: ['知っています', '知ります', '知りました', '知っていました'],
         correctIndex: 0,
         explanation: 'Menanyakan "Apakah tahu?" memakai 知っていますか (sedangkan jawaban negatif memakai 知りません).'
@@ -766,6 +766,486 @@ export const GRAMMAR_EXTRA: GrammarItem[] = [
         options: ['重そう', '重いそう', '重くそう', '重かったそう'],
         correctIndex: 0,
         explanation: '〜そう untuk penampakan menempel pada akar kata sifat (buang い dari 重い -> 重そう).'
+      }
+    ]
+  },
+  {
+    id: 'g_31',
+    pattern: '〜つもりです / 〜予定です',
+    title: 'Menyatakan Niat & Jadwal Rencana (Berencana / Dijadwalkan)',
+    category: 'Time & Sequence',
+    level: 'A2',
+    formation: 'KK bentuk kamus / bentuk-ない + つもりです・予定です (atau KB + の予定です)',
+    explanation: '〜つもりです mengungkapkan niat pribadi yang sudah mantap ("Saya berniat / berencana..."). 〜予定です menjelaskan jadwal atau agenda resmi yang sudah ditetapkan ("Dijadwalkan akan...").',
+    contextNote: 'Untuk agenda kerja, perjalanan kereta, atau rencana liburan resmi, 〜予定です terdengar lebih objektif dan sering muncul di memo kantor.',
+    examples: [
+      {
+        jp: '来月、京都へ旅行に行くつもりです。',
+        reading: 'らいげつ、きょうとへ りょこうに いく つもりです。',
+        en: 'Bulan depan saya berniat pergi berwisata ke Kyoto.',
+        scenario: 'Membicarakan rencana pribadi'
+      },
+      {
+        jp: '会議は午後二時から始まる予定です。',
+        reading: 'かいぎは ごご にじから はじまる よていです。',
+        en: 'Rapat dijadwalkan mulai dari pukul 2 siang.',
+        scenario: 'Jadwal kerja kantor'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_31a',
+        grammarId: 'g_31',
+        promptBefore: '休みの日は家でゆっくり',
+        promptAfter: 'つもりです。',
+        promptReading: 'やすみの ひは いえで ゆっくり [ ___ ] つもりです。',
+        promptEn: 'Pada hari libur saya berniat beristirahat santai di rumah.',
+        options: ['休む', '休んで', '休み', '休んだ'],
+        correctIndex: 0,
+        explanation: '〜つもりです menempel pada Kata Kerja bentuk kamus (休むつもりです).'
+      },
+      {
+        id: 'ge_31b',
+        grammarId: 'g_31',
+        promptBefore: '新しい社員は来週の月曜日に',
+        promptAfter: '予定です。',
+        promptReading: 'あたらしい しゃいんは らいしゅうの げつようびに [ ___ ] よていです。',
+        promptEn: 'Karyawan baru dijadwalkan datang pada hari Senin minggu depan.',
+        options: ['来る', '来て', '来ます', '来た'],
+        correctIndex: 0,
+        explanation: '〜予定です memakai Kata Kerja bentuk kamus (来る予定です).'
+      }
+    ]
+  },
+  {
+    id: 'g_32',
+    pattern: '〜ようになります / 〜てきます',
+    title: 'Perubahan Kemampuan, Kebiasaan & Tren Kondisi',
+    category: 'Experience & Ability',
+    level: 'A2',
+    formation: 'KK bentuk kamus / bentuk potensial + ようになります / KK bentuk-て + きます',
+    explanation: '〜ようになります menggambarkan perubahan kemampuan atau kebiasaan dari "tidak bisa/tidak melakukan" menjadi "bisa/terbiasa melakukan". 〜てきます menggambarkan perubahan atau perkembangan bertahap hingga saat ini ("mulai menjadi...").',
+    contextNote: 'Sangat sering muncul saat bercerita tentang kehidupan di Jepang: "Sekarang jadi bisa membaca kanji" -> 漢字が読めるようになりました.',
+    examples: [
+      {
+        jp: '毎日練習して、漢字が読めるようになりました。',
+        reading: 'まいにち れんしゅうして、かんじが よめるように なりました。',
+        en: 'Karena berlatih setiap hari, saya jadi bisa membaca kanji.',
+        scenario: 'Perkembangan belajar'
+      },
+      {
+        jp: '最近、日本語が少しずつ分かってきました。',
+        reading: 'さいきん、にほんごが すこしずつ わかって きました。',
+        en: 'Akhir-akhir ini saya mulai memahami bahasa Jepang sedikit demi sedikit.',
+        scenario: 'Percakapan dengan rekan kerja'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_32a',
+        grammarId: 'g_32',
+        promptBefore: '日本に来てから、自分で料理を',
+        promptAfter: 'なりました。',
+        promptReading: 'にほんに きてから、じぶんで りょうりを [ ___ ] なりました。',
+        promptEn: 'Sejak datang ke Jepang, saya menjadi terbiasa memasak sendiri.',
+        options: ['作るように', '作ってように', '作りように', '作ったように'],
+        correctIndex: 0,
+        explanation: 'Perubahan kebiasaan memakai KK bentuk kamus + ようになりました (作るようになりました).'
+      },
+      {
+        id: 'ge_32b',
+        grammarId: 'g_32',
+        promptBefore: '午後から急に',
+        promptAfter: 'きましたね。',
+        promptReading: 'ごごから きゅうに [ ___ ] きましたね。',
+        promptEn: 'Mulai siang hari mendadak jadi terasa dingin, ya.',
+        options: ['寒くなって', '寒いになって', '寒くになって', '寒くなる'],
+        correctIndex: 0,
+        explanation: 'KS-い berubah menjadi 〜く + なって + きました (寒くなってきました).'
+      }
+    ]
+  },
+  {
+    id: 'g_33',
+    pattern: '〜かもしれません',
+    title: 'Kemungkinan & Dugaan Tidak Pasti ("Mungkin / Barangkali")',
+    category: 'Comparison & Nuance',
+    level: 'A2',
+    formation: 'Bentuk biasa (KB / KS-な tanpa だ) + かもしれません',
+    explanation: 'Menyatakan perkiraan atau kemungkinan sekitar 50% ("mungkin saja..."). Sangat berguna saat memperkirakan cuaca, keterlambatan kereta, atau kondisi barang.',
+    contextNote: 'Perhatian khusus JFT: Kata Benda dan KS-な TIDAK memakai だ sebelum かもしれません (例: 明日は雨かもしれません, bukan 雨だかもしれません).',
+    examples: [
+      {
+        jp: '電車が遅れているので、会議に遅れるかもしれません。',
+        reading: 'でんしゃが おくれているので、かいぎに おくれるかもしれません。',
+        en: 'Karena kereta terlambat, saya mungkin akan terlambat rapat.',
+        scenario: 'Melapor ke kantor'
+      },
+      {
+        jp: 'この機械は故障しているかもしれません。',
+        reading: 'この きかいは こしょうしているかもしれません。',
+        en: 'Mesin ini mungkin sedang mengalami kerusakan.',
+        scenario: 'Pengecekan alat kerja'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_33a',
+        grammarId: 'g_33',
+        promptBefore: '空が暗いので、午後は',
+        promptAfter: 'かもしれません。',
+        promptReading: 'そらが くらいので、ごごは [ ___ ] かもしれません。',
+        promptEn: 'Karena langit gelap, sore nanti mungkin hujan.',
+        options: ['雨', '雨だ', '雨な', '雨で'],
+        correctIndex: 0,
+        explanation: 'Kata benda langsung menempel ke かもしれません tanpa だ atau な (雨かもしれません).'
+      },
+      {
+        id: 'ge_33b',
+        grammarId: 'g_33',
+        promptBefore: '道が混んでいるから、少し時間が',
+        promptAfter: '。',
+        promptReading: 'みちが こんでいるから、すこし じかんが [ ___ ]。',
+        promptEn: 'Karena jalannya macet, mungkin akan memakan sedikit waktu.',
+        options: ['かかるかもしれません', 'かかりますかもしれません', 'かかってかもしれません', 'かかるだかもしれません'],
+        correctIndex: 0,
+        explanation: 'Gunakan bentuk biasa sebelum かもしれません (かかるかもしれません).'
+      }
+    ]
+  },
+  {
+    id: 'g_34',
+    pattern: '〜んです / 〜のです',
+    title: 'Menjelaskan Alasan, Situasi & Bertanya Lebih Dalam',
+    category: 'Reasons & Conditions',
+    level: 'A2',
+    formation: 'Bentuk biasa + んです (KB / KS-な memakai な + んです)',
+    explanation: 'Dipakai saat menjelaskan latar belakang atau alasan ("Soalnya...", "Jadi begini...") atau ketika penanya ingin meminta penjelasan atas keadaan yang terlihat ("Kenapa / Bagaimana keadaannya?").',
+    contextNote: 'Sangat sering muncul di bagian Kaiwa JFT-Basic! Misalnya saat ditanya "どうしたんですか" (Ada apa?), jawab dengan "頭が痛いんです" (Soalnya kepala saya sakit).',
+    examples: [
+      {
+        jp: 'すみません、明日は病院へ行くので休みたいんです。',
+        reading: 'すみません、あしたは びょういんへ いくので やすみたいんです。',
+        en: 'Permisi, besok saya mau izin libur soalnya mau pergi ke rumah sakit.',
+        scenario: 'Meminta izin ke atasan'
+      },
+      {
+        jp: 'どうしたんですか。顔色が悪いですよ。',
+        reading: 'どうしたんですか。かおいろが わるいですよ。',
+        en: 'Ada apa? Wajahmu terlihat pucat, lho.',
+        scenario: 'Menanyakan kondisi teman'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_34a',
+        grammarId: 'g_34',
+        promptBefore: 'どうしたんですか。— ちょっとおなかが',
+        promptAfter: '。',
+        promptReading: 'どうしたんですか。— ちょっと おなかが [ ___ ]。',
+        promptEn: 'Ada apa? — Soalnya perut saya agak sakit.',
+        options: ['痛いんです', '痛いなのです', '痛いですんです', '痛だんです'],
+        correctIndex: 0,
+        explanation: 'KS-い langsung diikuti んです tanpa な atau です di tengah (痛いんです).'
+      },
+      {
+        id: 'ge_34b',
+        grammarId: 'g_34',
+        promptBefore: 'すみません、日本語があまり',
+        promptAfter: '。もう少しゆっくり話してください。',
+        promptReading: 'すみません、にほんごが あまり [ ___ ]。もうすこし ゆっくり はなして ください。',
+        promptEn: 'Maaf, soalnya saya tidak begitu mengerti bahasa Jepang. Tolong bicara sedikit lebih pelan.',
+        options: ['わからないんです', 'わからなかったです', 'わからなです', 'わからないなのです'],
+        correctIndex: 0,
+        explanation: 'Menjelaskan alasan dengan bentuk negatif memakai bentuk biasa-ない + んです (わからないんです).'
+      }
+    ]
+  },
+  {
+    id: 'g_35',
+    pattern: '〜てあります',
+    title: 'Keadaan Hasil Tindakan yang Sudah Disiapkan',
+    category: 'Time & Sequence',
+    level: 'A2',
+    formation: 'Kata Kerja transitif bentuk-て + あります (Objek ditandai が)',
+    explanation: 'Menunjukkan bahwa seseorang sudah melakukan tindakan dan hasilnya masih terlihat hingga sekarang ("Sudah tertulis", "Sudah diletakkan", "Sudah disiapkan").',
+    contextNote: 'Bedakan dengan 〜ています: pada 〜てあります, fokusnya adalah keadaan benda yang sengaja disiapkan seseorang (壁に予定表が貼ってあります = Jadwal sudah tertempel di dinding).',
+    examples: [
+      {
+        jp: '入り口の壁に注意の紙が貼ってあります。',
+        reading: 'いりぐちの かべに ちゅういの かみが はって あります。',
+        en: 'Di dinding pintu masuk sudah tertempel kertas peringatan.',
+        scenario: 'Membaca pengumuman gedung'
+      },
+      {
+        jp: '鍵は事務所の机の上に置いてあります。',
+        reading: 'かぎは じむしょの つくえの うえに おいて あります。',
+        en: 'Kuncinya sudah diletakkan di atas meja kantor.',
+        scenario: 'Instruksi lokasi barang'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_35a',
+        grammarId: 'g_35',
+        promptBefore: 'ホワイトボードに今日の予定が',
+        promptAfter: '。',
+        promptReading: 'ホワイトボードに きょうの よていが [ ___ ]。',
+        promptEn: 'Di papan tulis sudah tertulis jadwal hari ini.',
+        options: ['書いてあります', '書いています', '書きます', '書きました'],
+        correctIndex: 0,
+        explanation: 'Keadaan tulisan yang sudah dibuat dan masih ada di papan memakai 〜てあります (書いてあります).'
+      },
+      {
+        id: 'ge_35b',
+        grammarId: 'g_35',
+        promptBefore: '明日の会議の書類はもう',
+        promptAfter: '。',
+        promptReading: 'あしたの かいぎの しょるいは もう [ ___ ]。',
+        promptEn: 'Dokumen rapat besok sudah disiapkan sebelumnya.',
+        options: ['準備してあります', '準備します', '準備したいです', '準備してください'],
+        correctIndex: 0,
+        explanation: 'Persiapan yang sudah selesai dan siap dipakai memakai 〜てあります.'
+      }
+    ]
+  },
+  {
+    id: 'g_36',
+    pattern: '〜すぎる',
+    title: 'Terlalu / Berlebihan (Terlalu Mahal, Terlalu Banyak Makan)',
+    category: 'Comparison & Nuance',
+    level: 'A2',
+    formation: 'KK akar-ます / Akar KS-い / Akar KS-な + すぎる (〜すぎます)',
+    explanation: 'Menunjukkan bahwa suatu keadaan atau tindakan melewati batas wajar ("terlalu...", "kebanyakan..."). Umumnya berkonotasi keluhan atau masalah.',
+    contextNote: 'Untuk kata sifat-い buang い (高い -> 高すぎる), kata sifat-な buang な (静か -> 静かすぎる), dan kata kerja pakai bentuk-ます tanpa ます (食べる -> 食べすぎる).',
+    examples: [
+      {
+        jp: '昨日、ご飯を食べすぎておなかが痛くなりました。',
+        reading: 'きのう、ごはんを たべすぎて おなかが いたく なりました。',
+        en: 'Kemarin saya makan terlalu banyak sehingga perut saya menjadi sakit.',
+        scenario: 'Menceritakan kondisi kesehatan'
+      },
+      {
+        jp: 'この荷物は重すぎて、一人では運べません。',
+        reading: 'この にもつは おもすぎて、ひとりでは はこべません。',
+        en: 'Barang ini terlalu berat sehingga tidak bisa diangkut sendirian.',
+        scenario: 'Meminta bantuan di tempat kerja'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_36a',
+        grammarId: 'g_36',
+        promptBefore: 'この部屋は少し',
+        promptAfter: 'と思います。',
+        promptReading: 'この へやは すこし [ ___ ] と おもいます。',
+        promptEn: 'Menurut saya kamar ini agak terlalu sempit.',
+        options: ['狭すぎる', '狭いすぎる', '狭くすぎる', '狭すぎだ'],
+        correctIndex: 0,
+        explanation: 'KS-い 狭い membuang い lalu menempel すぎる (狭すぎる).'
+      },
+      {
+        id: 'ge_36b',
+        grammarId: 'g_36',
+        promptBefore: '昨日は夜遅くまで',
+        promptAfter: '、今朝とても眠いです。',
+        promptReading: 'きのうは よる おそくまで [ ___ ]、けさ とても ねむいです。',
+        promptEn: 'Kemarin karena belajar terlalu larut, pagi ini saya sangat mengantuk.',
+        options: ['勉強しすぎて', '勉強してすぎて', '勉強するすぎて', '勉強したすぎて'],
+        correctIndex: 0,
+        explanation: 'Kata kerja 勉強します membuang ます menjadi 勉強し + すぎて.'
+      }
+    ]
+  },
+  {
+    id: 'g_37',
+    pattern: '〜かどうか',
+    title: 'Menyisipkan Pertanyaan Ya/Tidak ("Apakah ... atau Tidak")',
+    category: 'Comparison & Nuance',
+    level: 'A2',
+    formation: 'Bentuk biasa (KB / KS-な tanpa だ) + かどうか',
+    explanation: 'Mengubah kalimat tanya ya/tidak menjadi anak kalimat untuk verb seperti 確認します (memastikan), 聞きます (bertanya), atau 分かりません (tidak tahu): "Apakah X atau tidak".',
+    contextNote: 'Sangat sering muncul di tempat kerja! Misalnya: "Tolong cek apakah dokumennya sudah benar atau belum" (書類に間違いがないかどうか確認してください).',
+    examples: [
+      {
+        jp: '住所に間違いがないかどうか、確認してください。',
+        reading: 'じゅうしょに まちがいが ないかどうか、かくにんして ください。',
+        en: 'Harap periksa apakah ada kesalahan pada alamat atau tidak.',
+        scenario: 'Pengisian formulir'
+      },
+      {
+        jp: '明日、会社へ行くかどうか、まだ分かりません。',
+        reading: 'あした、かいしゃへ いくかどうか、まだ わかりません。',
+        en: 'Saya belum tahu apakah besok masuk perusahaan atau tidak.',
+        scenario: 'Konfirmasi jadwal shift'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_37a',
+        grammarId: 'g_37',
+        promptBefore: 'この店が日曜日も開いている',
+        promptAfter: '、電話で聞いてみます。',
+        promptReading: 'この みせが にちようびも あいている [ ___ ]、でんわで きいて みます。',
+        promptEn: 'Saya akan coba bertanya lewat telepon apakah toko ini buka juga pada hari Minggu atau tidak.',
+        options: ['かどうか', 'ことが', 'ので', 'ながら'],
+        correctIndex: 0,
+        explanation: 'Menyisipkan pertanyaan ya/tidak ("apakah buka atau tidak") memakai かどうか.'
+      },
+      {
+        id: 'ge_37b',
+        grammarId: 'g_37',
+        promptBefore: '明日のイベントに',
+        promptAfter: '、今日中に連絡してください。',
+        promptReading: 'あしたの イベントに [ ___ ]、きょうじゅうに れんらくして ください。',
+        promptEn: 'Harap kabari hari ini juga apakah Anda ikut acara besok atau tidak.',
+        options: ['参加するかどうか', '参加しますかどうか', '参加してかどうか', '参加するなら'],
+        correctIndex: 0,
+        explanation: 'Gunakan bentuk biasa (参加する) sebelum かどうか.'
+      }
+    ]
+  },
+  {
+    id: 'g_38',
+    pattern: '〜なら / 〜ば',
+    title: 'Syarat Konteks ("Kalau memang X...") & Syarat Umum ("Jika X")',
+    category: 'Reasons & Conditions',
+    level: 'A2',
+    formation: 'Bentuk biasa (KB/KS-な tanpa だ) + なら / KK ubah akhiran -u menjadi -eba (行けば・読めば)',
+    explanation: '〜なら memberi saran atau informasi berdasarkan topik yang baru disebut lawan bicara ("Kalau soal Kyoto, musim gugur bagus"). 〜ば menyatakan syarat umum ("Jika membaca buku panduan, Anda akan mengerti").',
+    contextNote: 'Untuk pola saran sangat populer: 行くなら電車がいいですよ (Kalau mau pergi, naik kereta bagus lho).',
+    examples: [
+      {
+        jp: '安いスーパーなら、駅の北口にありますよ。',
+        reading: 'やすい スーパーなら、えきの きたぐちに ありますよ。',
+        en: 'Kalau mencari supermarket murah, ada di pintu utara stasiun, lho.',
+        scenario: 'Memberi rekomendasi ke teman'
+      },
+      {
+        jp: 'マニュアルを読めば、機械の使い方が分かります。',
+        reading: 'マニュアルを よめば、きかいの つかいかたが わかります。',
+        en: 'Jika membaca buku panduan, Anda akan mengerti cara memakai mesinnya.',
+        scenario: 'Pelatihan kerja'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_38a',
+        grammarId: 'g_38',
+        promptBefore: '東京へ',
+        promptAfter: '、新幹線が速くて便利ですよ。',
+        promptReading: 'とうきょうへ [ ___ ]、しんかんせんが はやくて べんりですよ。',
+        promptEn: 'Kalau pergi ke Tokyo, Shinkansen cepat dan praktis, lho.',
+        options: ['行くなら', '行ってなら', '行きますなら', '行くと'],
+        correctIndex: 0,
+        explanation: 'Memberi saran untuk topik tujuan pembicaraan memakai bentuk kamus + なら (行くなら).'
+      },
+      {
+        id: 'ge_38b',
+        grammarId: 'g_38',
+        promptBefore: '何か質問が',
+        promptAfter: '、いつでも相談してください。',
+        promptReading: 'なにか しつもんが [ ___ ]、いつでも そうだんして ください。',
+        promptEn: 'Jika ada pertanyaan apa pun, silakan berkonsultasi kapan saja.',
+        options: ['あれば', 'ありば', 'あるば', 'あってば'],
+        correctIndex: 0,
+        explanation: 'Bentuk syarat 〜ば dari あります (ある) adalah あれば.'
+      }
+    ]
+  },
+  {
+    id: 'g_39',
+    pattern: '〜(ら)れます (Pasif Sederhana)',
+    title: 'Bentuk Pasif untuk Aturan, Pengumuman & Kejadian',
+    category: 'Permission & Rules',
+    level: 'A2',
+    formation: 'Gol. 1 (-u -> -areru) / Gol. 2 (-ru -> -rareru) / する -> される / 来る -> こられる',
+    explanation: 'Dalam JFT-Basic A2, bentuk pasif muncul dalam dua situasi utama: (1) pengumuman/aturan resmi ("Acara diadakan", "Bahasa Jepang digunakan") dan (2) peristiwa yang tidak menyenangkan ("Diinjak kaki", "Kehujanan").',
+    contextNote: 'Bedakan akhiran 〜られます pada Gol. 2 dengan bentuk potensial (bisa): konteks subjek dan partikel に ("oleh siapa") membedakannya.',
+    examples: [
+      {
+        jp: '来月、この公園で大きいおまつりが開かれます。',
+        reading: 'らいげつ、この こうえんで おおきい おまつりが ひらかれます。',
+        en: 'Bulan depan, festival besar akan diadakan di taman ini.',
+        scenario: 'Pengumuman kota'
+      },
+      {
+        jp: '朝、電車の中で後ろの人に足をふまれました。',
+        reading: 'あさ、でんしゃの なかで うしろの ひとに あしを ふまれました。',
+        en: 'Tadi pagi di dalam kereta, kaki saya terinjak oleh orang di belakang.',
+        scenario: 'Cerita pengalaman harian'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_39a',
+        grammarId: 'g_39',
+        promptBefore: 'この部屋は毎日きれいに',
+        promptAfter: '。',
+        promptReading: 'この へやは まいにち きれいに [ ___ ]。',
+        promptEn: 'Ruangan ini dibersihkan dengan rapi setiap hari.',
+        options: ['掃除されています', '掃除します', '掃除できます', '掃除させています'],
+        correctIndex: 0,
+        explanation: 'Bentuk pasif dari 掃除します (Gol. 3) adalah 掃除されます; bentuk keadaan terusannya 掃除されています.'
+      },
+      {
+        id: 'ge_39b',
+        grammarId: 'g_39',
+        promptBefore: '昨日の会議ではいろいろな意見が',
+        promptAfter: '。',
+        promptReading: 'きのうの かいぎでは いろいろな いけんが [ ___ ]。',
+        promptEn: 'Pada rapat kemarin, berbagai pendapat disampaikan.',
+        options: ['話されました', '話しました', '話せました', '話させました'],
+        correctIndex: 0,
+        explanation: 'Pendapat sebagai subjek dikenai tindakan "dibicarakan/disampaikan" -> 話されました.'
+      }
+    ]
+  },
+  {
+    id: 'g_40',
+    pattern: 'お〜ください / ご〜ください / 〜ていただけますか',
+    title: 'Keigo Ringan Layanan Publik, Stasiun & Tempat Kerja',
+    category: 'Requests & Offers',
+    level: 'A2',
+    formation: 'お + Akar-ます KK + ください / ご + Kata Benda Gol.3 + ください / KK bentuk-て + いただけますか',
+    explanation: 'Pola sopan standar yang hampir selalu muncul dalam soal pengumuman stasiun, instruksi klinik/bank, dan percakapan toko di JFT-Basic A2 ("Silakan menunggu", "Silakan gunakan", "Bisakah Anda...?").',
+    contextNote: 'Kata asli Jepang memakai お (お待ちください = mohon tunggu, お読みください = silakan baca), sedangkan kata serapan Cina (Gol. 3) memakai ご (ご注意ください = harap berhati-hati, ご利用ください = silakan gunakan).',
+    examples: [
+      {
+        jp: '階段は危険ですので、ご注意ください。',
+        reading: 'かいだんは きけんですので、ごちゅうい ください。',
+        en: 'Karena tangga berbahaya, harap berhati-hati.',
+        scenario: 'Pengumuman stasiun / gedung'
+      },
+      {
+        jp: 'もう一度ゆっくり説明していただけますか。',
+        reading: 'もう いちど ゆっくり せつめいして いただけますか。',
+        en: 'Bisakah Anda menjelaskannya sekali lagi dengan pelan?',
+        scenario: 'Bertanya sopan di loket / kantor'
+      }
+    ],
+    exercises: [
+      {
+        id: 'ge_40a',
+        grammarId: 'g_40',
+        promptBefore: '案内所で地図を',
+        promptAfter: '。',
+        promptReading: 'あんないじょで ちずを [ ___ ]。',
+        promptEn: 'Silakan ambil peta di pusat informasi (bentuk sopan).',
+        options: ['お取りください', 'ご取りください', '取りおください', '取ってくださいだ'],
+        correctIndex: 0,
+        explanation: '取り (dari 取ります) adalah kata kerja asli Jepang sehingga memakai お〜ください -> お取りください.'
+      },
+      {
+        id: 'ge_40b',
+        grammarId: 'g_40',
+        promptBefore: 'ゴミの分け方について、少し',
+        promptAfter: 'か。',
+        promptReading: 'ゴミの わけかたに ついて、すこし [ ___ ] か。',
+        promptEn: 'Bisakah saya berkonsultasi sebentar mengenai cara memilah sampah?',
+        options: ['相談させていただけません', '相談ください', '相談しまして', 'ご相談します'],
+        correctIndex: 0,
+        explanation: 'Meminta izin dengan sangat sopan untuk melakukan sesuatu (berkonsultasi) memakai 〜させていただけませんか.'
       }
     ]
   }

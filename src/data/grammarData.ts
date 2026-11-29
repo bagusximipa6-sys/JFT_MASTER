@@ -582,9 +582,9 @@ const GRAMMAR_BASE: GrammarItem[] = [
         scenario: 'Meneruskan pesan shift'
       },
       {
-        jp: '鈴木さんは風邪で今日は休むと言っていました。',
-        reading: 'すずきさんは かぜで きょうは やすむと いっていました。',
-        en: 'Pak Suzuki bilang hari ini izin libur karena masuk angin.',
+        jp: 'アリさんは風邪で今日は休むと言っていました。',
+        reading: 'アリさんは かぜで きょうは やすむと いっていました。',
+        en: 'Ali bilang hari ini izin libur karena masuk angin.',
         scenario: 'Apel pagi tim'
       }
     ],
@@ -592,10 +592,10 @@ const GRAMMAR_BASE: GrammarItem[] = [
       {
         id: 'ge_13a',
         grammarId: 'g_13',
-        promptBefore: '佐藤さんは、少し遅れる',
+        promptBefore: 'リナさんは、少し遅れる',
         promptAfter: '。',
-        promptReading: 'さとうさんは、すこし おくれる [ ___ ]。',
-        promptEn: 'Bu Sato mengatakan bahwa ia akan sedikit terlambat.',
+        promptReading: 'リナさんは、すこし おくれる [ ___ ]。',
+        promptEn: 'Rina mengatakan bahwa ia akan sedikit terlambat.',
         options: ['と言っていました', 'と思っています', 'と聞こえました', 'と話しました'],
         correctIndex: 0,
         explanation: 'Melaporkan ucapan orang lain memakai bentuk biasa + と言っていました.'

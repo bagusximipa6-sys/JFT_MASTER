@@ -2,7 +2,7 @@ import { TryoutQuestion } from '../types/study';
 
 export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
   // =========================================================================
-  // BAGIAN 1: KOSAKATA DAN TATA BAHASA (MOJI / GOI / BUNPO) — 15 SOAL
+  // BAGIAN 1: HURUF DAN KOSAKATA (MOJI / GOI) — 13 SOAL
   // =========================================================================
   {
     id: 'jft5_q01',
@@ -13,11 +13,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     highlightTerm: '計画',
     options: [
       { label: '1', jp: 'けいが' },
-      { label: '2', jp: 'けいかく' },
-      { label: '3', jp: 'きかく' },
+      { label: '2', jp: 'きかく' },
+      { label: '3', jp: 'けいかく' },
       { label: '4', jp: 'けいさん' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: '計画 dibaca けいかく yang berarti rencana (kegiatan/proyek).',
     takeaway: 'Bedakan 計画 (けいかく = rencana) dengan 計算 (けいさん = hitungan).'
   },
@@ -30,11 +30,11 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     highlightTerm: '安全',
     options: [
       { label: '1', jp: 'あんしん' },
-      { label: '2', jp: 'ぜんあん' },
-      { label: '3', jp: 'あんぜん' },
+      { label: '2', jp: 'あんぜん' },
+      { label: '3', jp: 'ぜんあん' },
       { label: '4', jp: 'あんてい' },
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation: '安全 dibaca あんぜん yang berarti keselamatan / keamanan fisik.',
     takeaway: '安心 (あんしん) = lega secara perasaan, sedangkan 安全 (あんぜん) = aman secara keselamatan.'
   },
@@ -80,12 +80,12 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     stemJp: '電車の出発時間に（　　　）ので、走って駅へ行きました。',
     stemReading: 'でんしゃの しゅっぱつじかんに（　　　）ので、はしって えきへ いきました。',
     options: [
-      { label: '1', jp: '間に合わない', reading: 'まにあわない', en: 'tidak keburu / terlambat' },
+      { label: '1', jp: '間違えない', reading: 'まちがえない', en: 'tidak salah' },
       { label: '2', jp: '手伝わない', reading: 'てつだわない', en: 'tidak membantu' },
       { label: '3', jp: '片づけない', reading: 'かたづけない', en: 'tidak membereskan' },
-      { label: '4', jp: '間違えない', reading: 'まちがえない', en: 'tidak salah' },
+      { label: '4', jp: '間に合わない', reading: 'まにあわない', en: 'tidak keburu / terlambat' },
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation: '間に合う (まにあう) berarti tepat waktu / keburu; bentuk negatifnya 間に合わない berarti hampir tidak keburu/terlambat.',
     takeaway: 'Pasangan partikel tetap: [waktu/acara] + に + 間に合う.'
   },
@@ -97,12 +97,12 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     stemJp: '今日はシフトの交代があるので、引き継ぎノートを（　　　）確認してください。',
     stemReading: 'きょうは しふとの こうたいが あるので、ひきつぎのーとを（　　　）かくにんして ください。',
     options: [
-      { label: '1', jp: 'だんだん', reading: 'だんだん', en: 'lambat laun' },
-      { label: '2', jp: 'しっかり', reading: 'しっかり', en: 'dengan saksama / teliti' },
+      { label: '1', jp: 'しっかり', reading: 'しっかり', en: 'dengan saksama / teliti' },
+      { label: '2', jp: 'だんだん', reading: 'だんだん', en: 'lambat laun' },
       { label: '3', jp: 'たまに', reading: 'たまに', en: 'sesekali' },
       { label: '4', jp: 'ぜんぜん', reading: 'ぜんぜん', en: 'sama sekali (tidak)' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'しっかり確認する berarti memeriksa dengan sungguh-sungguh / teliti.',
     takeaway: 'Kata keterangan kerja: しっかり (teliti), すぐ (segera), もう一度 (sekali lagi).'
   },
@@ -110,89 +110,56 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     id: 'jft5_q07',
     section: 'Script & Vocabulary',
     questionType: 'context-vocab',
-    promptInstruction: 'Pilih bentuk kata yang paling tepat untuk mengisi bagian (　　　).',
-    stemJp: 'この機械の使い方が（　　　）、いつでも聞いてくださいね。',
-    stemReading: 'この きかいの つかいかたが（　　　）、いつでも きいて くださいね。',
+    promptInstruction: 'Pilih kata yang paling tepat untuk mengisi bagian (　　　).',
+    stemJp: '部屋の中が暗いので、（　　　）をつけてください。',
+    stemReading: 'へやの なかが くらいので、（　　　）を つけて ください。',
     options: [
-      { label: '1', jp: '分からなかったり', en: 'kadang tidak mengerti' },
-      { label: '2', jp: '分からなくても', en: 'meskipun tidak mengerti' },
-      { label: '3', jp: '分からなかったら', en: 'kalau tidak mengerti' },
-      { label: '4', jp: '分からないのに', en: 'padahal tidak mengerti' },
+      { label: '1', jp: '天気', reading: 'てんき', en: 'cuaca' },
+      { label: '2', jp: '電話', reading: 'でんわ', en: 'telepon' },
+      { label: '3', jp: '空気', reading: 'くうき', en: 'udara' },
+      { label: '4', jp: '電気', reading: 'でんき', en: 'lampu / listrik' },
     ],
-    correctIndex: 2,
-    explanation: 'Pola syarat 「〜たら」 (bentuk lampau negatif 分からなかった + ら → 分からなかったら) dipakai untuk menyatakan "jika tidak mengerti cara pakainya, silakan tanya kapan saja".',
-    takeaway: 'Bentuk syarat 「〜たら」 selalu menempel pada kata kerja bentuk た/なかった (lampau).'
+    correctIndex: 3,
+    explanation: '電気をつける (でんきをつける) berarti menyalakan lampu ketika ruangan gelap.',
+    takeaway: 'Pasangan kata kerja peralatan: 電気をつける (menyalakan lampu) ↔ 電気を消す (mematikan lampu).'
   },
   {
     id: 'jft5_q08',
     section: 'Script & Vocabulary',
     questionType: 'context-vocab',
-    promptInstruction: 'Pilih bentuk kata kerja yang paling tepat untuk mengisi bagian (　　　).',
-    stemJp: '先輩が新しい作業のやり方を丁寧に（　　　）。',
-    stemReading: 'せんぱいが あたらしい さぎょうの やりかたを ていねいに（　　　）。',
+    promptInstruction: 'Pilih arti yang paling tepat untuk kata yang diberi tanda 【 】.',
+    stemJp: '出かける前に、持ち物をもう一度【確認】してください。',
+    stemReading: 'でかける まえに、もちものを もういちど（かくにん）して ください。',
+    highlightTerm: '確認',
     options: [
-      { label: '1', jp: '教えてあげました', en: 'mengajari (untuk orang lain)' },
-      { label: '2', jp: '教えてもらいました', en: 'diajari (subjek penerima)' },
-      { label: '3', jp: '教えてくれました', en: 'mengajari saya (subjek pemberi)' },
-      { label: '4', jp: '教えるつもりです', en: 'berencana mengajar' },
+      { label: '1', jp: '新しい物を店で買ってくること', en: 'Membeli barang baru di toko' },
+      { label: '2', jp: 'いらない物を全部捨てること', en: 'Membuang semua barang yang tidak perlu' },
+      { label: '3', jp: '間違っていないかよく見ること', en: 'Memeriksa dengan saksama apakah tidak ada yang salah/tertinggal' },
+      { label: '4', jp: '友達に荷物を貸してあげること', en: 'Meminjamkan barang kepada teman' },
     ],
     correctIndex: 2,
-    explanation: 'Karena subjek kalimat adalah 先輩が (orang lain sebagai pemberi kebaikan kepada pembicara), digunakan 〜てくれました.',
-    takeaway: '「先輩が私に〜てくれた」 vs 「私は先輩に〜てもらった」.'
+    explanation: '確認する (かくにんする) berarti memeriksa ulang atau memastikan sesuatu tidak ada yang salah/tertinggal.',
+    takeaway: '確認 (konfirmasi/pengecekan) adalah salah satu kata terpenting dalam soal kosakata JFT-Basic.'
   },
   {
     id: 'jft5_q09',
     section: 'Script & Vocabulary',
     questionType: 'context-vocab',
-    promptInstruction: 'Pilih partikel yang paling tepat untuk mengisi bagian (　　　).',
-    stemJp: '駅（　　　）会社までバスで15分かかります。',
-    stemReading: 'えき（　　　）かいしゃまで ばすで 15ふん かかります。',
+    promptInstruction: 'Pilih kata kanji yang paling tepat untuk mengisi bagian (　　　).',
+    stemJp: '雨で駅の階段がすべりやすいので、（　　　）に気をつけてください。',
+    stemReading: 'あめで えきの かいだんが すべりやすいので、（　　　）に きを つけて ください。',
     options: [
-      { label: '1', jp: 'まで', en: 'sampai' },
-      { label: '2', jp: 'から', en: 'dari' },
-      { label: '3', jp: 'より', en: 'daripada' },
-      { label: '4', jp: 'を', en: 'melewati' },
+      { label: '1', jp: '天気', en: 'cuaca' },
+      { label: '2', jp: '手紙', en: 'surat' },
+      { label: '3', jp: '建物', en: 'bangunan' },
+      { label: '4', jp: '足元', en: 'pijakan kaki' },
     ],
-    correctIndex: 1,
-    explanation: 'Pasangan 「から〜まで」 menunjukkan titik awal (から) hingga tujuan akhir (まで).',
-    takeaway: '駅「から」会社「まで」 = Dari stasiun sampai kantor.'
+    correctIndex: 3,
+    explanation: '足元 (あしもと) berarti area di sekitar pijakan kaki; papan stasiun sering bertuliskan 「足元注意」.',
+    takeaway: '足元に気をつけて = hati-hati melangkah / perhatikan pijakan Anda.'
   },
   {
     id: 'jft5_q10',
-    section: 'Script & Vocabulary',
-    questionType: 'context-vocab',
-    promptInstruction: 'Pilih ungkapan tata bahasa yang paling tepat untuk mengisi bagian (　　　).',
-    stemJp: '日本の冬は寒い（　　　）、雪の景色はとてもきれいです。',
-    stemReading: 'にほんの ふゆは さむい（　　　）、ゆきの けしきは とても きれいです。',
-    options: [
-      { label: '1', jp: 'のに', en: 'padahal' },
-      { label: '2', jp: 'から', en: 'karena' },
-      { label: '3', jp: 'て', en: 'lalu' },
-      { label: '4', jp: 'けど', en: 'tetapi / namun' },
-    ],
-    correctIndex: 3,
-    explanation: '「寒いけど、…」 menghubungkan dua sisi berbeda secara alami (dingin, tapi pemandangannya indah). 「のに」 lebih ke nada kecewa/heran yang tidak cocok dengan kalimat pujian positif ini.',
-    takeaway: '「〜けど / 〜が」 dipakai untuk kontras netral atau pengantar kalimat.'
-  },
-  {
-    id: 'jft5_q11',
-    section: 'Script & Vocabulary',
-    questionType: 'context-vocab',
-    promptInstruction: 'Pilih kata yang paling tepat untuk mengisi bagian (　　　).',
-    stemJp: 'さっき外を見たら、空が暗くて今にも雨が（　　　）でした。',
-    stemReading: 'さっき そとを みたら、そらが くらくて いまにも あめが（　　　）でした。',
-    options: [
-      { label: '1', jp: '降るそう', en: '(bentuk salah)' },
-      { label: '2', jp: '降りそう', en: 'kelihatannya akan segera turun' },
-      { label: '3', jp: '降ったそう', en: 'kabarnya turun' },
-      { label: '4', jp: '降らないそう', en: 'kabarnya tidak turun' },
-    ],
-    correctIndex: 1,
-    explanation: '「今にも〜そうです」 menggunakan stem kata kerja (降ります → 降りそう) untuk menyatakan sesuatu terlihat hampir terjadi.',
-    takeaway: 'Bedakan: 「降りそう」(terlihat akan hujan) vs 「降るそうです」(katanya akan hujan).'
-  },
-  {
-    id: 'jft5_q12',
     section: 'Script & Vocabulary',
     questionType: 'sign-notice',
     promptInstruction: 'Anda melihat papan bertuliskan 「作業中」 di depan pintu gudang. Apa artinya?',
@@ -203,17 +170,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       lines: ['ただいま倉庫内で作業を行っております。']
     },
     options: [
-      { label: '1', jp: '今、中で掃除や仕事をしている。', en: 'Saat ini di dalam sedang dilakukan pekerjaan.' },
-      { label: '2', jp: 'この倉庫はもう使われていない。', en: 'Gudang ini sudah tidak dipakai lagi.' },
+      { label: '1', jp: 'この倉庫はもう使われていない。', en: 'Gudang ini sudah tidak dipakai lagi.' },
+      { label: '2', jp: '今、中で掃除や仕事をしている。', en: 'Saat ini di dalam sedang dilakukan pekerjaan.' },
       { label: '3', jp: '誰でも自由に入って休憩できる。', en: 'Siapa saja boleh bebas masuk beristirahat.' },
       { label: '4', jp: '午前中だけ開いている。', en: 'Hanya buka pada pagi hari.' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: 'Akhiran 「〜中 (ちゅう)」 berarti "sedang berlangsung": 作業中 = sedang bekerja/beroperasi.',
     takeaway: 'Tanda 「〜中」 umum: 清掃中 (sedang dibersihkan), 準備中 (sedang persiapan), 使用中 (sedang dipakai).'
   },
   {
-    id: 'jft5_q13',
+    id: 'jft5_q11',
     section: 'Script & Vocabulary',
     questionType: 'sign-notice',
     promptInstruction: 'Di dinding stasiun tertulis 「駆け込み乗車はおやめください」. Apa maksudnya?',
@@ -224,17 +191,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       lines: ['ドアが閉まる直前に走って乗ると大変危険です。']
     },
     options: [
-      { label: '1', jp: '閉まりそうな電車に走って乗らないでください。', en: 'Jangan berlari memaksa naik ke kereta yang pintunya hampir tertutup.' },
-      { label: '2', jp: '電車の中では静かに寝てください。', en: 'Silakan tidur dengan tenang di dalam kereta.' },
+      { label: '1', jp: '電車の中では静かに寝てください。', en: 'Silakan tidur dengan tenang di dalam kereta.' },
+      { label: '2', jp: '閉まりそうな電車に走って乗らないでください。', en: 'Jangan berlari memaksa naik ke kereta yang pintunya hampir tertutup.' },
       { label: '3', jp: '切符を持たずに電車に乗ってください。', en: 'Silakan naik kereta tanpa membeli tiket.' },
       { label: '4', jp: 'ホームで走って運動してください。', en: 'Silakan berlari berolahraga di peron.' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: '駆け込み乗車 (かけこみじょうしゃ) berarti berlari menerobos masuk kereta saat pintu hampir menutup; おやめください = mohon hentikan / jangan lakukan.',
     takeaway: '「お〜ください」 adalah instruksi sopan di tempat umum.'
   },
   {
-    id: 'jft5_q14',
+    id: 'jft5_q12',
     section: 'Script & Vocabulary',
     questionType: 'sign-notice',
     promptInstruction: 'Di kemasan makanan tertulis 「要冷蔵（10℃以下）」. Bagaimana cara menyimpannya?',
@@ -246,16 +213,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     },
     options: [
       { label: '1', jp: '電子レンジで10分温める。', en: 'Panaskan 10 menit di microwave.' },
-      { label: '2', jp: '冷蔵庫に入れて保存する。', en: 'Simpan di dalam kulkas (suhu 10°C ke bawah).' },
-      { label: '3', jp: '直射日光の当たる場所に置く。', en: 'Letakkan di tempat yang terkena sinar matahari langsung.' },
+      { label: '2', jp: '直射日光の当たる場所に置く。', en: 'Letakkan di tempat yang terkena sinar matahari langsung.' },
+      { label: '3', jp: '冷蔵庫に入れて保存する。', en: 'Simpan di dalam kulkas (suhu 10°C ke bawah).' },
       { label: '4', jp: '冷凍庫でカチカチに凍らせる。', en: 'Bekukan hingga keras di freezer.' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: '要冷蔵 (ようれいぞう) artinya wajib disimpan di kulkas (pendingin); 冷凍 (れいとう) adalah freezer.',
     takeaway: '冷蔵 = kulkas biasa, 冷凍 = freezer, 常温 = suhu ruang.'
   },
   {
-    id: 'jft5_q15',
+    id: 'jft5_q13',
     section: 'Script & Vocabulary',
     questionType: 'sign-notice',
     promptInstruction: 'Di kasir toko tertulis 「レジ袋有料（1枚5円）」. Apa artinya?',
@@ -266,38 +233,55 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       lines: ['マイバッグのご持参にご協力ください。']
     },
     options: [
-      { label: '1', jp: '袋は無料でもらえる。', en: 'Kantong belanja didapat gratis.' },
-      { label: '2', jp: '袋が欲しいときは1枚5円かかる。', en: 'Jika butuh kantong plastik, dikenakan biaya 5 yen per lembar.' },
+      { label: '1', jp: '袋が欲しいときは1枚5円かかる。', en: 'Jika butuh kantong plastik, dikenakan biaya 5 yen per lembar.' },
+      { label: '2', jp: '袋は無料でもらえる。', en: 'Kantong belanja didapat gratis.' },
       { label: '3', jp: '5円以上の買い物をしないと袋を買えない。', en: 'Harus belanja di atas 5 yen agar bisa beli kantong.' },
       { label: '4', jp: 'マイバッグを持ってきてはいけない。', en: 'Tidak boleh membawa tas belanja sendiri.' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: '有料 (ゆうりょう) berarti berbayar, kebalikan dari 無料 (むりょう = gratis).',
     takeaway: 'Hafalkan pasangan biaya: 無料 (gratis) ↔ 有料 (berbayar).'
   },
 
   // =========================================================================
-  // BAGIAN 2: PERCAKAPAN DAN EKSPRESI (KAIWA / HYOGEN) — 12 SOAL
+  // BAGIAN 2: PERCAKAPAN DAN EKSPRESI (KAIWA / HYOGEN) — 13 SOAL
   // =========================================================================
   {
-    id: 'jft5_q16',
+    id: 'jft5_q14',
+    section: 'Conversation & Expression',
+    questionType: 'context-vocab',
+    promptInstruction: 'Pilih bentuk tata bahasa yang paling tepat untuk melengkapi percakapan berikut.',
+    stemJp: '（工場で）\n先輩：「この機械の使い方が（　　　）、いつでも聞いてくださいね。」\nあなた：「はい、ありがとうございます。」',
+    stemReading: 'せんぱい：「この きかいの つかいかたが（　　　）、いつでも きいて くださいね。」',
+    options: [
+      { label: '1', jp: '分からなかったら', en: 'kalau tidak mengerti' },
+      { label: '2', jp: '分からなくても', en: 'meskipun tidak mengerti' },
+      { label: '3', jp: '分からなかったり', en: 'kadang tidak mengerti' },
+      { label: '4', jp: '分からないのに', en: 'padahal tidak mengerti' },
+    ],
+    correctIndex: 0,
+    explanation: 'Pola syarat 「〜たら」 (bentuk lampau negatif 分からなかった + ら → 分からなかったら) dipakai untuk menyatakan "jika tidak mengerti cara pakainya, silakan tanya kapan saja".',
+    takeaway: 'Bentuk syarat 「〜たら」 selalu menempel pada kata kerja bentuk た/なかった (lampau).'
+  },
+  {
+    id: 'jft5_q15',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Pilih balasan yang paling alami untuk percakapan di tempat kerja.',
     stemJp: '同僚：「あ、コピー機の紙がなくなりましたね。私が入れておきましょうか。」\nあなた：「（　　　）」',
     stemReading: 'どうりょう：「あ、こぴーきの かみが なくなりましたね。わたしが いれておきましょうか。」',
     options: [
-      { label: '1', jp: 'すみません、お願いします。助かります。', en: 'Maaf merepotkan, tolong ya. Sangat membantu.' },
+      { label: '1', jp: 'どういたしまして。', en: 'Sama-sama.' },
       { label: '2', jp: 'いいえ、紙はもう買いました。', en: 'Tidak, kertasnya sudah saya beli.' },
       { label: '3', jp: 'はい、私が紙を食べました。', en: 'Ya, saya yang memakan kertasnya.' },
-      { label: '4', jp: 'どういたしまして。', en: 'Sama-sama.' },
+      { label: '4', jp: 'すみません、お願いします。助かります。', en: 'Maaf merepotkan, tolong ya. Sangat membantu.' },
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation: 'Ketika rekan menawarkan bantuan (〜ておきましょうか), respons paling tepat adalah menerima dengan sopan 「すみません、お願いします。助かります。」.',
     takeaway: '「助かります」(tasukarimasu) sangat natural untuk berterima kasih saat ditolong.'
   },
   {
-    id: 'jft5_q17',
+    id: 'jft5_q16',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Anda datang terlambat 10 menit karena kereta tertahan kecelakaan. Apa yang dikatakan ke atasan?',
@@ -313,71 +297,71 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: 'Polanya: おはようございます。申し訳ありません。〜で遅れてしまいました。'
   },
   {
-    id: 'jft5_q18',
+    id: 'jft5_q17',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Rekan kerja terlihat batuk dan pucat. Bagaimana Anda menegurnya dengan perhatian?',
     stemJp: 'あなた：「山本さん、顔色が悪いですね。（　　　）」\n山本：「ありがとう。少し熱があるみたいなんです。」',
     options: [
-      { label: '1', jp: '大丈夫ですか。無理しないでくださいね。', en: 'Anda baik-baik saja? Jangan memaksakan diri ya.' },
-      { label: '2', jp: '元気そうでよかったです。', en: 'Syukurlah Anda terlihat sehat.' },
+      { label: '1', jp: '元気そうでよかったです。', en: 'Syukurlah Anda terlihat sehat.' },
+      { label: '2', jp: '大丈夫ですか。無理しないでくださいね。', en: 'Anda baik-baik saja? Jangan memaksakan diri ya.' },
       { label: '3', jp: '仕事をもっと頑張ってください。', en: 'Tolong bekerja lebih keras lagi.' },
       { label: '4', jp: '病院へ行かないほうがいいですよ。', en: 'Sebaiknya jangan pergi ke rumah sakit.' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: 'Ungkapan standar saat rekan tampak tidak enak badan: 「大丈夫ですか。無理しないでくださいね。」.',
     takeaway: '無理しないでください = Jangan memaksakan diri.'
   },
   {
-    id: 'jft5_q19',
+    id: 'jft5_q18',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Anda ingin meminjam pulpen rekan sebentar karena milik Anda habis tintanya.',
     stemJp: 'あなた：「すみません、今ペンを持っていますか。（　　　）」\n同僚：「ええ、いいですよ。どうぞ。」',
     options: [
-      { label: '1', jp: 'ちょっと貸していただけませんか。', en: 'Bisakah saya pinjam sebentar?' },
+      { label: '1', jp: 'もう返さなくてもいいですか。', en: 'Bolehkah tidak usah dikembalikan?' },
       { label: '2', jp: 'ちょっと借りてあげませんか。', en: 'Maukah Anda meminjam untuk saya?' },
       { label: '3', jp: 'ペンを一つ買ってください。', en: 'Tolong belikan satu pulpen.' },
-      { label: '4', jp: 'もう返さなくてもいいですか。', en: 'Bolehkah tidak usah dikembalikan?' },
+      { label: '4', jp: 'ちょっと貸していただけませんか。', en: 'Bisakah saya pinjam sebentar?' },
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation: 'Meminjam barang = 借りる (kariru), meminjamkan kepada kita = 貸す (kasu). Jadi meminta pinjam adalah 「貸していただけませんか」.',
     takeaway: 'Selalu bedakan arah aksi: 貸してください (tolong pinjamkan) vs 借りてもいいですか (bolehkah saya pinjam).'
   },
   {
-    id: 'jft5_q20',
+    id: 'jft5_q19',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Pilih balasan yang tepat saat menolak ajakan makan malam karena ada janji lain.',
     stemJp: '友達：「今夜、みんなで駅前のラーメン屋に行かない？」\nあなた：「あ、ごめん。（　　　）また今度誘ってね。」',
     options: [
-      { label: '1', jp: '今夜はちょっと用事があって…。', en: 'Malam ini kebetulan saya ada urusan...' },
-      { label: '2', jp: 'ぜひ行きます！ラーメンが大好きです。', en: 'Tentu ikut! Saya suka sekali ramen.' },
+      { label: '1', jp: 'ぜひ行きます！ラーメンが大好きです。', en: 'Tentu ikut! Saya suka sekali ramen.' },
+      { label: '2', jp: '今夜はちょっと用事があって…。', en: 'Malam ini kebetulan saya ada urusan...' },
       { label: '3', jp: 'ラーメンは嫌いだから食べない。', en: 'Karena benci ramen saya tidak makan.' },
       { label: '4', jp: '今夜は何時に集まりますか。', en: 'Malam ini kumpul jam berapa?' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: 'Dalam budaya Jepang, menolak ajakan dilakukan secara halus dengan memberi alasan samar 「ちょっと用事があって…」 sebelum mengajak lain kali.',
     takeaway: 'Menolak halus: 「すみません、その日はちょっと…」「ちょっと用事があって…」.'
   },
   {
-    id: 'jft5_q21',
+    id: 'jft5_q20',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Pilih kalimat yang tepat saat meminta kasir memisahkan struk pembayaran.',
     stemJp: '店員：「全部で1,250円になります。」\nあなた：「すみません、（　　　）」\n店員：「はい、かしこまりました。」',
     options: [
-      { label: '1', jp: 'レシートを別々にしてもらえますか。', en: 'Bisakah struknya dipisah?' },
+      { label: '1', jp: '袋に全部入れてください。', en: 'Tolong masukkan semua ke kantong.' },
       { label: '2', jp: 'お釣りはいりません。', en: 'Kembaliannya tidak usah.' },
-      { label: '3', jp: '袋に全部入れてください。', en: 'Tolong masukkan semua ke kantong.' },
+      { label: '3', jp: 'レシートを別々にしてもらえますか。', en: 'Bisakah struknya dipisah?' },
       { label: '4', jp: 'ここで食べてもいいですか。', en: 'Boleh makan di sini?' },
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation: '別々にする (べつべつにする) artinya memisahkan (pembayaran atau struk).',
     takeaway: 'Di konter/restoran: 一緒 (いっしょ = digabung) vs 別々 (べつべつ = dipisah).'
   },
   {
-    id: 'jft5_q22',
+    id: 'jft5_q21',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Anda belum pernah mencoba makanan Jepang ini dan ingin menanyakan rasanya kepada teman.',
@@ -393,82 +377,82 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: 'Kata tanya kondisi/rasa: どんな〜 (seperti apa).'
   },
   {
-    id: 'jft5_q23',
+    id: 'jft5_q22',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Anda ingin bertanya izin apakah boleh mengambil foto di dalam museum.',
     stemJp: 'あなた：「すみません、（　　　）」\nスタッフ：「申し訳ありません。展示室の中は撮影禁止なんです。」',
     options: [
-      { label: '1', jp: 'ここで写真を撮ってもいいですか。', en: 'Bolehkah mengambil foto di sini?' },
-      { label: '2', jp: 'ここで絵を買ってもいいですか。', en: 'Bolehkah membeli lukisan di sini?' },
+      { label: '1', jp: 'ここで絵を買ってもいいですか。', en: 'Bolehkah membeli lukisan di sini?' },
+      { label: '2', jp: 'ここで写真を撮ってもいいですか。', en: 'Bolehkah mengambil foto di sini?' },
       { label: '3', jp: '何時まで開いていますか。', en: 'Buka sampai jam berapa?' },
       { label: '4', jp: 'トイレはどちらですか。', en: 'Toilet di sebelah mana?' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: 'Staf menolak dengan alasan 「撮影禁止」(dilarang memotret), maka pertanyaan sebelumnya adalah meminta izin memotret 「写真を撮ってもいいですか」.',
     takeaway: '撮影 (さつえい) = pemotretan/perekaman.'
   },
   {
-    id: 'jft5_q24',
+    id: 'jft5_q23',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Seorang tamu menanyakan jalan ke pintu keluar timur (東口), dan Anda ingin menjelaskan arah.',
     stemJp: '通行人：「すみません、駅の東口はどちらですか。」\nあなた：「（　　　）すぐ右側に階段がありますよ。」',
     options: [
-      { label: '1', jp: 'この道をまっすぐ行くと、', en: 'Kalau jalan lurus melewati jalan ini,' },
-      { label: '2', jp: '昨日駅へ行きましたが、', en: 'Kemarin saya pergi ke stasiun,' },
+      { label: '1', jp: '昨日駅へ行きましたが、', en: 'Kemarin saya pergi ke stasiun,' },
+      { label: '2', jp: 'この道をまっすぐ行くと、', en: 'Kalau jalan lurus melewati jalan ini,' },
       { label: '3', jp: '東口には電車が来ないので、', en: 'Karena kereta tidak datang di pintu timur,' },
       { label: '4', jp: '私は電車に乗ったことがないので、', en: 'Karena saya belum pernah naik kereta,' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: 'Pola 「〜と、…」 menjelaskan petunjuk arah otomatis: "Jika jalan lurus lewat jalan ini, langsung di sebelah kanan ada tangga."',
     takeaway: 'Petunjuk arah standar: まっすぐ行く (lurus) + と + 〜が見えます / 〜があります.'
   },
   {
-    id: 'jft5_q25',
+    id: 'jft5_q24',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Atasan memuji laporan yang Anda buat dengan cepat dan rapi.',
     stemJp: '店長：「アンディさん、この間の報告書、すごく分かりやすかったよ。ありがとう。」\nあなた：「（　　　）」',
     options: [
-      { label: '1', jp: 'いいえ、とんでもないです。そう言っていただけて嬉しいです。', en: 'Ah, tidak apa-apa. Saya senang mendengar Bapak berkata begitu.' },
+      { label: '1', jp: 'どういたしまして、もっと払ってください。', en: 'Sama-sama, tolong bayar lebih banyak.' },
       { label: '2', jp: 'はい、私は本当に頭がいいですから。', en: 'Ya, karena saya memang pintar.' },
-      { label: '3', jp: 'どういたしまして、もっと払ってください。', en: 'Sama-sama, tolong bayar lebih banyak.' },
+      { label: '3', jp: 'いいえ、とんでもないです。そう言っていただけて嬉しいです。', en: 'Ah, tidak apa-apa. Saya senang mendengar Bapak berkata begitu.' },
       { label: '4', jp: 'いいえ、全然分かりやすくないです。', en: 'Tidak, sama sekali tidak mudah dipahami.' },
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation: 'Ketika dipuji atasan di Jepang, merendah secara sopan dengan 「いいえ、とんでもないです」 atau mengungkapkan rasa senang adalah respons terbaik.',
     takeaway: '「とんでもないです」 adalah respons rendah hati saat menerima pujian maupun ucapan terima kasih.'
   },
   {
-    id: 'jft5_q26',
+    id: 'jft5_q25',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Saat pulang dari kantor lebih dulu sementara rekan masih bekerja, apa salam yang wajib diucapkan?',
     stemJp: 'あなた：「仕事が終わりましたので、失礼します。（　　　）」\n同僚：「お疲れ様でした。気をつけて。」',
     options: [
-      { label: '1', jp: 'お先に失礼します。', en: 'Saya permisi pulang duluan.' },
+      { label: '1', jp: 'ごちそうさまでした。', en: 'Terima kasih atas makanannya.' },
       { label: '2', jp: 'いってらっしゃい。', en: 'Selamat jalan.' },
       { label: '3', jp: 'ただいま帰りました。', en: 'Saya baru pulang ke rumah.' },
-      { label: '4', jp: 'ごちそうさまでした。', en: 'Terima kasih atas makanannya.' },
+      { label: '4', jp: 'お先に失礼します。', en: 'Saya permisi pulang duluan.' },
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation: 'Salam pulang kerja wajib di Jepang saat orang lain masih tinggal adalah 「お先に失礼します」(Osaki ni shitsurei shimasu).',
     takeaway: 'Yang pulang bilang 「お先に失礼します」; yang tinggal menjawab 「お疲れ様でした」.'
   },
   {
-    id: 'jft5_q27',
+    id: 'jft5_q26',
     section: 'Conversation & Expression',
     questionType: 'dialogue-response',
     promptInstruction: 'Anda salah mengirim berkas lewat email dan segera menelepon rekan untuk meminta maaf.',
     stemJp: 'あなた：「すみません、さっき送ったメールなんですが、（　　　）」\n相手：「あ、本当ですね。じゃあ正しいものをもう一度送ってもらえますか。」',
     options: [
-      { label: '1', jp: '間違えて違うファイルを送ってしまいました。', en: 'Saya tidak sengaja salah mengirim file yang berbeda.' },
+      { label: '1', jp: 'メールはまだ届いていません。', en: 'Emailnya belum sampai.' },
       { label: '2', jp: '正しいファイルを見ないでください。', en: 'Tolong jangan lihat file yang benar.' },
-      { label: '3', jp: 'メールはまだ届いていません。', en: 'Emailnya belum sampai.' },
+      { label: '3', jp: '間違えて違うファイルを送ってしまいました。', en: 'Saya tidak sengaja salah mengirim file yang berbeda.' },
       { label: '4', jp: 'ファイルを送るのを忘れましたか。', en: 'Apakah Anda lupa mengirim file?' },
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation: 'Penggunaan 「間違えて〜てしまいました」 menyatakan kekhilafan dengan jelas sehingga lawan bicara meminta dikirim ulang.',
     takeaway: 'Saat salah kirim, segera akui dengan 「間違えて〜てしまいました」 dan kirim ulang yang benar.'
   },
@@ -477,7 +461,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
   // BAGIAN 3: MENDENGARKAN (CHOUKAI) — 12 SOAL
   // =========================================================================
   {
-    id: 'jft5_q28',
+    id: 'jft5_q27',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan tentang jadwal lembur minggu ini. Hari apa mereka kerja lembur?',
@@ -498,7 +482,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: 'Perhatikan perubahan rencana terakhir setelah kata 「じゃあ」 (kalau begitu).'
   },
   {
-    id: 'jft5_q29',
+    id: 'jft5_q28',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan pengumuman di kereta akibat angin kencang. Apa yang harus dilakukan penumpang menuju Kyoto?',
@@ -509,16 +493,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: 'このまま電車に乗って京都まで行く。', en: 'Tetap duduk di kereta ini sampai Kyoto.' },
-      { label: '2', jp: '山科駅で降りて、地下鉄に乗り換える。', en: 'Turun di Stasiun Yamashina lalu pindah ke subway.' },
+      { label: '2', jp: '風が止むまで3時間ホームで待つ。', en: 'Menunggu di peron 3 jam sampai angin berhenti.' },
       { label: '3', jp: '今すぐ駅の外に出てバスを待つ。', en: 'Keluar stasiun sekarang juga dan tunggu bus.' },
-      { label: '4', jp: '風が止むまで3時間ホームで待つ。', en: 'Menunggu di peron 3 jam sampai angin berhenti.' },
+      { label: '4', jp: '山科駅で降りて、地下鉄に乗り換える。', en: 'Turun di Stasiun Yamashina lalu pindah ke subway.' },
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: 'Kereta berhenti di Stasiun Yamashina dan penumpang menuju Kyoto diminta pindah ke subway (地下鉄にお乗り換えください).',
     takeaway: '乗り換え (のりかえ) = transit/pindah jalur; 運転中止 (うんてんちゅうし) = operasi dihentikan.'
   },
   {
-    id: 'jft5_q30',
+    id: 'jft5_q29',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan dialog di apotek mengenai cara minum obat.',
@@ -539,7 +523,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: 'Istilah minum obat: 食前 (sebelum makan), 食後 (sesudah makan), 就寝前 (sebelum tidur).'
   },
   {
-    id: 'jft5_q31',
+    id: 'jft5_q30',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan dua rekan tentang makan siang hari ini. Mereka jadi makan apa?',
@@ -551,16 +535,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: 'カレーライス', en: 'Nasi kari' },
-      { label: '2', jp: 'お弁当', en: 'Bento' },
-      { label: '3', jp: '温かいうどん', en: 'Udon hangat' },
+      { label: '2', jp: '温かいうどん', en: 'Udon hangat' },
+      { label: '3', jp: 'お弁当', en: 'Bento' },
       { label: '4', jp: 'ラーメン', en: 'Ramen' },
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation: 'Kari ditolak karena kemarin baru ke sana, dan akhirnya keduanya sepakat 「温かいうどんにしましょう」.',
     takeaway: '「〜にしましょう」 menandai keputusan final dalam dialog listening.'
   },
   {
-    id: 'jft5_q32',
+    id: 'jft5_q31',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan pesan suara (留守番電話) dari teman bernama Rina.',
@@ -570,17 +554,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: '1時に駅の改札で待ち合わせでしたが、1時15分ごろになりそうです。ごめんね、先にお店に入っていて。', en: 'Janji kita jam 1 di gerbang tiket stasiun, sepertinya jadi sekitar 1:15. Maaf ya, masuk saja ke kafe duluan.' },
     ],
     options: [
-      { label: '1', jp: '約束の時間を翌日に変えたいから', en: 'Karena ingin mengubah waktu janji ke besok' },
-      { label: '2', jp: '15分ぐらい遅れることを伝えるため', en: 'Untuk memberi tahu bahwa dia terlambat sekitar 15 menit' },
+      { label: '1', jp: '15分ぐらい遅れることを伝えるため', en: 'Untuk memberi tahu bahwa dia terlambat sekitar 15 menit' },
+      { label: '2', jp: '約束の時間を翌日に変えたいから', en: 'Karena ingin mengubah waktu janji ke besok' },
       { label: '3', jp: '駅の場所を忘れたから聞くため', en: 'Untuk bertanya karena lupa lokasi stasiun' },
       { label: '4', jp: '今日の予定をキャンセルするため', en: 'Untuk membatalkan rencana hari ini' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'Rina menelepon untuk memberi tahu keterlambatan sekitar 15 menit (1時15分ごろ) dan menyuruh temannya masuk ke kedai duluan.',
     takeaway: '待ち合わせ (まちあわせ) = janji bertemu di suatu titik.'
   },
   {
-    id: 'jft5_q33',
+    id: 'jft5_q32',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan petugas perpustakaan dengan pengunjung. Berapa buku yang bisa dipinjam hari ini?',
@@ -591,17 +575,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'はい、まだ家にあります。じゃあ今日は全部は無理ですね。', en: 'Ya, masih ada di rumah. Berarti hari ini semua tidak bisa ya.' },
     ],
     options: [
-      { label: '1', jp: '5冊', en: '5 buku' },
-      { label: '2', jp: '3冊（全部借りられる）', en: '3 buku (semua bisa dipinjam)' },
+      { label: '1', jp: '3冊（全部借りられる）', en: '3 buku (semua bisa dipinjam)' },
+      { label: '2', jp: '5冊', en: '5 buku' },
       { label: '3', jp: '2冊', en: '2 buku' },
       { label: '4', jp: '1冊も借りられない', en: 'Tidak bisa pinjam satu pun' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'Batas maksimal adalah 5 buku. Sudah pinjam 2 buku, maka sisa kuota adalah 5 − 2 = 3 buku! Jadi ketiga buku tersebut sebenarnya BISA dipinjam.',
     takeaway: 'Hati-hati jebakan hitung sisa kuota di Choukai! 5 − 2 = 3 buku masih cukup.'
   },
   {
-    id: 'jft5_q34',
+    id: 'jft5_q33',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan instruksi mandor mengenai pengisian formulir pemeriksaan barang.',
@@ -613,16 +597,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: '鉛筆でチェックマークを書く', en: 'Menulis tanda centang dengan pensil', visual: 'opt-check-pencil' },
-      { label: '2', jp: '青いペンで○と×を書く', en: 'Menulis ○ dan × dengan pulpen biru', visual: 'opt-check-blue-ox' },
-      { label: '3', jp: '赤いボールペンで○や×を書く', en: 'Menulis ○ atau × dengan pulpen merah', visual: 'opt-check-red-ox' },
+      { label: '2', jp: '赤いボールペンで○や×を書く', en: 'Menulis ○ atau × dengan pulpen merah', visual: 'opt-check-red-ox' },
+      { label: '3', jp: '青いペンで○と×を書く', en: 'Menulis ○ dan × dengan pulpen biru', visual: 'opt-check-blue-ox' },
       { label: '4', jp: '何も書かなくてよい', en: 'Tidak perlu menulis apa pun', visual: 'opt-check-blank' },
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation: 'Instruksi jelas: masalah tidak ada tulis ○, rusak tulis ×, dan pakai pulpen merah (赤いボールペン).',
     takeaway: 'Di pabrik Jepang, tanda OK hampir selalu lingkaran 「○」 dan NG adalah silang 「×」.'
   },
   {
-    id: 'jft5_q35',
+    id: 'jft5_q34',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan dialog di loket balai kota dan perhatikan denah lantai 1. Ke loket mana perempuan itu pergi sekarang?',
@@ -634,17 +618,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'はい、まず2番ですね。', en: 'Baik, pertama loket 2 ya.' },
     ],
     options: [
-      { label: '1', jp: '5番の窓口', en: 'Loket nomor 5' },
+      { label: '1', jp: '2番の窓口', en: 'Loket nomor 2' },
       { label: '2', jp: '1番の窓口', en: 'Loket nomor 1' },
-      { label: '3', jp: '2番の窓口', en: 'Loket nomor 2' },
+      { label: '3', jp: '5番の窓口', en: 'Loket nomor 5' },
       { label: '4', jp: '3番の窓口', en: 'Loket nomor 3' },
     ],
-    correctIndex: 2,
+    correctIndex: 0,
     explanation: 'Langkah pertama yang akan dilakukan sekarang (これから) adalah menuju loket nomor 2 untuk mengambil dan mengisi kertas.',
     takeaway: 'Perhatikan kata 「これから」(mulai sekarang/pertama) vs 「その後」(setelah itu).'
   },
   {
-    id: 'jft5_q36',
+    id: 'jft5_q35',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan tentang kondisi kamar apartemen.',
@@ -656,16 +640,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: '台所の水が漏れていること', en: 'Air dapur bocor' },
-      { label: '2', jp: 'エアコンから冷たい風が出ないこと', en: 'AC tidak mengeluarkan angin dingin' },
+      { label: '2', jp: '隣の部屋がうるさいこと', en: 'Kamar sebelah berisik' },
       { label: '3', jp: '部屋の鍵をなくしたこと', en: 'Kehilangan kunci kamar' },
-      { label: '4', jp: '隣の部屋がうるさいこと', en: 'Kamar sebelah berisik' },
+      { label: '4', jp: 'エアコンから冷たい風が出ないこと', en: 'AC tidak mengeluarkan angin dingin' },
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: 'Air tidak bermasalah, keluhannya adalah AC tidak mengeluarkan udara dingin saat remote ditekan.',
     takeaway: 'Kosakata keluhan apartemen: 水漏れ (bocor air), 故障 (rusak), 電気がつかない (lampu mati).'
   },
   {
-    id: 'jft5_q37',
+    id: 'jft5_q36',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan pengumuman dan perhatikan denah lantai toko elektronik. Di lantai berapa rice cooker dijual?',
@@ -677,16 +661,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: '1階', en: 'Lantai 1' },
-      { label: '2', jp: '2階', en: 'Lantai 2' },
-      { label: '3', jp: '3階', en: 'Lantai 3' },
+      { label: '2', jp: '3階', en: 'Lantai 3' },
+      { label: '3', jp: '2階', en: 'Lantai 2' },
       { label: '4', jp: '地下1階', en: 'Basement 1' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: 'Peralatan rumah tangga termasuk 炊飯器 (rice cooker) berada di lantai 2 (2階).',
     takeaway: '炊飯器 (すいはんき) = rice cooker; 洗濯機 (せんたくき) = mesin cuci.'
   },
   {
-    id: 'jft5_q38',
+    id: 'jft5_q37',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan dan perhatikan peta halte bus. Bus mana yang menuju rumah sakit?',
@@ -699,15 +683,15 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     options: [
       { label: '1', jp: '10番のバス', en: 'Bus nomor 10' },
       { label: '2', jp: '12番のバス', en: 'Bus nomor 12' },
-      { label: '3', jp: '15番のバス', en: 'Bus nomor 15' },
-      { label: '4', jp: 'どのバスでも行ける', en: 'Bus mana saja bisa sampai' },
+      { label: '3', jp: 'どのバスでも行ける', en: 'Bus mana saja bisa sampai' },
+      { label: '4', jp: '15番のバス', en: 'Bus nomor 15' },
     ],
-    correctIndex: 2,
+    correctIndex: 3,
     explanation: 'Untuk pergi ke rumah sakit (病院へ行くなら) naiklah bus nomor 15 (15番).',
     takeaway: 'Akhiran 「〜行き (ゆき / いき)」 berarti "jurusan/tujuan ke...".'
   },
   {
-    id: 'jft5_q39',
+    id: 'jft5_q38',
     section: 'Listening Comprehension',
     questionType: 'listening-qa',
     promptInstruction: 'Dengarkan percakapan antara dua teman tentang rencana liburan akhir pekan.',
@@ -718,20 +702,20 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     ],
     options: [
       { label: '1', jp: '京都へ旅行に行く', en: 'Pergi berwisata ke Kyoto' },
-      { label: '2', jp: '家で掃除や料理をする', en: 'Membersihkan rumah dan memasak di rumah' },
-      { label: '3', jp: '会社へ行って仕事をする', en: 'Pergi ke kantor untuk bekerja' },
+      { label: '2', jp: '会社へ行って仕事をする', en: 'Pergi ke kantor untuk bekerja' },
+      { label: '3', jp: '家で掃除や料理をする', en: 'Membersihkan rumah dan memasak di rumah' },
       { label: '4', jp: '友達と海で泳ぐ', en: 'Berenang di laut bersama teman' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: 'Kyoto adalah rencana minggu lalu (先週行ったばかり), sementara akhir pekan ini (今度の土日) di rumah bersih-bersih dan memasak.',
     takeaway: 'Bedakan keterangan waktu lampau (先週〜たばかり) dengan rencana mendatang (今度〜ようと思っている).'
   },
 
   // =========================================================================
-  // BAGIAN 4: MEMBACA (DOKKAI) — 11 SOAL
+  // BAGIAN 4: MEMBACA (DOKKAI) — 12 SOAL
   // =========================================================================
   {
-    id: 'jft5_q40',
+    id: 'jft5_q39',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca papan jadwal latihan evakuasi gempa (避難訓練) di pabrik.',
@@ -741,16 +725,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageEn: 'Pemberitahuan Latihan Evakuasi: Jumat 1 Sept 14.00–14.45. Titik kumpul: Parkiran depan pabrik. *Jika turun hujan, harap berkumpul di GOR 2 (Dai-ni Taiikukan). Bawaan: helm, sepatu kerja, handuk.',
     options: [
       { label: '1', jp: '工場の前の駐車場', en: 'Parkiran depan pabrik' },
-      { label: '2', jp: '第2体育館', en: 'GOR ke-2 (Dai-ni Taiikukan)' },
+      { label: '2', jp: '中止になる', en: 'Dibatalkan' },
       { label: '3', jp: '社員食堂', en: 'Kantin karyawan' },
-      { label: '4', jp: '中止になる', en: 'Dibatalkan' },
+      { label: '4', jp: '第2体育館', en: 'GOR ke-2 (Dai-ni Taiikukan)' },
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: 'Pada catatan kondisi hujan (雨が降った場合は), lokasi berkumpul dipindah ke 第2体育館.',
     takeaway: '避難訓練 (ひなんくんれん) = latihan evakuasi bencana, rutin diadakan tiap September di Jepang.'
   },
   {
-    id: 'jft5_q41',
+    id: 'jft5_q40',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca pengumuman kartu anggota (ポイントカード) di supermarket.',
@@ -760,16 +744,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageEn: 'Setiap belanja 200 yen dapat 1 poin. Terkumpul 500 poin bisa dipakai sebagai kupon diskon 500 yen. Tiap tgl 15 dan 25 adalah Hari Poin 2x Lipat! *Rokok dan perangko tidak mendapat poin.',
     options: [
       { label: '1', jp: '商品がすべて半額になる。', en: 'Semua barang diskon setengah harga.' },
-      { label: '2', jp: 'いつもよりポイントが2倍たまる。', en: 'Poin terkumpul 2 kali lipat dari biasanya.' },
+      { label: '2', jp: '200円しか払わなくていい。', en: 'Hanya perlu membayar 200 yen.' },
       { label: '3', jp: 'たばこと切手が無料でもらえる。', en: 'Mendapat rokok dan perangko gratis.' },
-      { label: '4', jp: '200円しか払わなくていい。', en: 'Hanya perlu membayar 200 yen.' },
+      { label: '4', jp: 'いつもよりポイントが2倍たまる。', en: 'Poin terkumpul 2 kali lipat dari biasanya.' },
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: 'Setiap tanggal 15 dan 25 adalah hari poin 2 kali lipat (ポイント2倍デー).',
     takeaway: '対象外 (たいしょうがい) = di luar cakupan promo / tidak termasuk.'
   },
   {
-    id: 'jft5_q42',
+    id: 'jft5_q41',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca pesan catatan (メモ) dari kepala tim di meja kerja.',
@@ -778,17 +762,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageJp: 'お疲れ様です。先ほどA社から電話がありました。\n注文した部品の数が間違っているそうです。\n申し訳ありませんが、すぐA社の山田さんに折り返し電話をしてください。\n電話番号は 03-1234-5678 です。よろしくお願いします。',
     passageEn: 'Untuk Tanaka (dari Suzuki): Tadi ada telepon dari Perusahaan A. Katanya jumlah suku cadang yang dipesan salah. Maaf merepotkan, segera telepon balik Bapak Yamada di Perusahaan A (03-1234-5678).',
     options: [
-      { label: '1', jp: 'すぐA社の山田さんに電話をかける。', en: 'Segera menelepon Bapak Yamada dari Perusahaan A.' },
+      { label: '1', jp: '鈴木さんにメールで電話番を聞く。', en: 'Bertanya nomor telepon ke Suzuki lewat email.' },
       { label: '2', jp: '新しい部品を自分の家へ届ける。', en: 'Mengantar suku cadang baru ke rumahnya sendiri.' },
-      { label: '3', jp: '鈴木さんにメールで電話番を聞く。', en: 'Bertanya nomor telepon ke Suzuki lewat email.' },
+      { label: '3', jp: 'すぐA社の山田さんに電話をかける。', en: 'Segera menelepon Bapak Yamada dari Perusahaan A.' },
       { label: '4', jp: '明日まで何もしないで待つ。', en: 'Menunggu tanpa berbuat apa-apa sampai besok.' },
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation: 'Instruksi memo jelas: segera telepon balik (折り返し電話をしてください) Bapak Yamada di nomor yang tertulis.',
     takeaway: '折り返し電話 (おりかえしでんわ) = menelepon balik.'
   },
   {
-    id: 'jft5_q43',
+    id: 'jft5_q42',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca informasi jam buka kolam renang umum kota.',
@@ -798,16 +782,16 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageEn: 'Jam buka: Sel–Sab 09.00–21.00 / Minggu & Libur Nasional 09.00–17.00. Tutup: Setiap Senin & Akhir-Awal Tahun. Tarif: Dewasa 400 yen. Wajib memakai topi renang.',
     options: [
       { label: '1', jp: 'いいえ、木曜日は休館日なので泳げない。', en: 'Tidak, hari Kamis tutup sehingga tidak bisa berenang.' },
-      { label: '2', jp: 'はい、21時まで開いているので泳げる。', en: 'Ya, buka sampai pukul 21.00 sehingga bisa berenang.' },
-      { label: '3', jp: 'いいえ、17時で閉まるので泳げない。', en: 'Tidak, tutup pukul 17.00 sehingga tidak bisa berenang.' },
+      { label: '2', jp: 'いいえ、17時で閉まるので泳げない。', en: 'Tidak, tutup pukul 17.00 sehingga tidak bisa berenang.' },
+      { label: '3', jp: 'はい、21時まで開いているので泳げる。', en: 'Ya, buka sampai pukul 21.00 sehingga bisa berenang.' },
       { label: '4', jp: 'はい、水泳帽子がなくても泳げる。', en: 'Ya, tanpa topi renang pun boleh berenang.' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: 'Kamis masuk rentang 火曜〜土曜 (buka 9:00–21:00), jadi jam 7 malam (19:00) masih buka dan bisa berenang.',
     takeaway: '休館日 (きゅうかんび) = hari libur gedung/fasilitas; 年末年始 = libur akhir & awal tahun.'
   },
   {
-    id: 'jft5_q44',
+    id: 'jft5_q43',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca pengumuman perubahan jadwal bus antar-jemput karyawan (送迎バス).',
@@ -826,7 +810,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: 'これまで (sejauh ini) vs これから (ke depan/mulai sekarang) sering muncul di memo perubahan.'
   },
   {
-    id: 'jft5_q45',
+    id: 'jft5_q44',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca catatan label obat batuk yang dibeli di apotek.',
@@ -845,7 +829,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: '錠 (じょう) = satuan tablet/pil obat; 眠い (ねむい) = mengantuk.'
   },
   {
-    id: 'jft5_q46',
+    id: 'jft5_q45',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca undangan kursus memasak internasional di balai kota.',
@@ -864,7 +848,7 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     takeaway: '〜込み (〜こみ) = sudah termasuk; 用意する (よういする) = menyiapkan.'
   },
   {
-    id: 'jft5_q47',
+    id: 'jft5_q46',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca email penawaran magang/kursus pelatihan keterampilan kerja.',
@@ -873,17 +857,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageJp: '仕事に役立つエクセルの基本を学びます。\n定員：先着15名（定員になり次第しめきります）\n場所：国際交流センター 2階\n※会場のパソコンは10台まで無料でお貸しできます。自分のノートパソコンを持参できる方はお持ちください。',
     passageEn: 'Kursus PC Gratis (Excel Dasar). Kuota: 15 orang pendaftar pertama. Lokasi: Pusat Pertukaran Internasional Lt. 2. *PC tempat acara bisa dipinjamkan gratis hingga 10 unit. Bagi yang bisa membawa laptop sendiri harap dibawa.',
     options: [
-      { label: '1', jp: '自分のノートパソコンがあれば持っていく。', en: 'Jika punya laptop sendiri, membawanya ke lokasi.' },
+      { label: '1', jp: 'エクセルは使わないで手書きで学ぶ。', en: 'Belajar tulis tangan tanpa memakai Excel.' },
       { label: '2', jp: '会場で全員必ずパソコンを買わされる。', en: 'Semua peserta wajib membeli PC di lokasi.' },
       { label: '3', jp: '15人全員に無料のパソコンをプレゼントする。', en: 'Semua 15 peserta diberi hadiah PC gratis.' },
-      { label: '4', jp: 'エクセルは使わないで手書きで学ぶ。', en: 'Belajar tulis tangan tanpa memakai Excel.' },
+      { label: '4', jp: '自分のノートパソコンがあれば持っていく。', en: 'Jika punya laptop sendiri, membawanya ke lokasi.' },
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation: 'PC pinjaman hanya 10 unit untuk kuota 15 orang, sehingga yang punya laptop diminta membawa sendiri (持参できる方はお持ちください).',
     takeaway: '先着 (せんちゃく) = siapa cepat dia dapat; 定員 (ていいん) = batas kuota peserta.'
   },
   {
-    id: 'jft5_q48',
+    id: 'jft5_q47',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca pengumuman di papan informasi asrama mengenai penggunaan mesin cuci bersama.',
@@ -892,17 +876,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageJp: 'いつも寮をきれいに使っていただきありがとうございます。\n最近、夜遅くに洗濯機を使う音で眠れないという相談がありました。\nみんなが気持ちよく生活できるよう、洗濯機と乾燥機の使用は夜10時までにしてください。\nまた、取り出した洗濯物はすぐに部屋へ持って帰ってください。',
     passageEn: 'Terima kasih selalu menjaga kebersihan asrama. Akhir-akhir ini ada keluhan sulit tidur karena suara mesin cuci larut malam. Agar semua nyaman, gunakan mesin cuci dan pengering maksimal pukul 22.00. Segera bawa kembali cucian ke kamar setelah selesai.',
     options: [
-      { label: '1', jp: '洗濯物を自分の部屋へ持って帰ること。', en: 'Membawa cucian kembali ke kamar sendiri.' },
-      { label: '2', jp: '洗濯機や乾燥機を回すこと。', en: 'Menyalakan mesin cuci atau mesin pengering.' },
+      { label: '1', jp: '洗濯機や乾燥機を回すこと。', en: 'Menyalakan mesin cuci atau mesin pengering.' },
+      { label: '2', jp: '洗濯物を自分の部屋へ持って帰ること。', en: 'Membawa cucian kembali ke kamar sendiri.' },
       { label: '3', jp: '部屋の中で静かに本を読むこと。', en: 'Membaca buku dengan tenang di dalam kamar.' },
       { label: '4', jp: '昼間に洗濯をすること。', en: 'Mencuci pakaian pada siang hari.' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'Penggunaan mesin cuci dan pengering (洗濯機と乾燥機) dibatasi maksimal sampai pukul 22.00 (夜10時まで).',
     takeaway: '〜以降 (いこう) = setelah waktu tersebut (sejak dan seterusnya).'
   },
   {
-    id: 'jft5_q49',
+    id: 'jft5_q48',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca formulir pendaftaran pengiriman barang pindahan/paket.',
@@ -911,17 +895,17 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageJp: '品名：できるだけ具体的に書いてください（例：洋服・本・お菓子）。\n希望時間帯：午前中／14〜16時／16〜18時／18〜20時\n取扱注意マーク：\n・ワレモノ（ガラスや陶器など壊れやすいもの）\n・水濡れ厳禁（濡れてはいけないもの）\n・天地無用（上下逆さまにしてはいけないもの）',
     passageEn: 'Nama barang: tulis spesifik (baju, buku, kue). Jam tiba: pagi / 14-16 / 16-18 / 18-20. Stiker perhatian: Waremono (barang pecah belah), Mizunure Genkin (dilarang kena air), Tenchi Muyo (jangan dibalik atas-bawah).',
     options: [
-      { label: '1', jp: '水濡れ厳禁', en: 'Dilarang basah (Mizunure Genkin)' },
-      { label: '2', jp: 'ワレモノ', en: 'Barang mudah pecah (Waremono)' },
+      { label: '1', jp: 'ワレモノ', en: 'Barang mudah pecah (Waremono)' },
+      { label: '2', jp: '水濡れ厳禁', en: 'Dilarang basah (Mizunure Genkin)' },
       { label: '3', jp: '午前中', en: 'Waktu pengiriman pagi hari' },
       { label: '4', jp: 'お菓子', en: 'Kategori kue/camilan' },
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'Piring keramik atau kaca yang mudah pecah termasuk kategori ワレモノ (ガラスや陶器など壊れやすいもの).',
     takeaway: 'Tiga istilah wajib kurir Jepang: ワレモノ (pecah belah), 天地無用 (jangan dibalik), 厳禁 (dilarang keras).'
   },
   {
-    id: 'jft5_q50',
+    id: 'jft5_q49',
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca cerita pendek tentang kebiasaan baru seorang pekerja magang di Jepang.',
@@ -931,12 +915,31 @@ export const TRYOUT_JFT5_QUESTIONS: TryoutQuestion[] = [
     passageEn: 'Saat di Indonesia, karena panas saya jarang jalan kaki dan hampir selalu naik motor. Namun setelah datang ke Jepang, saya jadi berjalan kaki 15 menit tiap hari ke stasiun dan bersepeda di tepi sungai saat hari libur. Melihat warna pohon dan bunga berubah sesuai musim terasa menyenangkan, dan badan saya terasa lebih sehat dari sebelumnya.',
     options: [
       { label: '1', jp: '日本でも毎日バイクで会社へ通っている。', en: 'Di Jepang pun setiap hari pergi kerja naik motor.' },
-      { label: '2', jp: '駅まで歩いたり、休日に自転車で走ったりしている。', en: 'Berjalan kaki ke stasiun dan bersepeda saat hari libur.' },
-      { label: '3', jp: '日本は暑すぎるので外に出なくなった。', en: 'Karena Jepang terlalu panas jadi tidak keluar rumah.' },
+      { label: '2', jp: '日本は暑すぎるので外に出なくなった。', en: 'Karena Jepang terlalu panas jadi tidak keluar rumah.' },
+      { label: '3', jp: '駅まで歩いたり、休日に自転車で走ったりしている。', en: 'Berjalan kaki ke stasiun dan bersepeda saat hari libur.' },
       { label: '4', jp: '花や木を見るのが嫌いになった。', en: 'Menjadi tidak suka melihat bunga dan pohon.' },
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: 'Penulis membandingkan kebiasaannya dulu (naik motor di Indonesia) dengan kebiasaan barunya di Jepang: berjalan 15 menit ke stasiun dan bersepeda di tepi sungai saat libur.',
     takeaway: 'Pola 「〜ようになりました」 selalu menunjukkan perubahan kebiasaan atau kemampuan baru.'
+  },
+  {
+    id: 'jft5_q50',
+    section: 'Reading Comprehension',
+    questionType: 'reading-passage',
+    promptInstruction: 'Cari informasi pada papan petunjuk peron stasiun berikut untuk menjawab pertanyaan.',
+    passageTitle: 'さくら駅 電車のりばのご案内',
+    passageJp: '・1番線：各駅停車（東京行き） 9:05 / 9:20\n・2番線：快速（東京行き・所要20分） 9:10 / 9:30\n・3番線：特急（大阪行き・特急券が必要） 9:15\n・4番線：各駅停車（横浜行き） 9:12',
+    passageEn: 'Peron Stasiun Sakura: Peron 1 Lokal (tujuan Tokyo) 09:05 / 09:20 | Peron 2 Rapid (tujuan Tokyo, 20 menit) 09:10 / 09:30 | Peron 3 Limited Express (tujuan Osaka, perlu tiket ekspres) 09:15 | Peron 4 Lokal (tujuan Yokohama) 09:12.',
+    stemJp: '質問：今9時08分です。一番早く東京へ行きたい人は、何番線の電車に乗ればいいですか。',
+    options: [
+      { label: '1', jp: '2番線（9時10分の快速）', en: 'Peron 2 (Rapid pukul 09.10)' },
+      { label: '2', jp: '1番線（9時05分の各駅停車）', en: 'Peron 1 (Lokal pukul 09.05)' },
+      { label: '3', jp: '3番線（9時15分の特急）', en: 'Peron 3 (Ekspres pukul 09.15)' },
+      { label: '4', jp: '4番線（9時12分の各駅停車）', en: 'Peron 4 (Lokal pukul 09.12)' },
+    ],
+    correctIndex: 0,
+    explanation: 'Sekarang pukul 09.08 sehingga kereta 09.05 sudah lewat. Tujuan Tokyo berikutnya yang tercepat adalah Rapid pukul 09.10 di Peron 2 (2番線).',
+    takeaway: 'Saat membaca jadwal kereta (時刻表), periksa jam saat ini, arah tujuan (〜行き), dan jenis keretanya.'
   },
 ];
