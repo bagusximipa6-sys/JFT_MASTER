@@ -182,7 +182,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
         </div>
       </section>
 
-      {/* Structured 20-Day & 30-Day Roadmap Strip */}
+      {/* Structured 14-Day, 20-Day & 30-Day Roadmap Strip */}
       <section aria-labelledby="schedule-strip-heading" className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -195,7 +195,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(['20d', '30d'] as ScheduleTrackId[]).map((trackId) => {
+            {(['14d', '20d', '30d'] as ScheduleTrackId[]).map((trackId) => {
               const track = SCHEDULE_TRACKS[trackId];
               const done = track.days.filter((d) => completedScheduleDays.includes(d.id)).length;
               const isCurrent = scheduleTrack === trackId;

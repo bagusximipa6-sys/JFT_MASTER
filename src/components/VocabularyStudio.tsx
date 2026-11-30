@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   Bookmark,
   CheckCircle2,
+  Keyboard,
   Search,
+  Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -32,7 +34,7 @@ import {
 } from '../types/study';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
-export type VocabSubMode = 'srs' | 'quiz' | 'browse';
+export type VocabSubMode = 'srs' | 'quiz' | 'match' | 'dictation' | 'browse';
 
 interface VocabularyStudioProps {
   lang?: AppLanguage;
@@ -105,6 +107,52 @@ function buildVocabQuiz(
   });
 }
 
+function buildVocabPracticePool(
+  srsMap: Record<string, SRSState>,
+  filterIds?: string[],
+  category: 'All' | VocabCategory = 'All',
+  limit = 10
+): VocabItem[] {
+  const pool = filterIds?.length
+    ? VOCAB_DATA.filter((v) => filterIds.includes(v.id))
+    : category !== 'All'
+      ? VOCAB_DATA.filter((v) => v.category === category)
+      : [...VOCAB_DATA];
+
+  const sorted = [...pool].sort((a, b) => {
+    const sa = srsMap[a.id];
+    const sb = srsMap[b.id];
+    const dueA = isDue(sa) ? 0 : 1;
+    const dueB = isDue(sb) ? 0 : 1;
+    if (dueA !== dueB) return dueA - dueB;
+    return (sa?.repetitions ?? 0) - (sb?.repetitions ?? 0);
+  });
+
+  return sorted.slice(0, Math.min(limit, sorted.length));
+}
+
+function normalizeRomajiOrKana(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\-_'’~〜・、。()（）]/g, '')
+    .replace(/ā/g, 'aa')
+    .replace(/ī/g, 'ii')
+    .replace(/ū/g, 'uu')
+    .replace(/ē/g, 'ee')
+    .replace(/ō/g, 'ou');
+}
+
+function isDictationAnswerCorrect(rawInput: string, vocab: VocabItem): boolean {
+  const userNorm = normalizeRomajiOrKana(rawInput);
+  if (!userNorm) return false;
+  const targets = [vocab.romaji, vocab.reading, vocab.kanji].map(normalizeRomajiOrKana);
+  if (targets.includes(userNorm)) return true;
+  // Also allow relaxed long vowel forms (e.g. gakkou vs gakkō vs gakko, ohayou vs ohayo)
+  const relax = (s: string) => s.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ee/g, 'e').replace(/ii/g, 'i');
+  return targets.some((t) => relax(t) === relax(userNorm));
+}
+
 export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
   lang = 'id',
   initialMode = 'srs',
@@ -169,7 +217,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     if (mode === 'srs' && srsQueue.length === 0 && !srsCompletedSession) {
       startSrsDeck();
     }
-    if (mode !== 'srs' && mode !== 'quiz') {
+    if (mode === 'browse') {
       onFocusModeChange(false);
     }
   }, [mode, onFocusModeChange, srsCompletedSession, srsQueue.length, startSrsDeck]);
@@ -263,11 +311,84 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     [focusIds, onFocusModeChange, quizCategory, srsMap]
   );
 
+  // ========== SPEED MATCHING STATE ==========
+  const [matchRounds, setMatchRounds] = useState<VocabItem[][]>([]);
+  const [matchRoundIdx, setMatchRoundIdx] = useState(0);
+  const [matchRightOrder, setMatchRightOrder] = useState<VocabItem[]>([]);
+  const [matchSelectedLeft, setMatchSelectedLeft] = useState<string | null>(null);
+  const [matchSelectedRight, setMatchSelectedRight] = useState<string | null>(null);
+  const [matchSolvedIds, setMatchSolvedIds] = useState<string[]>([]);
+  const [matchErrorPair, setMatchErrorPair] = useState<[string, string] | null>(null);
+  const [matchHadMistake, setMatchHadMistake] = useState<Record<string, boolean>>({});
+  const [matchMistakesTotal, setMatchMistakesTotal] = useState(0);
+  const [matchResults, setMatchResults] = useState<
+    { itemId: string; category: string; isCorrect: boolean }[]
+  >([]);
+  const [matchStartedAt, setMatchStartedAt] = useState<number>(Date.now());
+  const [matchCompletedSession, setMatchCompletedSession] = useState<SessionRecord | null>(null);
+
+  const startMatch = useCallback(
+    (onlyIds?: string[], cat: 'All' | VocabCategory = quizCategory) => {
+      const targetIds = onlyIds?.length ? onlyIds : focusIds?.length ? focusIds : undefined;
+      const picked = buildVocabPracticePool(srsMap, targetIds, cat, 10);
+      const rounds: VocabItem[][] = [];
+      for (let i = 0; i < picked.length; i += 5) {
+        rounds.push(picked.slice(i, i + 5));
+      }
+      const firstRound = rounds[0] ?? [];
+      setMatchRounds(rounds);
+      setMatchRoundIdx(0);
+      setMatchRightOrder([...firstRound].sort(() => Math.random() - 0.5));
+      setMatchSelectedLeft(null);
+      setMatchSelectedRight(null);
+      setMatchSolvedIds([]);
+      setMatchErrorPair(null);
+      setMatchHadMistake({});
+      setMatchMistakesTotal(0);
+      setMatchResults([]);
+      setMatchStartedAt(Date.now());
+      setMatchCompletedSession(null);
+      onFocusModeChange(true);
+    },
+    [focusIds, onFocusModeChange, quizCategory, srsMap]
+  );
+
+  // ========== DICTATION & TYPING STATE ==========
+  const [dictQueue, setDictQueue] = useState<VocabItem[]>([]);
+  const [dictIdx, setDictIdx] = useState(0);
+  const [dictInput, setDictInput] = useState('');
+  const [dictChecked, setDictChecked] = useState<boolean | null>(null);
+  const [dictHintShown, setDictHintShown] = useState(false);
+  const [dictStartedAt, setDictStartedAt] = useState<number>(Date.now());
+  const [dictResults, setDictResults] = useState<
+    { itemId: string; category: string; isCorrect: boolean }[]
+  >([]);
+  const [dictCompletedSession, setDictCompletedSession] = useState<SessionRecord | null>(null);
+
+  const startDictation = useCallback(
+    (onlyIds?: string[], cat: 'All' | VocabCategory = quizCategory) => {
+      const targetIds = onlyIds?.length ? onlyIds : focusIds?.length ? focusIds : undefined;
+      const picked = buildVocabPracticePool(srsMap, targetIds, cat, 10);
+      setDictQueue(picked);
+      setDictIdx(0);
+      setDictInput('');
+      setDictChecked(null);
+      setDictHintShown(false);
+      setDictStartedAt(Date.now());
+      setDictResults([]);
+      setDictCompletedSession(null);
+      onFocusModeChange(true);
+    },
+    [focusIds, onFocusModeChange, quizCategory, srsMap]
+  );
+
   useEffect(() => {
     if (focusNonce > 0) {
       setMode(initialMode);
       if (initialMode === 'srs') startSrsDeck(focusIds);
       else if (initialMode === 'quiz') startQuiz(focusIds);
+      else if (initialMode === 'match') startMatch(focusIds);
+      else if (initialMode === 'dictation') startDictation(focusIds);
       else onFocusModeChange(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -277,7 +398,24 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     if (mode === 'quiz' && quizQuestions.length === 0 && !quizCompletedSession) {
       startQuiz();
     }
-  }, [mode, quizCompletedSession, quizQuestions.length, startQuiz]);
+    if (mode === 'match' && matchRounds.length === 0 && !matchCompletedSession) {
+      startMatch();
+    }
+    if (mode === 'dictation' && dictQueue.length === 0 && !dictCompletedSession) {
+      startDictation();
+    }
+  }, [
+    dictCompletedSession,
+    dictQueue.length,
+    matchCompletedSession,
+    matchRounds.length,
+    mode,
+    quizCompletedSession,
+    quizQuestions.length,
+    startDictation,
+    startMatch,
+    startQuiz,
+  ]);
 
   const currentQuiz = quizQuestions[quizIndex];
 
@@ -313,6 +451,105 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       setQuizIndex((i) => i + 1);
       setQuizSelectedOption(null);
     }
+  };
+
+  // Match interaction handler
+  const currentMatchRound = matchRounds[matchRoundIdx] ?? [];
+
+  const attemptVocabMatch = (leftId: string, rightId: string) => {
+    if (leftId === rightId) {
+      const item = currentMatchRound.find((v) => v.id === leftId);
+      if (item) {
+        speak(item.kanji, `vmatch-${item.id}`);
+        const hadErr = Boolean(matchHadMistake[item.id]);
+        onRecordSRS(item.id, 'vocab', hadErr ? 2 : 4);
+        setMatchResults((prev) =>
+          prev.some((r) => r.itemId === item.id)
+            ? prev
+            : [...prev, { itemId: item.id, category: item.category, isCorrect: !hadErr }]
+        );
+      }
+      setMatchSolvedIds((prev) => [...prev, leftId]);
+      setMatchSelectedLeft(null);
+      setMatchSelectedRight(null);
+      setMatchErrorPair(null);
+    } else {
+      setMatchErrorPair([leftId, rightId]);
+      setMatchMistakesTotal((m) => m + 1);
+      setMatchHadMistake((prev) => ({ ...prev, [leftId]: true, [rightId]: true }));
+      window.setTimeout(() => {
+        setMatchErrorPair(null);
+        setMatchSelectedLeft(null);
+        setMatchSelectedRight(null);
+      }, 420);
+    }
+  };
+
+  const handleAdvanceMatchRound = () => {
+    if (matchRoundIdx + 1 >= matchRounds.length) {
+      const record = generateSessionRecord({
+        mode: 'vocab-quiz',
+        title: lang === 'id' ? 'Pasangan Cepat Kosakata' : 'Vocabulary Speed Match',
+        startedAt: matchStartedAt,
+        completedAt: Date.now(),
+        results: matchResults,
+        lang,
+      });
+      onSaveSession(record);
+      setMatchCompletedSession(record);
+      onFocusModeChange(false);
+    } else {
+      const nextIdx = matchRoundIdx + 1;
+      const nextRound = matchRounds[nextIdx] ?? [];
+      setMatchRoundIdx(nextIdx);
+      setMatchRightOrder([...nextRound].sort(() => Math.random() - 0.5));
+      setMatchSelectedLeft(null);
+      setMatchSelectedRight(null);
+      setMatchSolvedIds([]);
+      setMatchErrorPair(null);
+    }
+  };
+
+  // Dictation handlers
+  const currentDictItem = dictQueue[dictIdx];
+
+  const handleSubmitDictation = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentDictItem) return;
+    if (dictChecked !== null) {
+      // Advance to next item
+      if (dictIdx + 1 >= dictQueue.length) {
+        const record = generateSessionRecord({
+          mode: 'vocab-quiz',
+          title: lang === 'id' ? 'Dikte Audio & Ketik Kosakata' : 'Vocabulary Dictation Drill',
+          startedAt: dictStartedAt,
+          completedAt: Date.now(),
+          results: dictResults,
+          lang,
+        });
+        onSaveSession(record);
+        setDictCompletedSession(record);
+        onFocusModeChange(false);
+      } else {
+        setDictIdx((i) => i + 1);
+        setDictInput('');
+        setDictChecked(null);
+        setDictHintShown(false);
+      }
+      return;
+    }
+
+    const ok = isDictationAnswerCorrect(dictInput, currentDictItem);
+    setDictChecked(ok);
+    onRecordSRS(currentDictItem.id, 'vocab', ok ? (dictHintShown ? 2 : 4) : 1);
+    setDictResults((prev) => [
+      ...prev,
+      {
+        itemId: currentDictItem.id,
+        category: currentDictItem.category,
+        isCorrect: ok,
+      },
+    ]);
   };
 
   // ========== BROWSE DECK STATE ==========
@@ -351,6 +588,8 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     if (next === 'browse') onFocusModeChange(false);
     if (next === 'srs') startSrsDeck();
     if (next === 'quiz') startQuiz();
+    if (next === 'match') startMatch();
+    if (next === 'dictation') startDictation();
   };
 
   return (
@@ -366,16 +605,18 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
             aria-label={t.tabsAria}
-            className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
+            className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
           >
             {(
               [
                 { id: 'srs', label: t.tabSrs },
                 { id: 'quiz', label: t.tabQuiz },
+                { id: 'match', label: lang === 'id' ? 'Pasangan Cepat' : 'Speed Match' },
+                { id: 'dictation', label: lang === 'id' ? 'Dikte & Ketik' : 'Dictation' },
                 { id: 'browse', label: t.tabBrowse },
               ] as { id: VocabSubMode; label: string }[]
             ).map((tab) => (
@@ -396,14 +637,14 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
             ))}
           </div>
 
-          {(mode === 'srs' || mode === 'quiz') && (
+          {mode !== 'browse' && (
             <button
               type="button"
               onClick={() => {
                 onFocusModeChange(false);
                 setMode('browse');
               }}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {t.exitFocus}
             </button>
@@ -787,6 +1028,388 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                   </div>
                 )}
               </div>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {/* MODE 2B: SPEED MATCHING (PASANGAN CEPAT) */}
+      {mode === 'match' && (
+        <>
+          {matchCompletedSession ? (
+            <SessionFeedbackCard
+              session={matchCompletedSession}
+              lang={lang}
+              onRetry={() => startMatch()}
+              onReviewMissed={() => startMatch(matchCompletedSession.missedItemIds)}
+              onBackToOverview={() => {
+                onFocusModeChange(false);
+                onBackToOverview();
+              }}
+            />
+          ) : currentMatchRound.length > 0 ? (
+            <div className="mx-auto max-w-3xl space-y-5">
+              {!focusIds?.length && (
+                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/60 p-1 dark:bg-zinc-900">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setQuizCategory(cat);
+                        startMatch(undefined, cat);
+                      }}
+                      className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        quizCategory === cat
+                          ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                          : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      }`}
+                    >
+                      {localizeVocabCategory(cat, lang)}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <span>
+                    {lang === 'id' ? 'Ronde' : 'Round'}{' '}
+                    <span className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
+                      {matchRoundIdx + 1}/{matchRounds.length}
+                    </span>{' '}
+                    · {lang === 'id' ? 'Cocokkan kata Jepang & artinya' : 'Match Japanese word & meaning'}
+                  </span>
+                </span>
+                <span className="font-mono-num">
+                  {lang === 'id' ? 'Cocok' : 'Matched'}: {matchSolvedIds.length}/{currentMatchRound.length} ·{' '}
+                  {lang === 'id' ? 'Salah' : 'Mistakes'}: {matchMistakesTotal}
+                </span>
+              </div>
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+                <div
+                  className="h-full bg-indigo-700 transition-all dark:bg-indigo-500"
+                  style={{
+                    width: `${((matchRoundIdx * 5 + matchSolvedIds.length) / Math.max(1, matchRounds.flat().length)) * 100}%`,
+                  }}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {/* Left Column: Japanese */}
+                <div className="space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                    {lang === 'id' ? '1. Pilih Kata Jepang' : '1. Japanese Word'}
+                  </div>
+                  {currentMatchRound.map((v) => {
+                    const isSolved = matchSolvedIds.includes(v.id);
+                    const isSel = matchSelectedLeft === v.id;
+                    const isErr = matchErrorPair?.[0] === v.id;
+
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        disabled={isSolved}
+                        onClick={() => {
+                          speak(v.kanji, `vm-tap-${v.id}`);
+                          if (matchSelectedRight) {
+                            attemptVocabMatch(v.id, matchSelectedRight);
+                          } else {
+                            setMatchSelectedLeft(isSel ? null : v.id);
+                          }
+                        }}
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                          isSolved
+                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 opacity-60 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
+                            : isErr
+                              ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-600 dark:bg-red-950/40 dark:text-red-100'
+                              : isSel
+                                ? 'border-indigo-600 bg-indigo-50 text-indigo-950 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-100'
+                                : 'border-stone-200 bg-white text-stone-900 hover:border-indigo-400 dark:border-zinc-800 dark:bg-[#14171E] dark:text-zinc-100 dark:hover:border-indigo-600'
+                        }`}
+                      >
+                        <div>
+                          <div className="font-jp text-lg font-bold leading-tight">{v.kanji}</div>
+                          {showFurigana && v.reading !== v.kanji && (
+                            <div className="font-jp mt-0.5 text-xs text-stone-500 dark:text-zinc-400">
+                              {v.reading}
+                            </div>
+                          )}
+                        </div>
+                        {isSolved ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5 shrink-0 text-stone-400 dark:text-zinc-500" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Right Column: Meaning */}
+                <div className="space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                    {lang === 'id' ? '2. Pilih Artinya' : '2. Meaning'}
+                  </div>
+                  {matchRightOrder.map((v) => {
+                    const isSolved = matchSolvedIds.includes(v.id);
+                    const isSel = matchSelectedRight === v.id;
+                    const isErr = matchErrorPair?.[1] === v.id;
+
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        disabled={isSolved}
+                        onClick={() => {
+                          if (matchSelectedLeft) {
+                            attemptVocabMatch(matchSelectedLeft, v.id);
+                          } else {
+                            setMatchSelectedRight(isSel ? null : v.id);
+                          }
+                        }}
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-medium transition-colors ${
+                          isSolved
+                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 opacity-60 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
+                            : isErr
+                              ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-600 dark:bg-red-950/40 dark:text-red-100'
+                              : isSel
+                                ? 'border-indigo-600 bg-indigo-50 text-indigo-950 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-100'
+                                : 'border-stone-200 bg-white text-stone-800 hover:border-indigo-400 dark:border-zinc-800 dark:bg-[#14171E] dark:text-zinc-200 dark:hover:border-indigo-600'
+                        }`}
+                      >
+                        <span>{v.meaning}</span>
+                        {isSolved && (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {matchSolvedIds.length === currentMatchRound.length && (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                  <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                    {lang === 'id'
+                      ? 'Semua pasangan ronde ini cocok!'
+                      : 'All pairs matched in this round!'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAdvanceMatchRound}
+                    className="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  >
+                    {matchRoundIdx + 1 >= matchRounds.length
+                      ? t.finishReport
+                      : lang === 'id'
+                        ? 'Ronde Berikutnya →'
+                        : 'Next Round →'}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {/* MODE 2C: AUDIO DICTATION & TYPING (DIKTE & KETIK) */}
+      {mode === 'dictation' && (
+        <>
+          {dictCompletedSession ? (
+            <SessionFeedbackCard
+              session={dictCompletedSession}
+              lang={lang}
+              onRetry={() => startDictation()}
+              onReviewMissed={() => startDictation(dictCompletedSession.missedItemIds)}
+              onBackToOverview={() => {
+                onFocusModeChange(false);
+                onBackToOverview();
+              }}
+            />
+          ) : currentDictItem ? (
+            <div className="mx-auto max-w-2xl space-y-5">
+              {!focusIds?.length && (
+                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/60 p-1 dark:bg-zinc-900">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setQuizCategory(cat);
+                        startDictation(undefined, cat);
+                      }}
+                      className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        quizCategory === cat
+                          ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                          : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      }`}
+                    >
+                      {localizeVocabCategory(cat, lang)}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
+                <span>
+                  {t.questionLabel}{' '}
+                  <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">
+                    {dictIdx + 1}
+                  </span>{' '}
+                  {t.of} <span className="font-mono-num">{dictQueue.length}</span> ·{' '}
+                  {localizeVocabCategory(currentDictItem.category, lang)}
+                </span>
+                <span className="font-mono-num">
+                  {t.score}: {dictResults.filter((r) => r.isCorrect).length}/{dictResults.length}
+                </span>
+              </div>
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+                <div
+                  className="h-full bg-indigo-700 transition-all dark:bg-indigo-500"
+                  style={{ width: `${((dictIdx + 1) / dictQueue.length) * 100}%` }}
+                />
+              </div>
+
+              <form
+                onSubmit={handleSubmitDictation}
+                className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-zinc-400">
+                    <Keyboard className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                    <span>
+                      {lang === 'id'
+                        ? 'Dengar audio & ketik bacaan (Romaji atau Hiragana)'
+                        : 'Listen & type the reading (Romaji or Hiragana)'}
+                    </span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => speak(currentDictItem.kanji, `dict-${currentDictItem.id}`)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      activeKey === `dict-${currentDictItem.id}`
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {lang === 'id' ? 'Putar Audio' : 'Play Audio'}
+                  </button>
+                </div>
+
+                <div className="my-6 rounded-xl border border-stone-200 bg-[#FAF9F6] p-5 text-center dark:border-zinc-800 dark:bg-[#10131A]">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                    {localizePos(currentDictItem.pos, lang)}
+                  </p>
+                  <h2 className="mt-1.5 text-2xl font-bold text-stone-900 dark:text-white">
+                    {currentDictItem.meaning}
+                  </h2>
+                  {dictHintShown && dictChecked === null && (
+                    <p className="mt-2 font-mono-num text-xs text-indigo-700 dark:text-indigo-400">
+                      {lang === 'id' ? 'Petunjuk awal:' : 'Hint:'}{' '}
+                      {currentDictItem.romaji.slice(0, Math.min(3, currentDictItem.romaji.length))}... (
+                      {currentDictItem.reading.length} huruf kana)
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  <label htmlFor="dictation-input" className="block text-xs font-medium text-stone-600 dark:text-zinc-400">
+                    {lang === 'id'
+                      ? 'Ketik bahasa Jepangnya (contoh: tabemasu atau たべます):'
+                      : 'Type Japanese reading (e.g., tabemasu or たべます):'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      id="dictation-input"
+                      type="text"
+                      value={dictInput}
+                      disabled={dictChecked !== null}
+                      onChange={(e) => setDictInput(e.target.value)}
+                      autoComplete="off"
+                      placeholder={lang === 'id' ? 'Ketik romaji / hiragana...' : 'Type romaji / hiragana...'}
+                      className="font-jp flex-1 min-w-[200px] rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:outline-none disabled:bg-stone-100 dark:border-zinc-700 dark:bg-[#10131A] dark:text-zinc-100 dark:disabled:bg-zinc-900"
+                    />
+
+                    {dictChecked === null ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setDictHintShown(true)}
+                          className="rounded-lg border border-stone-300 px-3 py-2.5 text-xs font-medium text-stone-700 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        >
+                          {lang === 'id' ? 'Petunjuk' : 'Hint'}
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={!dictInput.trim()}
+                          className="rounded-lg bg-indigo-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50 whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                        >
+                          {lang === 'id' ? 'Periksa' : 'Check'}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-indigo-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                      >
+                        {dictIdx + 1 >= dictQueue.length ? t.finishReport : t.nextWord}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {dictChecked !== null && (
+                  <div
+                    className={`mt-5 rounded-xl border p-4 ${
+                      dictChecked
+                        ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30'
+                        : 'border-red-300 bg-red-50/70 dark:border-red-800 dark:bg-red-950/30'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      {dictChecked ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                          <span className="text-emerald-900 dark:text-emerald-200">
+                            {lang === 'id' ? 'Tepat sekali!' : 'Correct!'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-red-700 dark:text-red-400" aria-hidden="true" />
+                          <span className="text-red-900 dark:text-red-200">
+                            {lang === 'id' ? 'Belum tepat — perhatikan penulisan yang benar:' : 'Not quite — check the correct form:'}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-baseline gap-3">
+                      <span className="font-jp text-2xl font-bold text-stone-900 dark:text-white">
+                        {currentDictItem.kanji}
+                      </span>
+                      <span className="font-jp text-sm text-stone-700 dark:text-zinc-300">
+                        {currentDictItem.reading}
+                      </span>
+                      <span className="font-mono-num text-xs text-stone-500 dark:text-zinc-400">
+                        ({currentDictItem.romaji})
+                      </span>
+                    </div>
+
+                    <p className="font-jp mt-2 text-xs text-stone-700 dark:text-zinc-300">
+                      {currentDictItem.exampleJp} —{' '}
+                      <span className="font-sans">{currentDictItem.exampleEn}</span>
+                    </p>
+                  </div>
+                )}
+              </form>
             </div>
           ) : null}
         </>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -6,11 +6,17 @@ import {
   CheckCircle2,
   Circle,
   ClipboardCheck,
+  Clock,
+  Keyboard,
   Languages,
   Layers,
+  Pause,
+  PenLine,
   Play,
   RotateCcw,
+  Sparkles,
   Square,
+  Timer,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -39,6 +45,7 @@ import {
 } from '../types/study';
 import { OptionVisual, QuestionVisual } from './QuestionVisual';
 import { DrillKind, KanaGroupFilter, ScriptSubMode } from './ScriptStudio';
+import { VocabSubMode } from './VocabularyStudio';
 
 interface StudyScheduleProps {
   lang?: AppLanguage;
@@ -50,7 +57,7 @@ interface StudyScheduleProps {
   showRomaji: boolean;
   onChangeTrack: (track: ScheduleTrackId) => void;
   onToggleDayComplete: (dayId: string) => void;
-  onLaunchVocab: (mode: 'srs' | 'quiz' | 'browse', vocabIds: string[], label: string) => void;
+  onLaunchVocab: (mode: VocabSubMode, vocabIds: string[], label: string) => void;
   onLaunchScript: (opts: {
     mode: ScriptSubMode;
     kanaGroup?: KanaGroupFilter;
@@ -82,8 +89,39 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
     return firstPending?.dayNumber ?? 1;
   });
   const [showAllDayVocab, setShowAllDayVocab] = useState(false);
+  const [checkpointOpen, setCheckpointOpen] = useState(false);
   const [sampleAnswers, setSampleAnswers] = useState<Record<string, number>>({});
   const [showTranscript, setShowTranscript] = useState<Record<string, boolean>>({});
+  const [completedBlocks, setCompletedBlocks] = useState<Record<string, boolean>>({});
+  const [timerDurationMin, setTimerDurationMin] = useState<number>(25);
+  const [timerSecondsLeft, setTimerSecondsLeft] = useState<number>(25 * 60);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setTimerSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning]);
+
+  const selectTimerPreset = (minutes: number) => {
+    setTimerRunning(false);
+    setTimerDurationMin(minutes);
+    setTimerSecondsLeft(minutes * 60);
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const { speak, speakDialogue, stop, isSpeaking, activeKey } = useJapaneseAudio();
 
@@ -145,6 +183,28 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
     return { answered, correct, total: daySampleQuestions.length };
   }, [activeDay.id, daySampleQuestions, sampleAnswers]);
 
+  const checkpointQuestions: TryoutQuestion[] = useMemo(
+    () =>
+      (activeDay.checkpointExam?.questionIds ?? [])
+        .map((id) => TRYOUT_QUESTION_MAP[id])
+        .filter((q): q is TryoutQuestion => Boolean(q)),
+    [activeDay.checkpointExam]
+  );
+
+  const checkpointStats = useMemo(() => {
+    let answered = 0;
+    let correct = 0;
+    for (const q of checkpointQuestions) {
+      const chosen = sampleAnswers[`${activeDay.id}_${q.id}`];
+      if (chosen !== undefined) {
+        answered++;
+        if (chosen === q.correctIndex) correct++;
+      }
+    }
+    const pct = answered > 0 ? Math.round((correct / checkpointQuestions.length) * 100) : 0;
+    return { answered, correct, total: checkpointQuestions.length, pct };
+  }, [activeDay.id, checkpointQuestions, sampleAnswers]);
+
   const recommendedExam = useMemo(
     () =>
       activeDay.recommendedTryoutId
@@ -169,6 +229,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
     const firstPending = nextDays.find((d) => !completedDayIds.includes(d.id));
     setSelectedDayNum(firstPending?.dayNumber ?? 1);
     setShowAllDayVocab(false);
+    setCheckpointOpen(false);
   };
 
   const handleJumpNextDay = () => {
@@ -176,6 +237,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
     if (firstPending) {
       setSelectedDayNum(firstPending.dayNumber);
       setShowAllDayVocab(false);
+      setCheckpointOpen(false);
     }
   };
 
@@ -191,7 +253,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
             Rencana Belajar Terstruktur · Terhubung ke Kotoba, Kanji, Tata Bahasa & Contoh Soal
           </p>
           <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-zinc-100">
-            Jadwal Belajar JFT A2 (20 & 30 Hari)
+            Jadwal Belajar JFT A2 (14, 20 &amp; 30 Hari)
           </h1>
         </div>
 
@@ -200,6 +262,19 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
           aria-label="Pilih jalur jadwal"
           className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900"
         >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTrack === '14d'}
+            onClick={() => handleSelectTrack('14d')}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              activeTrack === '14d'
+                ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            14 Hari · Kilat 6 Jam/Hari
+          </button>
           <button
             type="button"
             role="tab"
@@ -230,45 +305,136 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
       </div>
 
       {/* Track Overview & Progress Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#14171E]">
-        <div className="max-w-2xl space-y-1">
-          <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-zinc-400">
-            <CalendarDays className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
-            <span className="font-semibold text-stone-900 dark:text-zinc-100">
-              {track.label} ({track.subtitle})
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{track.dailyPace}</span>
+      <div className="rounded-xl border border-stone-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#14171E]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-zinc-400">
+              <CalendarDays className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+              <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                {track.label} ({track.subtitle})
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{track.dailyPace}</span>
+            </div>
+            <p className="text-sm text-stone-600 dark:text-zinc-300">{track.audience}</p>
           </div>
-          <p className="text-sm text-stone-600 dark:text-zinc-300">{track.audience}</p>
+
+          <div className="flex items-center gap-4">
+            <div className="min-w-[160px]">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-stone-500 dark:text-zinc-400">Progres Jadwal</span>
+                <span className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
+                  {completedInTrack}/{track.days.length} hari ({progressPct}%)
+                </span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+                <div
+                  className="h-full bg-indigo-700 transition-all dark:bg-indigo-500"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+            {completedInTrack < track.days.length && (
+              <button
+                type="button"
+                onClick={handleJumpNextDay}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span>Ke Hari Berikutnya</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="min-w-[160px]">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-stone-500 dark:text-zinc-400">Progres Jadwal</span>
-              <span className="font-mono-num font-semibold text-stone-900 dark:text-zinc-100">
-                {completedInTrack}/{track.days.length} hari ({progressPct}%)
-              </span>
-            </div>
-            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
-              <div
-                className="h-full bg-indigo-700 transition-all dark:bg-indigo-500"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
+        {track.dailyTip && (
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-200">
+            <strong className="font-semibold">Tips Belajar Efektif:</strong> {track.dailyTip}
           </div>
-          {completedInTrack < track.days.length && (
-            <button
-              type="button"
-              onClick={handleJumpNextDay}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              <span>Ke Hari Berikutnya</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        )}
+
+        {(track.prioritySections || track.priorityGrammarChips || track.studyResources) && (
+          <details className="mt-4 rounded-lg border border-stone-200 bg-[#FAF9F6] px-4 py-3 dark:border-zinc-800 dark:bg-[#10131A]">
+            <summary className="cursor-pointer select-none text-xs font-semibold text-stone-800 dark:text-zinc-200">
+              Ringkasan Prioritas Program 14 Hari: 4 Bagian JFT-Basic, 20 Pola Tata Bahasa Wajib &amp; Referensi Belajar
+            </summary>
+            <div className="mt-4 space-y-5 border-t border-stone-200 pt-4 dark:border-zinc-800">
+              {track.prioritySections && (
+                <div>
+                  <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                    4 Bagian Utama yang Diprioritaskan di JFT-Basic
+                  </h3>
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {track.prioritySections.map((sec, sIdx) => (
+                      <div
+                        key={sec.titleJp}
+                        className="rounded-lg border border-stone-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#14171E]"
+                      >
+                        <div className="font-mono-num text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
+                          0{sIdx + 1}. {sec.titleJp}
+                        </div>
+                        <div className="mt-0.5 text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                          {sec.titleId}
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-zinc-400">
+                          {sec.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {track.priorityGrammarChips && (
+                <div>
+                  <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                    Materi Wajib Dikuasai (20 Pola Prioritas + Bentuk Potensial, Pasif &amp; Kamus)
+                  </h3>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {track.priorityGrammarChips.map((item) => (
+                      <button
+                        key={item.pattern}
+                        type="button"
+                        onClick={() => onLaunchGrammar('reference', item.grammarId)}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-left text-xs transition-colors hover:border-indigo-400 dark:border-zinc-800 dark:bg-[#14171E] dark:hover:border-indigo-600"
+                      >
+                        <span className="font-jp font-semibold text-stone-900 dark:text-zinc-100">
+                          {item.pattern}
+                        </span>
+                        <span className="text-[11px] text-stone-500 dark:text-zinc-400">
+                          {item.functionId}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {track.studyResources && (
+                <div>
+                  <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                    Sumber Belajar Pendukung
+                  </h3>
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-3">
+                    {track.studyResources.map((res) => (
+                      <div
+                        key={res.name}
+                        className="rounded-lg border border-stone-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#14171E]"
+                      >
+                        <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                          {res.name}
+                        </div>
+                        <p className="mt-1 text-[11px] text-stone-600 dark:text-zinc-400">
+                          {res.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </details>
+        )}
       </div>
 
       {/* Two-Column Schedule Workspace */}
@@ -297,6 +463,7 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                     onClick={() => {
                       setSelectedDayNum(day.dayNumber);
                       setShowAllDayVocab(false);
+                      setCheckpointOpen(false);
                     }}
                     className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors ${
                       isSelected
@@ -322,7 +489,11 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                         </div>
                         <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
                           {day.vocabIds.length} kotoba · {day.sampleQuestionIds.length} soal
-                          {day.recommendedTryoutId ? ' · Tryout 50 Soal' : ''}
+                          {day.recommendedTryoutId
+                            ? ' · Tryout 50 Soal'
+                            : day.checkpointExam
+                              ? ` · Ujian ${day.checkpointExam.questionIds.length} Soal`
+                              : ''}
                         </div>
                       </div>
                     </div>
@@ -368,6 +539,158 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
               {activeDay.focusSummary}
             </p>
 
+            {/* Interactive Focus Timer & Daily Study Method */}
+            <div className="mt-4 grid gap-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 sm:grid-cols-12 dark:border-zinc-800 dark:bg-[#10131A]">
+              <div className="sm:col-span-6 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-zinc-200">
+                    <Timer className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                    <span>Timer Fokus Sesi Belajar</span>
+                  </span>
+                  <span className="font-mono-num text-lg font-bold text-stone-900 dark:text-white">
+                    {formatTimer(timerSecondsLeft)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[15, 25, 30, 60].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => selectTimerPreset(m)}
+                      className={`rounded-md border px-2 py-1 font-mono-num text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        timerDurationMin === m
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-800 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200'
+                          : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:bg-[#14171E] dark:text-zinc-300'
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (timerSecondsLeft === 0) setTimerSecondsLeft(timerDurationMin * 60);
+                      setTimerRunning((r) => !r);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md bg-indigo-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  >
+                    {timerRunning ? (
+                      <>
+                        <Pause className="h-3 w-3" aria-hidden="true" />
+                        <span>Jeda</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3 w-3" aria-hidden="true" />
+                        <span>{timerSecondsLeft === 0 ? 'Mulai Ulang' : 'Mulai'}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectTimerPreset(timerDurationMin)}
+                    aria-label="Reset timer"
+                    className="rounded-md border border-stone-200 bg-white p-1 text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:bg-[#14171E] dark:text-zinc-300"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="sm:col-span-6 border-t border-stone-200 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0 dark:border-zinc-800">
+                <div className="text-xs font-semibold text-stone-800 dark:text-zinc-200">
+                  Metode Cepat Hafal (Anti Lupa):
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-zinc-400">
+                  1. Putar audio &amp; tulis kanji di kanvas (ingat bentuk) · 2. Uji kecepatan di{' '}
+                  <strong className="text-stone-800 dark:text-zinc-200">Pasangan Cepat</strong> · 3. Ketik ulang dari suara di{' '}
+                  <strong className="text-stone-800 dark:text-zinc-200">Dikte &amp; Ketik</strong>.
+                </p>
+              </div>
+            </div>
+
+            {activeDay.dailyBlocks && activeDay.dailyBlocks.length > 0 && (
+              <div className="mt-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-zinc-200">
+                    <Clock className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                    <span>
+                      Jadwal Sesi Harian (Klik untuk centang selesai ·{' '}
+                      {activeDay.estimatedMinutes >= 120
+                        ? `${Math.round(activeDay.estimatedMinutes / 60)} Jam / ${activeDay.estimatedMinutes} Menit`
+                        : `${activeDay.estimatedMinutes} Menit`}
+                      )
+                    </span>
+                  </h3>
+                  <span className="font-mono-num text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
+                    {activeDay.dailyBlocks.filter((b) => completedBlocks[`${activeDay.id}:${b.topic}`]).length}/
+                    {activeDay.dailyBlocks.length} sesi selesai
+                  </span>
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {activeDay.dailyBlocks.map((block) => {
+                    const blockKey = `${activeDay.id}:${block.topic}`;
+                    const blockDone = Boolean(completedBlocks[blockKey]);
+                    return (
+                      <div
+                        key={block.topic}
+                        className={`rounded-lg border px-3 py-2.5 transition-colors ${
+                          blockDone
+                            ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30'
+                            : 'border-stone-200 bg-white dark:border-zinc-800 dark:bg-[#14171E]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCompletedBlocks((prev) => ({
+                                ...prev,
+                                [blockKey]: !blockDone,
+                              }))
+                            }
+                            className="flex min-w-0 items-center gap-1.5 text-left"
+                          >
+                            {blockDone ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                            ) : (
+                              <Circle className="h-3.5 w-3.5 shrink-0 text-stone-300 dark:text-zinc-600" aria-hidden="true" />
+                            )}
+                            <span
+                              className={`truncate text-xs font-semibold ${
+                                blockDone
+                                  ? 'text-emerald-900 line-through dark:text-emerald-200'
+                                  : 'text-stone-900 dark:text-zinc-100'
+                              }`}
+                            >
+                              {block.topic}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              selectTimerPreset(block.minutes);
+                              setTimerRunning(true);
+                            }}
+                            title="Set timer sesi ini"
+                            className="font-mono-num shrink-0 text-[11px] font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                          >
+                            {block.minutes}m
+                          </button>
+                        </div>
+                        {block.note && (
+                          <p className="mt-1 pl-5 text-[11px] text-stone-500 dark:text-zinc-400">
+                            {block.note}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="mt-4 rounded-lg bg-[#FAF9F6] p-4 dark:bg-[#10131A]">
               <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-300">
                 Target aktivitas hari ke-{activeDay.dayNumber}
@@ -382,6 +705,159 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                   </li>
                 ))}
               </ul>
+            </div>
+          </section>
+
+          {/* Active Recall Quick Launchers */}
+          <section className="rounded-xl border border-stone-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#14171E]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-sm font-bold text-stone-900 dark:text-zinc-100">
+                  Latihan Aktif Cepat Hafal Hari ke-{activeDay.dayNumber}
+                </h3>
+                <p className="mt-0.5 text-xs text-stone-500 dark:text-zinc-400">
+                  Langsung praktik menulis, mencocokkan cepat, dan dikte audio dari materi hari ini
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {dayKanji.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchScript({
+                      mode: 'kanji-write',
+                      kanjiIds: activeDay.kanjiIds,
+                    })
+                  }
+                  className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+                >
+                  <PenLine className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                      Menulis Kanji ({dayKanji.length})
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                      Kanvas jiplak &amp; tulis dari ingatan
+                    </div>
+                  </div>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchScript({
+                      mode: 'drill',
+                      drillKind:
+                        activeDay.kanaTarget?.script === 'katakana'
+                          ? 'katakana'
+                          : activeDay.kanaTarget?.script === 'mixed'
+                            ? 'mixed-kana'
+                            : 'hiragana',
+                    })
+                  }
+                  className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+                >
+                  <PenLine className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                      Latihan Kana Cepat
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                      Drill baca &amp; dengar 10 huruf
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              {dayKanji.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchScript({
+                      mode: 'kanji-match',
+                      kanjiIds: activeDay.kanjiIds,
+                    })
+                  }
+                  className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+                >
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                      Pasangkan Kanji
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                      Tebak cepat huruf &amp; artinya
+                    </div>
+                  </div>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchScript({
+                      mode: activeDay.kanaTarget?.script === 'katakana' ? 'katakana' : 'hiragana',
+                      kanaGroup: activeDay.kanaTarget?.group ?? 'all',
+                    })
+                  }
+                  className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+                >
+                  <Languages className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                      Tabel Kana &amp; Audio
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                      Dengarkan pengucapan huruf
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  onLaunchVocab(
+                    'match',
+                    activeDay.vocabIds,
+                    `${track.label} · Hari ${activeDay.dayNumber}`
+                  )
+                }
+                className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+              >
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                <div>
+                  <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                    Pasangan Cepat Kotoba
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                    Cocokkan {Math.min(10, dayVocab.length)} kata berpasangan
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onLaunchVocab(
+                    'dictation',
+                    activeDay.vocabIds,
+                    `${track.label} · Hari ${activeDay.dayNumber}`
+                  )
+                }
+                className="flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-left transition-colors hover:border-indigo-500 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:border-indigo-500"
+              >
+                <Keyboard className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                <div>
+                  <div className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                    Dikte Audio &amp; Ketik
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                    Dengar audio &amp; ketik bacaan
+                  </div>
+                </div>
+              </button>
             </div>
           </section>
 
@@ -478,6 +954,255 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
             </section>
           )}
 
+          {/* Cumulative Checkpoint Exam (when scheduled before full Tryout JFT) */}
+          {activeDay.checkpointExam && checkpointQuestions.length > 0 && (
+            <section className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-6 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-indigo-800 dark:text-indigo-300">
+                    <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Ujian Evaluasi Terkurasi (100% Materi Terpelajari)</span>
+                  </div>
+                  <h3 className="mt-1 font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
+                    {activeDay.checkpointExam.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
+                    {activeDay.checkpointExam.description}
+                  </p>
+                  <p className="mt-2 font-mono-num text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                    Target lulus: ≥ {activeDay.checkpointExam.targetPct}%
+                    {checkpointStats.answered > 0 && (
+                      <span
+                        className={`ml-2 ${
+                          checkpointStats.pct >= activeDay.checkpointExam.targetPct
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-indigo-700 dark:text-indigo-400'
+                        }`}
+                      >
+                        · Terjawab {checkpointStats.answered}/{checkpointStats.total} (Benar{' '}
+                        {checkpointStats.correct} · {checkpointStats.pct}%)
+                      </span>
+                    )}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {checkpointStats.answered > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stop();
+                        setSampleAnswers((prev) => {
+                          const next = { ...prev };
+                          for (const q of checkpointQuestions) {
+                            delete next[`${activeDay.id}_${q.id}`];
+                          }
+                          return next;
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Ulangi</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCheckpointOpen((o) => !o)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  >
+                    <span>
+                      {checkpointOpen
+                        ? 'Tutup Soal Ujian'
+                        : `Mulai Ujian (${checkpointQuestions.length} Soal)`}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {checkpointOpen && (
+                <div className="mt-5 space-y-5 border-t border-indigo-200/70 pt-5 dark:border-indigo-900/50">
+                  {checkpointQuestions.map((q, qIdx) => {
+                    const ansKey = `${activeDay.id}_${q.id}`;
+                    const chosen = sampleAnswers[ansKey];
+                    const isAnswered = chosen !== undefined;
+                    const audioKey = `sched-exam-${ansKey}`;
+                    const isPlayingQ = isSpeaking && activeKey === audioKey;
+                    const scriptVisible = showTranscript[ansKey] ?? false;
+
+                    return (
+                      <div
+                        key={ansKey}
+                        className="rounded-xl border border-stone-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#14171E]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
+                          <span className="font-mono-num font-semibold text-stone-700 dark:text-zinc-300">
+                            Ujian {qIdx + 1}/{checkpointQuestions.length} · {q.section}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => speak(q.stemJp, `sched-exam-stem-${ansKey}`)}
+                            className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:underline dark:text-indigo-400"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Baca Soal
+                          </button>
+                        </div>
+
+                        <p className="mt-2 text-xs font-medium text-stone-600 dark:text-zinc-300">
+                          {q.promptInstruction}
+                        </p>
+
+                        {q.audioDialogue && (
+                          <div className="mt-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 dark:border-zinc-800 dark:bg-[#10131A]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isPlayingQ) stop();
+                                  else speakDialogue(q.audioDialogue!, audioKey);
+                                }}
+                                className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                              >
+                                {isPlayingQ ? (
+                                  <>
+                                    <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Hentikan Audio</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Putar Audio Dialog</span>
+                                  </>
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setShowTranscript((prev) => ({
+                                    ...prev,
+                                    [ansKey]: !scriptVisible,
+                                  }))
+                                }
+                                className="text-xs font-medium text-stone-600 hover:underline dark:text-zinc-400"
+                              >
+                                {scriptVisible ? 'Sembunyikan Transkrip' : 'Lihat Transkrip'}
+                              </button>
+                            </div>
+
+                            {scriptVisible && (
+                              <div className="mt-3 space-y-1.5 border-t border-stone-200 pt-2.5 text-xs dark:border-zinc-800">
+                                {q.audioDialogue.map((line, li) => (
+                                  <div key={li}>
+                                    <p className="font-jp text-stone-800 dark:text-zinc-200">
+                                      <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                                        {line.speaker}:{' '}
+                                      </span>
+                                      {line.jp}
+                                    </p>
+                                    {showFurigana && line.reading && line.reading !== line.jp && (
+                                      <p className="font-jp mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">
+                                        {line.reading}
+                                      </p>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <p className="font-jp mt-3 whitespace-pre-line text-sm sm:text-base font-semibold text-stone-900 dark:text-zinc-100">
+                          {q.stemJp}
+                        </p>
+                        {showFurigana && q.stemReading && (
+                          <p className="font-jp mt-0.5 text-xs text-stone-500 dark:text-zinc-400">
+                            {q.stemReading}
+                          </p>
+                        )}
+
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {q.options.map((opt, oIdx) => {
+                            const isCorrect = oIdx === q.correctIndex;
+                            const isChosen = chosen === oIdx;
+
+                            let cls =
+                              'border-stone-200 bg-[#FAF9F6] text-stone-800 hover:bg-stone-100 dark:border-zinc-700 dark:bg-[#10131A] dark:text-zinc-200 dark:hover:bg-zinc-800/70';
+                            if (isAnswered) {
+                              if (isCorrect) {
+                                cls =
+                                  'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-100';
+                              } else if (isChosen) {
+                                cls =
+                                  'border-red-500 bg-red-50 text-red-950 dark:border-red-600 dark:bg-red-950/40 dark:text-red-100';
+                              } else {
+                                cls =
+                                  'border-stone-200 bg-[#FAF9F6]/60 opacity-60 dark:border-zinc-800 dark:bg-[#10131A]';
+                              }
+                            }
+
+                            return (
+                              <button
+                                key={oIdx}
+                                type="button"
+                                disabled={isAnswered}
+                                onClick={() =>
+                                  setSampleAnswers((prev) => ({ ...prev, [ansKey]: oIdx }))
+                                }
+                                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${cls}`}
+                              >
+                                <div className="min-w-0">
+                                  <span className="font-jp font-medium">
+                                    {opt.label}. {opt.jp}
+                                  </span>
+                                  {showFurigana && opt.reading && opt.reading !== opt.jp && (
+                                    <span className="font-jp mt-0.5 block text-[11px] text-stone-500 dark:text-zinc-400">
+                                      {opt.reading}
+                                    </span>
+                                  )}
+                                  {opt.en && isAnswered && (
+                                    <span className="mt-0.5 block text-[11px] opacity-80">
+                                      {opt.en}
+                                    </span>
+                                  )}
+                                </div>
+                                {isAnswered && isCorrect && (
+                                  <CheckCircle2
+                                    className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {isAnswered && isChosen && !isCorrect && (
+                                  <XCircle
+                                    className="h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {isAnswered && (
+                          <div className="mt-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-xs leading-relaxed text-stone-700 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
+                            <p>
+                              <strong className="text-stone-900 dark:text-zinc-100">
+                                Pembahasan:
+                              </strong>{' '}
+                              {q.explanation}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Connected Kotoba List & Practice Launchers */}
           <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4 dark:border-zinc-800">
@@ -504,6 +1229,32 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                   className="rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 whitespace-nowrap shrink-0 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 >
                   Flashcard SRS ({dayVocab.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchVocab(
+                      'match',
+                      activeDay.vocabIds,
+                      `${track.label} · Hari ${activeDay.dayNumber}`
+                    )
+                  }
+                  className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  Pasangan Cepat
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchVocab(
+                      'dictation',
+                      activeDay.vocabIds,
+                      `${track.label} · Hari ${activeDay.dayNumber}`
+                    )
+                  }
+                  className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  Dikte &amp; Ketik
                 </button>
                 <button
                   type="button"
@@ -608,23 +1359,49 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
           <div className="grid gap-6 md:grid-cols-2">
             {/* Kanji Hari Ini */}
             <section className="rounded-xl border border-stone-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#14171E]">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-sm font-bold text-stone-900 dark:text-zinc-100">
                   Kanji Hari Ini ({dayKanji.length})
                 </h3>
                 {dayKanji.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLaunchScript({
-                        mode: 'kanji-srs',
-                        kanjiIds: activeDay.kanjiIds,
-                      })
-                    }
-                    className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
-                  >
-                    Kanji SRS
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onLaunchScript({
+                          mode: 'kanji-write',
+                          kanjiIds: activeDay.kanjiIds,
+                        })
+                      }
+                      className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                    >
+                      Menulis Kanji
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onLaunchScript({
+                          mode: 'kanji-match',
+                          kanjiIds: activeDay.kanjiIds,
+                        })
+                      }
+                      className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                    >
+                      Pasangkan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onLaunchScript({
+                          mode: 'kanji-srs',
+                          kanjiIds: activeDay.kanjiIds,
+                        })
+                      }
+                      className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                    >
+                      Kanji SRS
+                    </button>
+                  </div>
                 )}
               </div>
 

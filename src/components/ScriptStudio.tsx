@@ -2,7 +2,9 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
+  PenLine,
   Search,
+  Shuffle,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -28,9 +30,17 @@ import {
   SRSQuality,
   SRSState,
 } from '../types/study';
+import { KanjiWritingPad } from './KanjiWritingPad';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
-export type ScriptSubMode = 'hiragana' | 'katakana' | 'kanji' | 'kanji-srs' | 'drill';
+export type ScriptSubMode =
+  | 'hiragana'
+  | 'katakana'
+  | 'kanji'
+  | 'kanji-srs'
+  | 'kanji-write'
+  | 'kanji-match'
+  | 'drill';
 
 interface ScriptStudioProps {
   lang?: AppLanguage;
@@ -265,6 +275,166 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
     }
   };
 
+  // Kanji Writing Practice state
+  const [writeQueue, setWriteQueue] = useState<KanjiItem[]>([]);
+  const [writeIdx, setWriteIdx] = useState(0);
+  const [writeMemoryBlind, setWriteMemoryBlind] = useState(false);
+  const [writeRevealed, setWriteRevealed] = useState(false);
+  const [writeStrokeCount, setWriteStrokeCount] = useState(0);
+  const [writeStartedAt, setWriteStartedAt] = useState(Date.now());
+  const [writeResults, setWriteResults] = useState<
+    { itemId: string; category: string; isCorrect: boolean }[]
+  >([]);
+  const [writeDone, setWriteDone] = useState<SessionRecord | null>(null);
+
+  const startKanjiWrite = useCallback(
+    (onlyIds?: string[]) => {
+      const now = Date.now();
+      let pool = onlyIds?.length
+        ? KANJI_250_DATA.filter((k) => onlyIds.includes(k.id))
+        : KANJI_250_DATA.filter((k) => isDue(srsMap[k.id], now));
+      if (pool.length === 0) pool = [...KANJI_250_DATA];
+      setWriteQueue(pool.slice(0, 12));
+      setWriteIdx(0);
+      setWriteRevealed(false);
+      setWriteStrokeCount(0);
+      setWriteStartedAt(Date.now());
+      setWriteResults([]);
+      setWriteDone(null);
+      onFocusModeChange(true);
+    },
+    [onFocusModeChange, srsMap]
+  );
+
+  const currentWriteKanji = writeQueue[writeIdx];
+
+  const handleGradeWrite = (isMastered: boolean) => {
+    if (!currentWriteKanji) return;
+    onRecordSRS(currentWriteKanji.id, 'kanji', isMastered ? 3 : 1);
+    const nextResults = [
+      ...writeResults,
+      {
+        itemId: currentWriteKanji.id,
+        category: currentWriteKanji.theme,
+        isCorrect: isMastered,
+      },
+    ];
+    setWriteResults(nextResults);
+
+    if (writeIdx + 1 >= writeQueue.length) {
+      const record = generateSessionRecord({
+        mode: 'kanji-srs',
+        title: lang === 'id' ? 'Latihan Menulis Kanji' : 'Kanji Writing Practice',
+        startedAt: writeStartedAt,
+        completedAt: Date.now(),
+        results: nextResults,
+        lang,
+      });
+      onSaveSession(record);
+      setWriteDone(record);
+      onFocusModeChange(false);
+    } else {
+      setWriteIdx((i) => i + 1);
+      setWriteRevealed(false);
+      setWriteStrokeCount(0);
+    }
+  };
+
+  // Kanji Speed Match state (2 rounds x 5 pairs = 10 kanji)
+  const [matchRounds, setMatchRounds] = useState<KanjiItem[][]>([]);
+  const [matchRoundIdx, setMatchRoundIdx] = useState(0);
+  const [matchRightOrder, setMatchRightOrder] = useState<KanjiItem[]>([]);
+  const [matchSelectedLeft, setMatchSelectedLeft] = useState<string | null>(null);
+  const [matchMatchedIds, setMatchMatchedIds] = useState<string[]>([]);
+  const [matchErrorPair, setMatchErrorPair] = useState<[string, string] | null>(null);
+  const [matchMistakeIds, setMatchMistakeIds] = useState<Set<string>>(new Set());
+  const [matchStartedAt, setMatchStartedAt] = useState(Date.now());
+  const [matchDone, setMatchDone] = useState<SessionRecord | null>(null);
+
+  const startKanjiMatch = useCallback(
+    (onlyIds?: string[]) => {
+      const now = Date.now();
+      let pool = onlyIds?.length
+        ? KANJI_250_DATA.filter((k) => onlyIds.includes(k.id))
+        : [...KANJI_250_DATA].sort((a, b) => {
+            const da = isDue(srsMap[a.id], now) ? 0 : 1;
+            const db = isDue(srsMap[b.id], now) ? 0 : 1;
+            return da - db;
+          });
+      if (pool.length < 5) pool = [...KANJI_250_DATA];
+      const chosen = [...pool].slice(0, Math.min(10, pool.length));
+      const rounds: KanjiItem[][] = [];
+      for (let i = 0; i < chosen.length; i += 5) {
+        const slice = chosen.slice(i, i + 5);
+        if (slice.length >= 3) rounds.push(slice);
+      }
+      setMatchRounds(rounds);
+      setMatchRoundIdx(0);
+      setMatchRightOrder([...(rounds[0] ?? [])].sort(() => Math.random() - 0.5));
+      setMatchSelectedLeft(null);
+      setMatchMatchedIds([]);
+      setMatchErrorPair(null);
+      setMatchMistakeIds(new Set());
+      setMatchStartedAt(Date.now());
+      setMatchDone(null);
+      onFocusModeChange(true);
+    },
+    [onFocusModeChange, srsMap]
+  );
+
+  const activeMatchRound = matchRounds[matchRoundIdx] ?? [];
+
+  const handleSelectMatchRight = (rightKanji: KanjiItem) => {
+    if (!matchSelectedLeft || matchMatchedIds.includes(rightKanji.id)) return;
+    if (matchSelectedLeft === rightKanji.id) {
+      speak(rightKanji.compounds[0]?.word ?? rightKanji.kanji, `km-${rightKanji.id}`);
+      const nextMatched = [...matchMatchedIds, rightKanji.id];
+      const hadMistake = matchMistakeIds.has(rightKanji.id);
+      onRecordSRS(rightKanji.id, 'kanji', hadMistake ? 2 : 4);
+      setMatchMatchedIds(nextMatched);
+      setMatchSelectedLeft(null);
+      setMatchErrorPair(null);
+
+      if (nextMatched.length >= activeMatchRound.length) {
+        if (matchRoundIdx + 1 < matchRounds.length) {
+          const nextIdx = matchRoundIdx + 1;
+          setTimeout(() => {
+            setMatchRoundIdx(nextIdx);
+            setMatchRightOrder([...matchRounds[nextIdx]].sort(() => Math.random() - 0.5));
+            setMatchMatchedIds([]);
+            setMatchSelectedLeft(null);
+          }, 350);
+        } else {
+          const allItems = matchRounds.flat();
+          const results = allItems.map((k) => ({
+            itemId: k.id,
+            category: k.theme,
+            isCorrect: !matchMistakeIds.has(k.id),
+          }));
+          const record = generateSessionRecord({
+            mode: 'kanji-quiz',
+            title: lang === 'id' ? 'Pasangkan Kanji Cepat' : 'Kanji Speed Match',
+            startedAt: matchStartedAt,
+            completedAt: Date.now(),
+            results,
+            lang,
+          });
+          onSaveSession(record);
+          setMatchDone(record);
+          onFocusModeChange(false);
+        }
+      }
+    } else {
+      const leftId = matchSelectedLeft;
+      setMatchErrorPair([leftId, rightKanji.id]);
+      setMatchMistakeIds((prev) => new Set([...prev, leftId]));
+      setTimeout(() => {
+        setMatchErrorPair(null);
+        setMatchSelectedLeft(null);
+      }, 450);
+    }
+  };
+
   // Drill quiz state
   const [drillKind, setDrillKind] = useState<DrillKind>('hiragana');
   const [drillItems, setDrillItems] = useState<ScriptQuizItem[]>([]);
@@ -305,6 +475,10 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
         if (focusKanjiIds?.length) setSelectedKanjiId(focusKanjiIds[0]);
       } else if (initialMode === 'kanji-srs') {
         startKanjiSrs(focusKanjiIds);
+      } else if (initialMode === 'kanji-write') {
+        startKanjiWrite(focusKanjiIds);
+      } else if (initialMode === 'kanji-match') {
+        startKanjiMatch(focusKanjiIds);
       } else if (initialMode === 'drill') {
         startDrill(initialDrillKind);
       }
@@ -324,6 +498,10 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
       onFocusModeChange(false);
     } else if (next === 'kanji-srs') {
       startKanjiSrs();
+    } else if (next === 'kanji-write') {
+      startKanjiWrite();
+    } else if (next === 'kanji-match') {
+      startKanjiMatch();
     } else if (next === 'drill') {
       startDrill(drillKind);
     }
@@ -402,6 +580,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                 { id: 'hiragana', label: 'Hiragana (104)' },
                 { id: 'katakana', label: 'Katakana (104)' },
                 { id: 'kanji', label: '250 Kanji' },
+                { id: 'kanji-write', label: lang === 'id' ? 'Menulis Kanji' : 'Write Kanji' },
+                { id: 'kanji-match', label: lang === 'id' ? 'Pasangkan Kanji' : 'Match Kanji' },
                 { id: 'kanji-srs', label: t.tabSrs(dueKanjiCount) },
                 { id: 'drill', label: t.tabDrill },
               ] as { id: ScriptSubMode; label: string }[]
@@ -423,7 +603,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             ))}
           </div>
 
-          {(mode === 'kanji-srs' || mode === 'drill') && (
+          {(mode === 'kanji-srs' || mode === 'kanji-write' || mode === 'kanji-match' || mode === 'drill') && (
             <button
               type="button"
               onClick={() => {
@@ -766,9 +946,336 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                   </div>
                 ))}
               </div>
+
+              <div className="mt-5 border-t border-stone-100 pt-5 dark:border-zinc-800">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                    <PenLine className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                    <span>{lang === 'id' ? 'Latihan Menulis Kanji Ini' : 'Practice Writing This Kanji'}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('kanji-write');
+                      startKanjiWrite([inspectedKanji.id]);
+                    }}
+                    className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                  >
+                    {lang === 'id' ? 'Mode Fokus Penuh →' : 'Full Focus →'}
+                  </button>
+                </div>
+                <KanjiWritingPad
+                  kanji={inspectedKanji.kanji}
+                  targetStrokes={inspectedKanji.strokes}
+                  size={220}
+                />
+              </div>
             </div>
           </div>
         </div>
+      )}
+
+      {/* MODE 3B: KANJI WRITING STUDIO (TRACING & MEMORY RECALL) */}
+      {mode === 'kanji-write' && (
+        <>
+          {writeDone ? (
+            <SessionFeedbackCard
+              session={writeDone}
+              lang={lang}
+              onRetry={() => startKanjiWrite(focusKanjiIds)}
+              onReviewMissed={() => startKanjiWrite(writeDone.missedItemIds)}
+              onBackToOverview={() => {
+                onFocusModeChange(false);
+                onBackToOverview();
+              }}
+            />
+          ) : currentWriteKanji ? (
+            <div className="mx-auto max-w-4xl space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
+                <span>
+                  {lang === 'id' ? 'Menulis Kanji' : 'Writing Kanji'}{' '}
+                  <span className="font-mono-num font-semibold text-stone-800 dark:text-zinc-200">
+                    {writeIdx + 1}
+                  </span>{' '}
+                  {t.of} <span className="font-mono-num">{writeQueue.length}</span> ·{' '}
+                  {currentWriteKanji.level} · {currentWriteKanji.theme}
+                </span>
+
+                <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWriteMemoryBlind(false);
+                      setWriteRevealed(false);
+                    }}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      !writeMemoryBlind
+                        ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400'
+                    }`}
+                  >
+                    {lang === 'id' ? 'Jiplak & Ingat' : 'Trace & Learn'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWriteMemoryBlind(true);
+                      setWriteRevealed(false);
+                    }}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      writeMemoryBlind
+                        ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400'
+                    }`}
+                  >
+                    {lang === 'id' ? 'Tulis dari Ingatan' : 'Blind Recall'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+                <div
+                  className="h-full bg-indigo-700 transition-all dark:bg-indigo-500"
+                  style={{ width: `${((writeIdx + 1) / writeQueue.length) * 100}%` }}
+                />
+              </div>
+
+              <div className="grid gap-6 rounded-xl border border-stone-200 bg-white p-6 md:grid-cols-12 items-start dark:border-zinc-800 dark:bg-[#14171E]">
+                {/* Left Interactive Stage: Canvas */}
+                <div className="md:col-span-6 flex flex-col items-center">
+                  <KanjiWritingPad
+                    key={`${currentWriteKanji.id}-${writeMemoryBlind}-${writeRevealed}`}
+                    kanji={currentWriteKanji.kanji}
+                    targetStrokes={currentWriteKanji.strokes}
+                    defaultShowGuide={!writeMemoryBlind || writeRevealed}
+                    size={280}
+                    onStrokeCountChange={setWriteStrokeCount}
+                  />
+                </div>
+
+                {/* Right Concept & Self-Assessment Deck */}
+                <div className="md:col-span-6 space-y-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs text-stone-500 dark:text-zinc-400">
+                        {lang === 'id' ? 'Arti & Bacaan Target' : 'Target Meaning & Reading'}
+                      </p>
+                      <h2 className="mt-1 text-2xl font-bold text-stone-900 dark:text-white">
+                        {currentWriteKanji.meaning}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speak(
+                          currentWriteKanji.compounds[0]?.word ?? currentWriteKanji.kanji,
+                          `write-sp-${currentWriteKanji.id}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t.audio}
+                    </button>
+                  </div>
+
+                  {(!writeMemoryBlind || writeRevealed) ? (
+                    <div className="flex items-center gap-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+                      <span className="font-jp text-5xl font-bold text-stone-900 dark:text-white">
+                        {currentWriteKanji.kanji}
+                      </span>
+                      <div className="space-y-1 text-xs">
+                        <p className="font-jp text-stone-700 dark:text-zinc-300">
+                          <strong>Onyomi:</strong> {currentWriteKanji.onyomi}
+                        </p>
+                        <p className="font-jp text-stone-700 dark:text-zinc-300">
+                          <strong>Kunyomi:</strong> {currentWriteKanji.kunyomi}
+                        </p>
+                        <p className="font-mono-num text-stone-500 dark:text-zinc-400">
+                          {t.strokesLabel(currentWriteKanji.strokes)}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 text-xs text-stone-600 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
+                      <p>
+                        <strong>Onyomi:</strong> <span className="font-jp">{currentWriteKanji.onyomi}</span> ·{' '}
+                        <strong>Kunyomi:</strong> <span className="font-jp">{currentWriteKanji.kunyomi}</span>
+                      </p>
+                      <p className="mt-1.5 text-stone-500 dark:text-zinc-400">
+                        Tulis kanjinya dari ingatan di kanvas ({currentWriteKanji.strokes} goresan), lalu klik cek bentuk.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setWriteRevealed(true)}
+                        className="mt-3 rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                      >
+                        Tampilkan Kanji Asli &amp; Cocokkan
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                      {t.compoundsTitle}
+                    </div>
+                    {currentWriteKanji.compounds.slice(0, 2).map((c, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-3 py-2 text-xs dark:border-zinc-800 dark:bg-[#10131A]"
+                      >
+                        <div>
+                          <span className="font-jp font-bold text-stone-900 dark:text-zinc-100">
+                            {writeMemoryBlind && !writeRevealed ? c.reading : c.word}
+                          </span>{' '}
+                          {(!writeMemoryBlind || writeRevealed) && (
+                            <span className="font-jp text-stone-500 dark:text-zinc-400">
+                              ({c.reading})
+                            </span>
+                          )}
+                          <span className="text-stone-600 dark:text-zinc-300"> — {c.meaning}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speak(c.word, `wr-c-${idx}`)}
+                          className="rounded p-1 text-stone-500 hover:bg-stone-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-stone-100 pt-4 dark:border-zinc-800">
+                    <p className="mb-2.5 text-xs text-stone-500 dark:text-zinc-400">
+                      {writeStrokeCount === 0
+                        ? 'Tulis minimal 1 goresan di kanvas untuk menilai latihanmu.'
+                        : 'Sudah sesuai bentuk & jumlah goresannya?'}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleGradeWrite(false)}
+                        className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+                      >
+                        Belum Hafal · Ulangi Nanti
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleGradeWrite(true)}
+                        className="rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                      >
+                        Lancar &amp; Lanjut →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {/* MODE 3C: KANJI SPEED MATCH */}
+      {mode === 'kanji-match' && (
+        <>
+          {matchDone ? (
+            <SessionFeedbackCard
+              session={matchDone}
+              lang={lang}
+              onRetry={() => startKanjiMatch(focusKanjiIds)}
+              onReviewMissed={() => startKanjiMatch(matchDone.missedItemIds)}
+              onBackToOverview={() => {
+                onFocusModeChange(false);
+                onBackToOverview();
+              }}
+            />
+          ) : (
+            <div className="mx-auto max-w-3xl space-y-5">
+              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
+                <span className="flex items-center gap-1.5">
+                  <Shuffle className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <span>
+                    Ronde <strong className="font-mono-num text-stone-900 dark:text-zinc-100">{matchRoundIdx + 1}/{matchRounds.length}</strong> · Pilih huruf Kanji di kiri, lalu pasangkan dengan arti &amp; bacaannya di kanan
+                  </span>
+                </span>
+                <span className="font-mono-num">
+                  Cocok: {matchMatchedIds.length}/{activeMatchRound.length}
+                </span>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#14171E]">
+                {/* Left Column: Kanji Characters */}
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
+                    Huruf Kanji
+                  </div>
+                  {activeMatchRound.map((k) => {
+                    const isMatched = matchMatchedIds.includes(k.id);
+                    const isSelected = matchSelectedLeft === k.id;
+                    const isErr = matchErrorPair?.[0] === k.id;
+                    return (
+                      <button
+                        key={k.id}
+                        type="button"
+                        disabled={isMatched}
+                        onClick={() => setMatchSelectedLeft(k.id)}
+                        className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
+                          isMatched
+                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 opacity-60 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                            : isErr
+                              ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-600 dark:bg-red-950/40 dark:text-red-200'
+                              : isSelected
+                                ? 'border-indigo-600 bg-indigo-50 text-indigo-950 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-white'
+                                : 'border-stone-200 bg-[#FAF9F6] text-stone-900 hover:border-indigo-400 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-100'
+                        }`}
+                      >
+                        <span className="font-jp text-2xl font-bold">{k.kanji}</span>
+                        <span className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
+                          {isMatched ? 'Cocok' : t.strokeShort(k.strokes)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Right Column: Meaning + Reading */}
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
+                    Arti &amp; Bacaan
+                  </div>
+                  {matchRightOrder.map((k) => {
+                    const isMatched = matchMatchedIds.includes(k.id);
+                    const isErr = matchErrorPair?.[1] === k.id;
+                    const reading = k.kunyomi !== '—' ? k.kunyomi : k.onyomi;
+                    return (
+                      <button
+                        key={k.id}
+                        type="button"
+                        disabled={isMatched || !matchSelectedLeft}
+                        onClick={() => handleSelectMatchRight(k)}
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left transition-colors ${
+                          isMatched
+                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 opacity-60 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                            : isErr
+                              ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-600 dark:bg-red-950/40 dark:text-red-200'
+                              : matchSelectedLeft
+                                ? 'border-stone-300 bg-white text-stone-900 hover:border-indigo-500 dark:border-zinc-700 dark:bg-[#10131A] dark:text-zinc-100 dark:hover:border-indigo-500'
+                                : 'border-stone-200 bg-[#FAF9F6] text-stone-600 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
+                        }`}
+                      >
+                        <span className="text-xs font-semibold">{k.meaning}</span>
+                        <span className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                          {reading}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* MODE 4: KANJI SM-2 SPACED REPETITION */}

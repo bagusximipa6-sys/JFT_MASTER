@@ -252,7 +252,13 @@ export interface SessionRecord {
   updatedAt: number;
 }
 
-export type ScheduleTrackId = '20d' | '30d';
+export type ScheduleTrackId = '14d' | '20d' | '30d';
+
+export interface ScheduleDailyBlock {
+  topic: string;
+  minutes: number;
+  note?: string;
+}
 
 export interface ScheduleDay {
   id: string;
@@ -262,6 +268,7 @@ export interface ScheduleDay {
   title: string;
   focusSummary: string;
   estimatedMinutes: number;
+  dailyBlocks?: ScheduleDailyBlock[];
   kanaTarget?: {
     script: 'hiragana' | 'katakana' | 'mixed';
     group: 'all' | 'gojuon' | 'dakuten' | 'yoon';
@@ -271,6 +278,12 @@ export interface ScheduleDay {
   kanjiIds: string[];
   grammarIds: string[];
   sampleQuestionIds: string[];
+  checkpointExam?: {
+    title: string;
+    description: string;
+    targetPct: number;
+    questionIds: string[];
+  };
   recommendedTryoutId?:
     | 'tryout-jft-1'
     | 'tryout-jft-2'
