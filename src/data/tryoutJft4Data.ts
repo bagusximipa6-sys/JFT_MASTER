@@ -619,6 +619,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'ええ、ですからカバンに入る小さい折り畳み傘を持っていったほうがいいですよ。', en: 'Ya, makanya sebaiknya bawa payung lipat kecil yang muat di tas.' },
       { speaker: 'B', jp: 'わかりました、そうします。', en: 'Baik, saya akan lakukan itu.' },
     ],
+    visualOnlyOptions: true,
     options: [
       { label: '1', jp: '小さい折り畳み傘', en: 'Payung lipat kecil', visual: 'opt-folding-umbrella' },
       { label: '2', jp: '厚いコートと帽子', en: 'Mantel tebal dan topi', visual: 'opt-heavy-coat' },
@@ -661,11 +662,12 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: '今日の午後6時に4名で予約していた田中ですが、少し遅れて6時半になりそうです。', en: 'Saya Tanaka yang reservasi 4 orang jam 6 sore hari ini, sepertinya agak telat jadi jam 6.30.' },
       { speaker: 'A', jp: 'かしこまりました。6時半、4名様でお待ちしております。', en: 'Baik, kami tunggu pukul 6.30 untuk 4 orang.' },
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '午後6時30分', en: 'Pukul 18.30' },
-      { label: '2', jp: '午後6時00分', en: 'Pukul 18.00' },
-      { label: '3', jp: '午後7時00分', en: 'Pukul 19.00' },
-      { label: '4', jp: '午後5時30分', en: 'Pukul 17.30' },
+      { label: '1', jp: '午後6時30分', en: 'Pukul 18.30', visual: 'opt-clock-630' },
+      { label: '2', jp: '午後6時00分', en: 'Pukul 18.00', visual: 'opt-clock-600' },
+      { label: '3', jp: '午後7時00分', en: 'Pukul 19.00', visual: 'opt-clock-700' },
+      { label: '4', jp: '午後5時30分', en: 'Pukul 17.30', visual: 'opt-clock-530' },
     ],
     correctIndex: 0,
     explanation: 'Penelepon mengubah waktu reservasi dari pukul 6:00 menjadi 6:30 sore.',
@@ -703,6 +705,7 @@ export const TRYOUT_JFT4_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'Narration', jp: 'お客様にお知らせいたします。先ほど2階のお手洗いの近くで、黒い財布の落とし物がございました。', en: 'Pemberitahuan kepada pengunjung. Tadi dekat toilet lantai 2 ditemukan dompet hitam yang terjatuh.' },
       { speaker: 'Narration', jp: 'お心当たりの方は、1階のサービスカウンターまでお越しください。', en: 'Bagi yang merasa memiliki, silakan datang ke konter layanan lantai 1.' },
     ],
+    visualOnlyOptions: true,
     options: [
       { label: '1', jp: 'スマートフォン', en: 'Smartphone', visual: 'opt-smartphone' },
       { label: '2', jp: '白い傘', en: 'Payung putih', visual: 'opt-white-umbrella' },

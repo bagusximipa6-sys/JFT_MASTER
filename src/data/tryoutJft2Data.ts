@@ -531,11 +531,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'かしこまりました。飲み物はコーヒーと紅茶、どちらになさいますか。', en: 'Baik. Untuk minumannya mau kopi atau teh?' },
       { speaker: 'B', jp: '冷たい紅茶をお願いします。', en: 'Es teh, tolong.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '日替わり定食（ごはん少なめ）と冷たい紅茶', en: 'Menu harian (nasi sedikit) & es teh' },
-      { label: '2', jp: '日替わり定食（ごはん普通）とコーヒー', en: 'Menu harian (nasi biasa) & kopi' },
-      { label: '3', jp: '日替わり定食（ごはん少なめ）とホットコーヒー', en: 'Menu harian (nasi sedikit) & kopi panas' },
-      { label: '4', jp: 'カレーライスと冷たい紅茶', en: 'Nasi kari & es teh' },
+      { label: '1', jp: '日替わり定食（ごはん少なめ）と冷たい紅茶', en: 'Menu harian (nasi sedikit) & es teh', visual: 'opt-lunch-small-icedtea' },
+      { label: '2', jp: '日替わり定食（ごはん普通）とコーヒー', en: 'Menu harian (nasi biasa) & kopi', visual: 'opt-lunch-reg-coffee' },
+      { label: '3', jp: '日替わり定食（ごはん少なめ）とホットコーヒー', en: 'Menu harian (nasi sedikit) & kopi panas', visual: 'opt-lunch-small-hotcoffee' },
+      { label: '4', jp: 'カレーライスと冷たい紅茶', en: 'Nasi kari & es teh', visual: 'opt-lunch-curry-icedtea' },
     ],
     correctIndex: 0,
     explanation: 'Ia memesan 日替わり定食 dengan nasi sedikit (ごはん少なめ) dan es teh (冷たい紅茶).',
@@ -553,10 +554,10 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'いいえ、その前に手袋をして、古いダンボールを外に出してください。それから箱を運びましょう。', en: 'Tidak, sebelum itu pakailah sarung tangan dan keluarkan kardus bekas ke luar. Setelah itu baru bawa kotaknya.' }
     ],
     options: [
-      { label: '1', jp: '大きな箱を二階に運ぶ', en: 'Membawa kotak besar ke lantai 2' },
-      { label: '2', jp: '二階の部屋を掃除する', en: 'Membersihkan ruangan lantai 2' },
-      { label: '3', jp: '手袋をして、古いダンボールを外に出す', en: 'Memakai sarung tangan dan mengeluarkan kardus bekas' },
-      { label: '4', jp: '新しい箱を注文する', en: 'Memesan kotak baru' },
+      { label: '1', jp: '大きな箱を二階に運ぶ', en: 'Membawa kotak besar ke lantai 2', visual: 'opt-act-box-stairs' },
+      { label: '2', jp: '二階の部屋を掃除する', en: 'Membersihkan ruangan lantai 2', visual: 'opt-act-sweep-room' },
+      { label: '3', jp: '手袋をして、古いダンボールを外に出す', en: 'Memakai sarung tangan dan mengeluarkan kardus bekas', visual: 'opt-act-gloves-cardboard' },
+      { label: '4', jp: '新しい箱を注文する', en: 'Memesan kotak baru', visual: 'opt-act-order-box' },
     ],
     correctIndex: 2,
     explanation: 'Atasan meralat («いいえ、その前に») dan meminta memakai sarung tangan serta mengeluarkan kardus bekas lebih dulu.',
@@ -658,11 +659,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: '先月まではそうでしたが、先週駅の近くに引っ越したんですよ。今は歩いて十分ぐらいです。', en: 'Sampai bulan lalu begitu, tapi minggu lalu saya pindah dekat stasiun. Sekarang jalan kaki sekitar 10 menit.' },
       { speaker: 'A', jp: 'へえ、近くていいですね！', en: 'Wah, dekat sekali ya, enak!' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '自転車で', en: 'Dengan sepeda' },
-      { label: '2', jp: '電車で', en: 'Dengan kereta' },
-      { label: '3', jp: 'バスで', en: 'Dengan bus' },
-      { label: '4', jp: '歩いて', en: 'Dengan berjalan kaki' },
+      { label: '1', jp: '自転車で', en: 'Dengan sepeda', visual: 'opt-trans-bike' },
+      { label: '2', jp: '電車で', en: 'Dengan kereta', visual: 'opt-trans-train' },
+      { label: '3', jp: 'バスで', en: 'Dengan bus', visual: 'opt-trans-bus' },
+      { label: '4', jp: '歩いて', en: 'Dengan berjalan kaki', visual: 'opt-trans-walk' },
     ],
     correctIndex: 3,
     explanation: 'Dulu naik sepeda (先月まで), tetapi sekarang setelah pindah ia berjalan kaki sekitar 10 menit (今は歩いて十分).',
@@ -700,6 +702,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'ちょっと待って。傘はさっきロッカーに入れましたよ。でも、会議室の机の上に青いノートが置いてありましたよ。', en: 'Tunggu sebentar. Payungnya tadi kan sudah kamu taruh di loker. Tapi di atas meja ruang rapat ada buku catatan biru.' },
       { speaker: 'A', jp: 'あ、本当だ！それは私のです。ありがとう！', en: 'Oh, benar! Itu milik saya. Terima kasih!' }
     ],
+    visualOnlyOptions: true,
     options: [
       { label: '1', jp: '傘', en: 'Payung', visual: 'opt-long-umbrella' },
       { label: '2', jp: '青いノート', en: 'Buku catatan biru', visual: 'opt-blue-notebook' },

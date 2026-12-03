@@ -507,11 +507,12 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: '申し訳ありません、三時はいっぱいです。四時半なら空いておりますが、いかがですか。', en: 'Mohon maaf, jam 3 sudah penuh. Kalau jam 4.30 kosong, bagaimana?' },
       { speaker: 'B', jp: 'じゃあ、四時半でお願いします。', en: 'Kalau begitu, jam 4.30 saja.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '午後 4:30', en: '16.30 sore' },
-      { label: '2', jp: '午後 4:00', en: '16.00 sore' },
-      { label: '3', jp: '午後 3:00', en: '15.00 sore' },
-      { label: '4', jp: '午後 5:00', en: '17.00 sore' },
+      { label: '1', jp: '午後 4:30', en: '16.30 sore', visual: 'opt-clock-430' },
+      { label: '2', jp: '午後 4:00', en: '16.00 sore', visual: 'opt-clock-400' },
+      { label: '3', jp: '午後 3:00', en: '15.00 sore', visual: 'opt-clock-300' },
+      { label: '4', jp: '午後 5:00', en: '17.00 sore', visual: 'opt-clock-500' },
     ],
     correctIndex: 0,
     explanation: 'Jam 15.00 sudah penuh (いっぱいです), sehingga pasien memilih jam 16.30 (四時半).',
@@ -627,6 +628,7 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'A', jp: 'この洗ったコップ、そのままテーブルに並べていいですか。', en: 'Gelas yang sudah dicuci ini boleh langsung ditata di meja?' },
       { speaker: 'B', jp: 'いいえ、まだぬれているから、清潔なタオルでよくふいてから、一番下の棚にしまってください。', en: 'Jangan, karena masih basah, lap dulu dengan handuk bersih lalu simpan di rak paling bawah.' }
     ],
+    visualOnlyOptions: true,
     options: [
       { label: '1', jp: 'タオルでふいてから、一番下の棚にしまう', en: 'Dilap dengan handuk lalu disimpan di rak paling bawah', visual: 'opt-cup-shelf-bottom' },
       { label: '2', jp: 'ぬれたままテーブルに並べる', en: 'Ditata di meja dalam keadaan basah', visual: 'opt-cup-table' },
@@ -668,11 +670,12 @@ export const TRYOUT_JFT3_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'えっと、来週友達の結婚式があるので、きれいな青いワンピースを探しています。', en: 'Hmm, minggu depan ada pernikahan teman, jadi saya mencari gaun biru yang rapi.' },
       { speaker: 'A', jp: 'かしこまりました。こちらへどうぞ。', en: 'Baik. Silakan lewat sini.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '運動用の靴', en: 'Sepatu olahraga' },
-      { label: '2', jp: '白いシャツとズボン', en: 'Kemeja putih dan celana panjang' },
-      { label: '3', jp: '黒いコート', en: 'Mantel hitam' },
-      { label: '4', jp: '青いワンピース', en: 'Gaun biru' },
+      { label: '1', jp: '運動用の靴', en: 'Sepatu olahraga', visual: 'opt-cloth-shoes' },
+      { label: '2', jp: '白いシャツとズボン', en: 'Kemeja putih dan celana panjang', visual: 'opt-cloth-shirt-pants' },
+      { label: '3', jp: '黒いコート', en: 'Mantel hitam', visual: 'opt-cloth-coat' },
+      { label: '4', jp: '青いワンピース', en: 'Gaun biru', visual: 'opt-cloth-blue-dress' },
     ],
     correctIndex: 3,
     explanation: 'Ia mencari gaun biru (青いワンピース) untuk acara pernikahan teman minggu depan.',

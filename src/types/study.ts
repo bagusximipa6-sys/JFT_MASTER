@@ -160,7 +160,46 @@ export type OptionVisualId =
   | 'opt-check-pencil'
   | 'opt-check-blue-ox'
   | 'opt-check-red-ox'
-  | 'opt-check-blank';
+  | 'opt-check-blank'
+  | 'opt-clock-100'
+  | 'opt-clock-200'
+  | 'opt-clock-300'
+  | 'opt-clock-400'
+  | 'opt-clock-430'
+  | 'opt-clock-500'
+  | 'opt-clock-530'
+  | 'opt-clock-600'
+  | 'opt-clock-630'
+  | 'opt-clock-700'
+  | 'opt-pay-cash'
+  | 'opt-pay-points'
+  | 'opt-pay-card'
+  | 'opt-pay-bank'
+  | 'opt-trans-walk'
+  | 'opt-trans-subway'
+  | 'opt-trans-bike'
+  | 'opt-trans-bus'
+  | 'opt-trans-train'
+  | 'opt-food-curry'
+  | 'opt-food-udon'
+  | 'opt-food-bento'
+  | 'opt-food-ramen'
+  | 'opt-lunch-small-icedtea'
+  | 'opt-lunch-reg-coffee'
+  | 'opt-lunch-small-hotcoffee'
+  | 'opt-lunch-curry-icedtea'
+  | 'opt-cloth-shoes'
+  | 'opt-cloth-shirt-pants'
+  | 'opt-cloth-coat'
+  | 'opt-cloth-blue-dress'
+  | 'opt-act-gloves-cardboard'
+  | 'opt-act-box-stairs'
+  | 'opt-act-sweep-room'
+  | 'opt-act-order-box'
+  | 'opt-prob-leak'
+  | 'opt-prob-noise'
+  | 'opt-prob-key'
+  | 'opt-prob-ac';
 
 export interface TryoutOption {
   label: string;
@@ -179,6 +218,7 @@ export interface TryoutQuestion {
   stemReading?: string;
   highlightTerm?: string;
   visual?: QuestionVisualId;
+  visualOnlyOptions?: boolean;
   noticeBox?: {
     title: string;
     lines: string[];

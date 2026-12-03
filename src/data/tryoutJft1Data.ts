@@ -551,6 +551,7 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'ちょっと待って。さっき天気予報を見たら、夕方から雨が降るそうですよ。折りたたみ傘を持っていったほうがいいですよ。', en: 'Tunggu sebentar. Tadi saya lihat ramalan cuaca, katanya sore nanti turun hujan. Sebaiknya bawa payung lipat.' },
       { speaker: 'A', jp: '本当ですか。じゃあ、カバンに入れていきます。', en: 'Benarkah? Kalau begitu saya masukkan ke tas.' }
     ],
+    visualOnlyOptions: true,
     options: [
       { label: '1', jp: '厚いコート', en: 'Mantel tebal', visual: 'opt-heavy-coat' },
       { label: '2', jp: '折りたたみ傘', en: 'Payung lipat', visual: 'opt-folding-umbrella' },
@@ -572,11 +573,12 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'いいえ、さっき部長から連絡があって、一時間遅れて午後三時からになりました。', en: 'Bukan, tadi ada kabar dari kepala departemen, diundur satu jam menjadi pukul 3 sore.' },
       { speaker: 'A', jp: 'あ、三時ですね。教えてくれてありがとうございます。', en: 'Oh, jam 3 ya. Terima kasih sudah memberi tahu.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '午後 3:00', en: '15.00 sore' },
-      { label: '2', jp: '午後 2:00', en: '14.00 siang' },
-      { label: '3', jp: '午後 1:00', en: '13.00 siang' },
-      { label: '4', jp: '午後 4:00', en: '16.00 sore' },
+      { label: '1', jp: '午後 3:00', en: '15.00 sore', visual: 'opt-clock-300' },
+      { label: '2', jp: '午後 2:00', en: '14.00 siang', visual: 'opt-clock-200' },
+      { label: '3', jp: '午後 1:00', en: '13.00 siang', visual: 'opt-clock-100' },
+      { label: '4', jp: '午後 4:00', en: '16.00 sore', visual: 'opt-clock-400' },
     ],
     correctIndex: 0,
     explanation: 'Rapat yang semula pukul 14.00 diundur 1 jam menjadi pukul 15.00 (午後三時).',
@@ -613,11 +615,12 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: 'クレジットカードは使えますか。', en: 'Apakah kartu kredit bisa dipakai?' },
       { speaker: 'A', jp: 'はい、ご利用いただけます。こちらの機械にカードを差し込んでください。', en: 'Ya, bisa digunakan. Silakan masukkan kartu ke mesin ini.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '現金で払う', en: 'Membayar tunai' },
-      { label: '2', jp: 'ポイントだけで払う', en: 'Membayar hanya dengan poin' },
-      { label: '3', jp: 'クレジットカードで払う', en: 'Membayar dengan kartu kredit' },
-      { label: '4', jp: '銀行振込で払う', en: 'Membayar dengan transfer bank' },
+      { label: '1', jp: '現金で払う', en: 'Membayar tunai', visual: 'opt-pay-cash' },
+      { label: '2', jp: 'ポイントだけで払う', en: 'Membayar hanya dengan poin', visual: 'opt-pay-points' },
+      { label: '3', jp: 'クレジットカードで払う', en: 'Membayar dengan kartu kredit', visual: 'opt-pay-card' },
+      { label: '4', jp: '銀行振込で払う', en: 'Membayar dengan transfer bank', visual: 'opt-pay-bank' },
     ],
     correctIndex: 2,
     explanation: 'Pelanggan menanyakan apakah kartu kredit bisa dipakai, dan kasir memintanya memasukkan kartu kredit ke mesin.',
@@ -654,11 +657,12 @@ export const TRYOUT_JFT1_QUESTIONS: TryoutQuestion[] = [
       { speaker: 'B', jp: '歩いて行くと25分ぐらいかかりますよ。駅前からバスに乗れば、10分で着きます。', en: 'Kalau jalan kaki butuh sekitar 25 menit. Kalau naik bus dari depan stasiun, 10 menit sampai.' },
       { speaker: 'A', jp: 'そうですか。じゃあ、バスで行きます。', en: 'Begitu ya. Kalau begitu saya naik bus.' }
     ],
+    visualOnlyOptions: true,
     options: [
-      { label: '1', jp: '歩いて行く', en: 'Jalan kaki' },
-      { label: '2', jp: '地下鉄で行く', en: 'Naik kereta bawah tanah' },
-      { label: '3', jp: '自転車で行く', en: 'Naik sepeda' },
-      { label: '4', jp: 'バスで行く', en: 'Naik bus' },
+      { label: '1', jp: '歩いて行く', en: 'Jalan kaki', visual: 'opt-trans-walk' },
+      { label: '2', jp: '地下鉄で行く', en: 'Naik kereta bawah tanah', visual: 'opt-trans-subway' },
+      { label: '3', jp: '自転車で行く', en: 'Naik sepeda', visual: 'opt-trans-bike' },
+      { label: '4', jp: 'バスで行く', en: 'Naik bus', visual: 'opt-trans-bus' },
     ],
     correctIndex: 3,
     explanation: 'Jalan kaki 25 menit sedangkan naik bus hanya 10 menit, jadi ia memilih naik bus.',

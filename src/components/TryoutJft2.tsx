@@ -1033,32 +1033,71 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           {/* Options */}
           {(() => {
             const hasOptionVisuals = currentQuestion.options.some((o) => Boolean(o.visual));
+            const isPictureOnlyCbt = Boolean(currentQuestion.visualOnlyOptions && timedMode);
             return (
-              <div className={hasOptionVisuals ? 'grid gap-3 sm:grid-cols-2' : 'space-y-2.5'}>
-                {currentQuestion.options.map((opt, idx) => {
-                  const isSelected = answers[currentQuestion.id] === idx;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))
-                      }
-                      className={`flex w-full rounded-lg border transition-colors text-left ${
-                        hasOptionVisuals
-                          ? 'flex-col gap-2.5 p-3.5'
-                          : 'items-start gap-3 px-4 py-3'
-                      } ${
-                        isSelected
-                          ? 'border-indigo-600 bg-indigo-50/80 text-stone-950 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-white'
-                          : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-800 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70 dark:text-zinc-200'
-                      }`}
-                    >
-                      {opt.visual ? (
-                        <>
-                          <div className="flex w-full items-center gap-2.5">
+              <div className="space-y-2.5">
+                {hasOptionVisuals && (
+                  <p className="text-[11px] font-medium text-stone-500 dark:text-zinc-400">
+                    {isPictureOnlyCbt
+                      ? 'Soal pilihan gambar (CBT): pilih ilustrasi 1–4 yang sesuai dengan audio.'
+                      : 'Soal pilihan gambar (format Choukai JFT-Basic).'}
+                  </p>
+                )}
+                <div className={hasOptionVisuals ? 'grid gap-3 sm:grid-cols-2' : 'space-y-2.5'}>
+                  {currentQuestion.options.map((opt, idx) => {
+                    const isSelected = answers[currentQuestion.id] === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() =>
+                          setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))
+                        }
+                        className={`flex w-full rounded-lg border transition-colors text-left ${
+                          hasOptionVisuals
+                            ? 'flex-col gap-2.5 p-3.5'
+                            : 'items-start gap-3 px-4 py-3'
+                        } ${
+                          isSelected
+                            ? 'border-indigo-600 bg-indigo-50/80 text-stone-950 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-white'
+                            : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-800 dark:border-zinc-800 dark:bg-[#10131A] dark:hover:bg-zinc-800/70 dark:text-zinc-200'
+                        }`}
+                      >
+                        {opt.visual ? (
+                          <>
+                            <div className="flex w-full items-center gap-2.5">
+                              <span
+                                className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                                  isSelected
+                                    ? 'bg-indigo-700 text-white dark:bg-indigo-500'
+                                    : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                }`}
+                              >
+                                {opt.label}
+                              </span>
+                              {isPictureOnlyCbt ? (
+                                <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                                  Pilihan {opt.label}
+                                </span>
+                              ) : (
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-jp text-sm font-medium leading-snug">{opt.jp}</div>
+                                  {!timedMode && showFurigana && opt.reading && (
+                                    <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                                      {opt.reading}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                            <div className="w-full">
+                              <OptionVisual visualId={opt.visual} />
+                            </div>
+                          </>
+                        ) : (
+                          <>
                             <span
-                              className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                              className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
                                 isSelected
                                   ? 'bg-indigo-700 text-white dark:bg-indigo-500'
                                   : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
@@ -1066,43 +1105,20 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                             >
                               {opt.label}
                             </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="font-jp text-sm font-medium leading-snug">{opt.jp}</div>
+                            <div>
+                              <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
                               {!timedMode && showFurigana && opt.reading && (
                                 <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
                                   {opt.reading}
                                 </div>
                               )}
                             </div>
-                          </div>
-                          <div className="w-full">
-                            <OptionVisual visualId={opt.visual} />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <span
-                            className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
-                              isSelected
-                                ? 'bg-indigo-700 text-white dark:bg-indigo-500'
-                                : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
-                            }`}
-                          >
-                            {opt.label}
-                          </span>
-                          <div>
-                            <div className="font-jp text-sm sm:text-base font-medium">{opt.jp}</div>
-                            {!timedMode && showFurigana && opt.reading && (
-                              <div className="font-jp text-xs text-stone-500 dark:text-zinc-400">
-                                {opt.reading}
-                              </div>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </button>
-                  );
-                })}
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })()}

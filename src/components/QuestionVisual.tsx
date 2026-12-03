@@ -434,12 +434,335 @@ export const QuestionVisual: React.FC<QuestionVisualProps> = ({ visualId, notice
   }
 };
 
-export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId }) => {
+function renderClockSvg(hour: number, minute: number, periodLabel: string) {
+  const minuteAngle = (minute / 60) * 360;
+  const hourAngle = ((hour % 12) + minute / 60) * 30;
+  const hx = 28 + 10 * Math.sin((hourAngle * Math.PI) / 180);
+  const hy = 28 - 10 * Math.cos((hourAngle * Math.PI) / 180);
+  const mx = 28 + 15 * Math.sin((minuteAngle * Math.PI) / 180);
+  const my = 28 - 15 * Math.cos((minuteAngle * Math.PI) / 180);
+  const timeStr = `${hour}:${String(minute).padStart(2, '0')}`;
+
+  return (
+    <svg viewBox="0 0 112 64" className="h-20 w-full max-w-[160px]" aria-hidden="true">
+      <circle cx="28" cy="32" r="22" className="fill-white stroke-stone-700 dark:fill-zinc-900 dark:stroke-zinc-300" strokeWidth="2.5" />
+      <text x="28" y="17" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[7px] font-bold">12</text>
+      <text x="44" y="34.5" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[7px] font-bold">3</text>
+      <text x="28" y="50" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[7px] font-bold">6</text>
+      <text x="12" y="34.5" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[7px] font-bold">9</text>
+      <g transform="translate(0,4)">
+        <line x1="28" y1="28" x2={hx} y2={hy} stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-900 dark:text-white" />
+        <line x1="28" y1="28" x2={mx} y2={my} stroke="#4f46e5" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="28" cy="28" r="2.2" className="fill-indigo-600" />
+      </g>
+      <rect x="58" y="16" width="48" height="32" rx="5" className="fill-stone-100 stroke-stone-300 dark:fill-zinc-800 dark:stroke-zinc-700" strokeWidth="1.2" />
+      <text x="82" y="30" textAnchor="middle" className="fill-stone-500 dark:fill-zinc-400 text-[8px] font-medium">{periodLabel}</text>
+      <text x="82" y="43" textAnchor="middle" className="fill-stone-900 dark:fill-white text-[13px] font-bold">{timeStr}</text>
+    </svg>
+  );
+}
+
+export const OptionVisual: React.FC<{ visualId: OptionVisualId; compact?: boolean }> = ({
+  visualId,
+  compact = false,
+}) => {
   const icon = (() => {
     switch (visualId) {
+      case 'opt-clock-100':
+        return renderClockSvg(1, 0, 'PM · 午後');
+      case 'opt-clock-200':
+        return renderClockSvg(2, 0, 'PM · 午後');
+      case 'opt-clock-300':
+        return renderClockSvg(3, 0, 'PM · 午後');
+      case 'opt-clock-400':
+        return renderClockSvg(4, 0, 'PM · 午後');
+      case 'opt-clock-430':
+        return renderClockSvg(4, 30, 'PM · 午後');
+      case 'opt-clock-500':
+        return renderClockSvg(5, 0, 'PM · 午後');
+      case 'opt-clock-530':
+        return renderClockSvg(5, 30, 'PM · 午後');
+      case 'opt-clock-600':
+        return renderClockSvg(6, 0, 'PM · 午後');
+      case 'opt-clock-630':
+        return renderClockSvg(6, 30, 'PM · 午後');
+      case 'opt-clock-700':
+        return renderClockSvg(7, 0, 'PM · 午後');
+
+      case 'opt-pay-cash':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="10" y="14" width="46" height="28" rx="3" className="fill-emerald-100 stroke-emerald-700 dark:fill-emerald-950/60 dark:stroke-emerald-400" strokeWidth="2" />
+            <text x="33" y="33" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[13px] font-bold">¥1000</text>
+            <circle cx="67" cy="34" r="10" className="fill-amber-300 stroke-amber-700" strokeWidth="1.8" />
+            <text x="67" y="38" textAnchor="middle" className="fill-amber-950 text-[10px] font-bold">¥</text>
+          </svg>
+        );
+      case 'opt-pay-points':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="18" y="12" width="52" height="32" rx="4" className="fill-amber-400 stroke-amber-700" strokeWidth="2" />
+            <circle cx="34" cy="28" r="9" className="fill-white" />
+            <text x="34" y="32" textAnchor="middle" className="fill-amber-700 text-[11px] font-extrabold">P</text>
+            <text x="56" y="31" textAnchor="middle" className="fill-amber-950 text-[8px] font-bold">POINT</text>
+          </svg>
+        );
+      case 'opt-pay-card':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="16" y="12" width="56" height="32" rx="4" className="fill-indigo-700 stroke-indigo-900" strokeWidth="1.8" />
+            <rect x="16" y="18" width="56" height="6" className="fill-zinc-900" />
+            <rect x="23" y="29" width="10" height="7" rx="1" className="fill-amber-300" />
+            <text x="54" y="36" textAnchor="middle" className="fill-indigo-100 text-[7px] font-bold">CREDIT</text>
+          </svg>
+        );
+      case 'opt-pay-bank':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <polygon points="44,8 68,20 20,20" className="fill-sky-700" />
+            <rect x="24" y="20" width="6" height="20" className="fill-sky-600" />
+            <rect x="41" y="20" width="6" height="20" className="fill-sky-600" />
+            <rect x="58" y="20" width="6" height="20" className="fill-sky-600" />
+            <rect x="18" y="40" width="52" height="5" rx="1" className="fill-sky-800" />
+          </svg>
+        );
+
+      case 'opt-trans-walk':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <circle cx="44" cy="14" r="5" className="fill-stone-800 dark:fill-zinc-200" />
+            <path d="M44 20 L42 33 L33 48 M42 33 L52 48 M34 28 L44 22 L54 29" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className="text-stone-800 dark:text-zinc-200" />
+          </svg>
+        );
+      case 'opt-trans-subway':
+      case 'opt-trans-train':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="24" y="9" width="40" height="34" rx="6" className="fill-sky-600 stroke-sky-800" strokeWidth="2" />
+            <rect x="29" y="15" width="13" height="10" rx="2" className="fill-sky-100" />
+            <rect x="46" y="15" width="13" height="10" rx="2" className="fill-sky-100" />
+            <circle cx="31" cy="35" r="2.5" className="fill-amber-300" />
+            <circle cx="57" cy="35" r="2.5" className="fill-amber-300" />
+            <line x1="26" y1="49" x2="36" y2="43" stroke="currentColor" strokeWidth="2.5" className="text-stone-600 dark:text-zinc-400" />
+            <line x1="62" y1="49" x2="52" y2="43" stroke="currentColor" strokeWidth="2.5" className="text-stone-600 dark:text-zinc-400" />
+          </svg>
+        );
+      case 'opt-trans-bike':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <circle cx="24" cy="37" r="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-emerald-700 dark:text-emerald-400" />
+            <circle cx="62" cy="37" r="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-emerald-700 dark:text-emerald-400" />
+            <polyline points="24,37 38,21 54,21 62,37 42,37 35,17 29,17" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-700 dark:text-emerald-400" />
+          </svg>
+        );
+      case 'opt-trans-bus':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="14" y="13" width="60" height="28" rx="4" className="fill-indigo-600 stroke-indigo-800" strokeWidth="2" />
+            <rect x="19" y="18" width="14" height="10" rx="1.5" className="fill-sky-100" />
+            <rect x="37" y="18" width="14" height="10" rx="1.5" className="fill-sky-100" />
+            <rect x="55" y="18" width="14" height="10" rx="1.5" className="fill-sky-100" />
+            <circle cx="27" cy="43" r="5" className="fill-stone-800 dark:fill-zinc-300" />
+            <circle cx="61" cy="43" r="5" className="fill-stone-800 dark:fill-zinc-300" />
+          </svg>
+        );
+
+      case 'opt-food-curry':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <ellipse cx="44" cy="34" rx="28" ry="13" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-600" strokeWidth="2" />
+            <path d="M22 33 C22 24 44 24 44 33 Z" className="fill-amber-700" />
+            <path d="M42 33 C42 25 66 25 66 33 Z" className="fill-stone-100 stroke-stone-300" strokeWidth="1" />
+            <circle cx="30" cy="30" r="2.5" className="fill-orange-400" />
+            <circle cx="37" cy="29" r="2" className="fill-amber-300" />
+          </svg>
+        );
+      case 'opt-food-udon':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M20 26 C20 44 68 44 68 26 Z" className="fill-stone-800 dark:fill-zinc-700" />
+            <ellipse cx="44" cy="26" rx="24" ry="5" className="fill-amber-200 stroke-stone-700" strokeWidth="1.5" />
+            <path d="M28 26 Q36 22 44 26 Q52 22 60 26" fill="none" stroke="#fffbeb" strokeWidth="3" strokeLinecap="round" />
+            <path d="M34 15 Q32 10 35 6 M44 14 Q42 9 45 5 M54 15 Q52 10 55 6" fill="none" stroke="#9ca3af" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        );
+      case 'opt-food-bento':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="18" y="13" width="52" height="32" rx="4" className="fill-rose-900 stroke-stone-900" strokeWidth="2" />
+            <rect x="22" y="17" width="20" height="24" rx="2" className="fill-white" />
+            <circle cx="32" cy="29" r="3" className="fill-red-500" />
+            <rect x="46" y="17" width="20" height="11" rx="2" className="fill-amber-400" />
+            <rect x="46" y="30" width="20" height="11" rx="2" className="fill-emerald-400" />
+          </svg>
+        );
+      case 'opt-food-ramen':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M20 26 C20 44 68 44 68 26 Z" className="fill-red-700" />
+            <ellipse cx="44" cy="26" rx="24" ry="5" className="fill-amber-300" />
+            <circle cx="35" cy="24" r="4" className="fill-white" />
+            <circle cx="35" cy="24" r="2" className="fill-amber-400" />
+            <rect x="46" y="21" width="12" height="5" rx="2" className="fill-amber-800" />
+            <line x1="56" y1="11" x2="72" y2="22" stroke="currentColor" strokeWidth="2.2" className="text-stone-700 dark:text-zinc-300" />
+            <line x1="59" y1="8" x2="75" y2="19" stroke="currentColor" strokeWidth="2.2" className="text-stone-700 dark:text-zinc-300" />
+          </svg>
+        );
+
+      case 'opt-lunch-small-icedtea':
+        return (
+          <svg viewBox="0 0 100 56" className="h-16 w-full max-w-[155px]" aria-hidden="true">
+            {/* Set meal tray + small rice + iced tea */}
+            <rect x="10" y="18" width="44" height="28" rx="3" className="fill-amber-100 stroke-amber-700 dark:fill-zinc-800 dark:stroke-amber-500" strokeWidth="1.5" />
+            <path d="M16 32 C16 40 32 40 32 32 Z" className="fill-indigo-700" />
+            <path d="M18 32 C20 28 28 28 30 32 Z" className="fill-white" />
+            <rect x="35" y="23" width="14" height="14" rx="2" className="fill-amber-500" />
+            {/* Iced tea with ice cubes & straw */}
+            <rect x="64" y="16" width="18" height="30" rx="2" className="fill-amber-600/80 stroke-stone-600" strokeWidth="1.5" />
+            <rect x="68" y="20" width="5" height="5" className="fill-sky-100" />
+            <rect x="74" y="24" width="5" height="5" className="fill-sky-100" />
+            <line x1="76" y1="8" x2="72" y2="28" stroke="#ef4444" strokeWidth="2" />
+          </svg>
+        );
+      case 'opt-lunch-reg-coffee':
+        return (
+          <svg viewBox="0 0 100 56" className="h-16 w-full max-w-[155px]" aria-hidden="true">
+            <rect x="10" y="18" width="44" height="28" rx="3" className="fill-amber-100 stroke-amber-700 dark:fill-zinc-800 dark:stroke-amber-500" strokeWidth="1.5" />
+            <path d="M15 32 C15 41 34 41 34 32 Z" className="fill-indigo-700" />
+            <path d="M16 32 C18 22 31 22 33 32 Z" className="fill-white" />
+            <rect x="36" y="23" width="14" height="14" rx="2" className="fill-amber-500" />
+            <rect x="64" y="24" width="18" height="20" rx="3" className="fill-stone-800 stroke-stone-500" strokeWidth="1.5" />
+            <path d="M82 28 C87 28 87 38 82 38" fill="none" stroke="currentColor" strokeWidth="2" className="text-stone-600 dark:text-zinc-300" />
+            <path d="M69 18 Q71 13 69 10 M76 18 Q78 13 76 10" fill="none" stroke="#9ca3af" strokeWidth="1.5" />
+          </svg>
+        );
+      case 'opt-lunch-small-hotcoffee':
+        return (
+          <svg viewBox="0 0 100 56" className="h-16 w-full max-w-[155px]" aria-hidden="true">
+            <rect x="10" y="18" width="44" height="28" rx="3" className="fill-amber-100 stroke-amber-700 dark:fill-zinc-800 dark:stroke-amber-500" strokeWidth="1.5" />
+            <path d="M16 32 C16 40 32 40 32 32 Z" className="fill-indigo-700" />
+            <path d="M18 32 C20 28 28 28 30 32 Z" className="fill-white" />
+            <rect x="35" y="23" width="14" height="14" rx="2" className="fill-amber-500" />
+            <rect x="64" y="24" width="18" height="20" rx="3" className="fill-amber-950 stroke-stone-500" strokeWidth="1.5" />
+            <path d="M82 28 C87 28 87 38 82 38" fill="none" stroke="currentColor" strokeWidth="2" className="text-stone-600 dark:text-zinc-300" />
+            <path d="M69 18 Q71 13 69 10 M76 18 Q78 13 76 10" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+          </svg>
+        );
+      case 'opt-lunch-curry-icedtea':
+        return (
+          <svg viewBox="0 0 100 56" className="h-16 w-full max-w-[155px]" aria-hidden="true">
+            <ellipse cx="32" cy="34" rx="22" ry="11" className="fill-white stroke-stone-400" strokeWidth="1.5" />
+            <path d="M15 33 C15 26 32 26 32 33 Z" className="fill-amber-700" />
+            <path d="M31 33 C31 27 48 27 48 33 Z" className="fill-stone-100" />
+            <rect x="64" y="16" width="18" height="30" rx="2" className="fill-amber-600/80 stroke-stone-600" strokeWidth="1.5" />
+            <rect x="68" y="20" width="5" height="5" className="fill-sky-100" />
+            <line x1="76" y1="8" x2="72" y2="28" stroke="#ef4444" strokeWidth="2" />
+          </svg>
+        );
+
+      case 'opt-cloth-shoes':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M16 36 L26 20 L38 22 L46 31 L68 33 L68 41 L16 41 Z" className="fill-sky-600 stroke-stone-800" strokeWidth="2" />
+            <rect x="16" y="38" width="52" height="4" rx="1" className="fill-white" />
+          </svg>
+        );
+      case 'opt-cloth-shirt-pants':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M22 10 L14 18 L20 22 L23 18 L23 30 L41 30 L41 18 L44 22 L50 18 L42 10 Z" className="fill-white stroke-stone-600" strokeWidth="1.8" />
+            <path d="M52 16 L68 16 L71 46 L63 46 L60 28 L57 46 L49 46 Z" className="fill-indigo-800" />
+          </svg>
+        );
+      case 'opt-cloth-coat':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M32 9 L20 20 L26 25 L31 18 L31 47 L57 47 L57 18 L62 25 L68 20 L56 9 L48 13 L40 13 Z" className="fill-zinc-800 stroke-zinc-500" strokeWidth="1.5" />
+          </svg>
+        );
+      case 'opt-cloth-blue-dress':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M35 10 L30 22 L22 46 L66 46 L58 22 L53 10 L48 14 L40 14 Z" className="fill-sky-600 stroke-sky-800" strokeWidth="1.8" />
+            <line x1="31" y1="24" x2="57" y2="24" stroke="#bae6fd" strokeWidth="2" />
+          </svg>
+        );
+
+      case 'opt-act-gloves-cardboard':
+        return (
+          <svg viewBox="0 0 92 56" className="h-16 w-full max-w-[150px]" aria-hidden="true">
+            {/* Work glove */}
+            <path d="M16 32 L16 20 C16 17 20 17 20 20 L20 25 L22 15 C22 12 26 12 26 15 L26 25 L28 16 C28 13 32 13 32 16 L32 36 L18 36 Z" className="fill-amber-300 stroke-stone-700" strokeWidth="1.8" />
+            {/* Cardboard box + outward arrow */}
+            <rect x="44" y="18" width="28" height="24" rx="2" className="fill-amber-700/80 stroke-amber-950" strokeWidth="1.8" />
+            <line x1="44" y1="26" x2="72" y2="26" stroke="#fef3c7" strokeWidth="1.5" />
+            <path d="M74 28 L84 28 M80 24 L84 28 L80 32" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        );
+      case 'opt-act-box-stairs':
+        return (
+          <svg viewBox="0 0 92 56" className="h-16 w-full max-w-[150px]" aria-hidden="true">
+            <polyline points="20,46 36,46 36,36 52,36 52,26 68,26 68,16" fill="none" stroke="currentColor" strokeWidth="3" className="text-stone-600 dark:text-zinc-300" />
+            <rect x="26" y="16" width="20" height="16" rx="2" className="fill-amber-600 stroke-amber-900" strokeWidth="1.5" />
+            <text x="64" y="46" textAnchor="middle" className="fill-indigo-600 dark:fill-indigo-400 text-[10px] font-bold">2F↑</text>
+          </svg>
+        );
+      case 'opt-act-sweep-room':
+        return (
+          <svg viewBox="0 0 92 56" className="h-16 w-full max-w-[150px]" aria-hidden="true">
+            <line x1="48" y1="10" x2="36" y2="36" stroke="#78350f" strokeWidth="3" strokeLinecap="round" />
+            <polygon points="28,36 44,36 48,48 24,48" className="fill-amber-400 stroke-stone-700" strokeWidth="1.5" />
+            <text x="66" y="34" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-300 text-[10px] font-bold">2F</text>
+          </svg>
+        );
+      case 'opt-act-order-box':
+        return (
+          <svg viewBox="0 0 92 56" className="h-16 w-full max-w-[150px]" aria-hidden="true">
+            <rect x="20" y="12" width="26" height="34" rx="2" className="fill-white stroke-stone-600 dark:fill-zinc-900 dark:stroke-zinc-400" strokeWidth="1.8" />
+            <line x1="25" y1="20" x2="41" y2="20" stroke="currentColor" strokeWidth="2" className="text-stone-500" />
+            <line x1="25" y1="27" x2="38" y2="27" stroke="currentColor" strokeWidth="2" className="text-stone-500" />
+            <rect x="52" y="24" width="22" height="18" rx="2" className="fill-amber-500 stroke-amber-800" strokeWidth="1.5" />
+            <text x="63" y="36" textAnchor="middle" className="fill-white text-[9px] font-bold">+NEW</text>
+          </svg>
+        );
+
+      case 'opt-prob-leak':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <path d="M18 20 L48 20 L48 28" fill="none" stroke="#64748b" strokeWidth="7" strokeLinecap="round" />
+            <path d="M48 33 C43 40 43 46 48 46 C53 46 53 40 48 33 Z" className="fill-sky-500" />
+            <path d="M36 37 C32 42 32 47 36 47 C40 47 40 42 36 37 Z" className="fill-sky-400" />
+          </svg>
+        );
+      case 'opt-prob-noise':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="18" y="18" width="26" height="26" rx="2" className="fill-stone-200 stroke-stone-600 dark:fill-zinc-800" strokeWidth="1.5" />
+            <path d="M52 22 C58 26 58 34 52 38 M58 16 C67 24 67 36 58 44" fill="none" stroke="#ef4444" strokeWidth="2.8" strokeLinecap="round" />
+          </svg>
+        );
+      case 'opt-prob-key':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <circle cx="28" cy="28" r="9" fill="none" stroke="#d97706" strokeWidth="3.5" />
+            <line x1="37" y1="28" x2="62" y2="28" stroke="#d97706" strokeWidth="3.5" strokeLinecap="round" />
+            <line x1="53" y1="28" x2="53" y2="36" stroke="#d97706" strokeWidth="3" />
+            <text x="66" y="20" className="fill-red-600 text-[14px] font-bold">?</text>
+          </svg>
+        );
+      case 'opt-prob-ac':
+        return (
+          <svg viewBox="0 0 88 56" className="h-16 w-full max-w-[140px]" aria-hidden="true">
+            <rect x="16" y="10" width="56" height="20" rx="3" className="fill-white stroke-stone-700 dark:fill-zinc-800 dark:stroke-zinc-300" strokeWidth="2" />
+            <line x1="22" y1="24" x2="66" y2="24" stroke="currentColor" strokeWidth="2" className="text-stone-400" />
+            <line x1="30" y1="34" x2="58" y2="48" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+            <line x1="58" y1="34" x2="30" y2="48" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        );
+
       case 'opt-folding-umbrella':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M10 26 C14 14 42 14 46 26 Z" className="fill-indigo-600" />
             <line x1="28" y1="26" x2="28" y2="44" stroke="currentColor" strokeWidth="2.5" className="text-stone-700 dark:text-zinc-300" />
             <rect x="24" y="43" width="8" height="5" rx="2" className="fill-stone-700 dark:fill-zinc-300" />
@@ -447,14 +770,14 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-heavy-coat':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M18 12 L10 22 L15 26 L18 20 L18 46 L38 46 L38 20 L41 26 L46 22 L38 12 L32 15 L24 15 Z" className="fill-stone-700 dark:fill-zinc-300" />
             <line x1="28" y1="15" x2="28" y2="46" stroke="currentColor" strokeWidth="1.5" className="text-stone-300 dark:text-zinc-700" />
           </svg>
         );
       case 'opt-hat-sunglasses':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <ellipse cx="28" cy="22" rx="18" ry="4" className="fill-amber-400" />
             <path d="M18 22 C18 12 38 12 38 22 Z" className="fill-amber-500" />
             <rect x="14" y="34" width="11" height="7" rx="2" className="fill-stone-800 dark:fill-zinc-200" />
@@ -464,21 +787,21 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-empty-hands':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <circle cx="28" cy="28" r="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="4 3" className="text-stone-400 dark:text-zinc-500" />
             <line x1="17" y1="28" x2="39" y2="28" stroke="currentColor" strokeWidth="2.5" className="text-stone-500 dark:text-zinc-400" />
           </svg>
         );
       case 'opt-long-umbrella':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M8 24 C14 10 42 10 48 24 Z" className="fill-sky-600" />
             <path d="M28 24 L28 44 C28 48 34 48 34 44" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-stone-700 dark:text-zinc-300" />
           </svg>
         );
       case 'opt-locker-key':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <circle cx="19" cy="28" r="8" fill="none" stroke="#d97706" strokeWidth="3.5" />
             <line x1="27" y1="28" x2="46" y2="28" stroke="#d97706" strokeWidth="3.5" strokeLinecap="round" />
             <line x1="39" y1="28" x2="39" y2="35" stroke="#d97706" strokeWidth="3" />
@@ -487,7 +810,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-blue-notebook':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="15" y="10" width="26" height="36" rx="3" className="fill-blue-600" />
             <rect x="15" y="10" width="5" height="36" rx="1" className="fill-blue-800" />
             <rect x="24" y="17" width="12" height="6" rx="1" className="fill-white" />
@@ -495,7 +818,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-black-bag':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M21 20 C21 13 35 13 35 20" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-stone-700 dark:text-zinc-300" />
             <rect x="12" y="20" width="32" height="24" rx="4" className="fill-stone-800 dark:fill-zinc-300" />
             <line x1="12" y1="29" x2="44" y2="29" stroke="currentColor" strokeWidth="1.5" className="text-stone-500 dark:text-zinc-600" />
@@ -503,7 +826,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-cup-table':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <line x1="8" y1="40" x2="48" y2="40" stroke="currentColor" strokeWidth="3" className="text-amber-700" />
             <rect x="20" y="20" width="16" height="18" rx="2" className="fill-sky-200 stroke-sky-700" strokeWidth="2" />
             <circle cx="24" cy="14" r="2" className="fill-sky-500" />
@@ -512,7 +835,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-cup-shelf-bottom':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="10" width="32" height="36" rx="2" fill="none" stroke="currentColor" strokeWidth="2" className="text-stone-600 dark:text-zinc-400" />
             <line x1="12" y1="22" x2="44" y2="22" stroke="currentColor" strokeWidth="1.5" className="text-stone-400" />
             <line x1="12" y1="34" x2="44" y2="34" stroke="currentColor" strokeWidth="1.5" className="text-stone-400" />
@@ -521,7 +844,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-cup-shelf-top':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="10" width="32" height="36" rx="2" fill="none" stroke="currentColor" strokeWidth="2" className="text-stone-600 dark:text-zinc-400" />
             <line x1="12" y1="22" x2="44" y2="22" stroke="currentColor" strokeWidth="1.5" className="text-stone-400" />
             <line x1="12" y1="34" x2="44" y2="34" stroke="currentColor" strokeWidth="1.5" className="text-stone-400" />
@@ -530,7 +853,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-cup-fridge':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="16" y="8" width="24" height="40" rx="3" className="fill-cyan-50 stroke-cyan-700 dark:fill-zinc-800 dark:stroke-cyan-400" strokeWidth="2" />
             <line x1="16" y1="22" x2="40" y2="22" stroke="currentColor" strokeWidth="1.5" className="text-cyan-700 dark:text-cyan-400" />
             <rect x="23" y="28" width="10" height="12" rx="1" className="fill-sky-500" />
@@ -538,13 +861,13 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-rain-boots':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M18 12 L28 12 L28 36 L40 36 L40 44 L18 44 Z" className="fill-amber-500 stroke-stone-800" strokeWidth="2" />
           </svg>
         );
       case 'opt-sunglasses':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="10" y="22" width="14" height="10" rx="3" className="fill-stone-800 dark:fill-zinc-200" />
             <rect x="32" y="22" width="14" height="10" rx="3" className="fill-stone-800 dark:fill-zinc-200" />
             <line x1="24" y1="25" x2="32" y2="25" stroke="currentColor" strokeWidth="2.5" className="text-stone-700 dark:text-zinc-300" />
@@ -552,7 +875,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-black-wallet':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="11" y="16" width="34" height="24" rx="4" className="fill-stone-800 dark:fill-zinc-200" />
             <rect x="32" y="24" width="14" height="8" rx="2" className="fill-stone-600 dark:fill-zinc-500" />
             <circle cx="37" cy="28" r="1.8" className="fill-amber-400" />
@@ -560,21 +883,21 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-white-umbrella':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <path d="M10 25 C15 12 41 12 46 25 Z" className="fill-white stroke-stone-500" strokeWidth="2" />
             <path d="M28 25 L28 43 C28 47 34 47 34 43" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-stone-600 dark:text-zinc-300" />
           </svg>
         );
       case 'opt-blue-scarf':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="14" y="16" width="28" height="10" rx="4" className="fill-sky-600" />
             <rect x="26" y="22" width="9" height="24" rx="2" className="fill-sky-500" />
           </svg>
         );
       case 'opt-smartphone':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="18" y="10" width="20" height="36" rx="3" className="fill-stone-800 dark:fill-zinc-200" />
             <rect x="21" y="14" width="14" height="25" className="fill-sky-100 dark:fill-zinc-800" />
             <circle cx="28" cy="42" r="1.5" className="fill-stone-400" />
@@ -582,14 +905,14 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-check-pencil':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="12" width="32" height="32" rx="3" className="fill-white stroke-stone-400 dark:fill-zinc-900" strokeWidth="2" />
             <polyline points="20,28 26,34 36,22" fill="none" stroke="#57534e" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         );
       case 'opt-check-blue-ox':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="12" width="32" height="32" rx="3" className="fill-white stroke-stone-400 dark:fill-zinc-900" strokeWidth="2" />
             <circle cx="22" cy="28" r="5" fill="none" stroke="#2563eb" strokeWidth="3" />
             <line x1="31" y1="23" x2="39" y2="33" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" />
@@ -598,7 +921,7 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-check-red-ox':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="12" width="32" height="32" rx="3" className="fill-white stroke-stone-400 dark:fill-zinc-900" strokeWidth="2" />
             <circle cx="22" cy="28" r="5" fill="none" stroke="#dc2626" strokeWidth="3" />
             <line x1="31" y1="23" x2="39" y2="33" stroke="#dc2626" strokeWidth="3" strokeLinecap="round" />
@@ -607,15 +930,23 @@ export const OptionVisual: React.FC<{ visualId: OptionVisualId }> = ({ visualId 
         );
       case 'opt-check-blank':
         return (
-          <svg viewBox="0 0 56 56" className="h-12 w-12" aria-hidden="true">
+          <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
             <rect x="12" y="12" width="32" height="32" rx="3" className="fill-white stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="2" strokeDasharray="4 3" />
           </svg>
         );
     }
   })();
 
+  if (compact) {
+    return (
+      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#FAF9F6] px-2 dark:border-zinc-700 dark:bg-[#14171E]">
+        {icon}
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#FAF9F6] dark:border-zinc-700 dark:bg-[#14171E]">
+    <div className="flex h-24 w-full items-center justify-center rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 dark:border-zinc-700 dark:bg-[#14171E]">
       {icon}
     </div>
   );
