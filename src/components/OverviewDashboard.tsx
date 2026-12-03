@@ -8,6 +8,7 @@ import {
   Languages,
   Layers,
   Sparkles,
+  Swords,
 } from 'lucide-react';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { HIRAGANA_DATA, KANJI_250_DATA, KATAKANA_DATA } from '../data/scriptData';
@@ -33,6 +34,7 @@ interface OverviewDashboardProps {
   onStartVocabQuiz: () => void;
   onStartGrammarDrill: () => void;
   onStartTryout: () => void;
+  onStartKanjiGame?: () => void;
   onOpenScheduleTrack: (track: ScheduleTrackId) => void;
 }
 
@@ -50,6 +52,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   onStartVocabQuiz,
   onStartGrammarDrill,
   onStartTryout,
+  onStartKanjiGame,
   onOpenScheduleTrack,
 }) => {
   const t = UI_TEXT[lang].overview;
@@ -254,14 +257,24 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                 {t.scriptsDesc}
               </p>
             </div>
-            <div className="mt-5 flex items-center gap-2 border-t border-stone-100 pt-4 dark:border-zinc-800/80">
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4 dark:border-zinc-800/80">
               <button
                 type="button"
                 onClick={() => onNavigate('scripts')}
-                className="w-full rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 transition-colors dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="flex-1 rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {t.scriptsCta}
               </button>
+              {onStartKanjiGame && (
+                <button
+                  type="button"
+                  onClick={onStartKanjiGame}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                >
+                  <Swords className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{lang === 'id' ? 'Game Duel Kanji (Lv 1–10)' : 'Kanji Battle (Lv 1–10)'}</span>
+                </button>
+              )}
             </div>
           </article>
 

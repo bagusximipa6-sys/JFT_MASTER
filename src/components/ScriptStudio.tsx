@@ -25,11 +25,13 @@ import {
 import {
   AppLanguage,
   KanaChar,
+  KanjiBattleProgress,
   KanjiItem,
   SessionRecord,
   SRSQuality,
   SRSState,
 } from '../types/study';
+import { KanjiBattleGame } from './KanjiBattleGame';
 import { KanjiWritingPad } from './KanjiWritingPad';
 import { SessionFeedbackCard } from './SessionFeedbackCard';
 
@@ -40,6 +42,7 @@ export type ScriptSubMode =
   | 'kanji-srs'
   | 'kanji-write'
   | 'kanji-match'
+  | 'kanji-game'
   | 'drill';
 
 interface ScriptStudioProps {
@@ -52,6 +55,8 @@ interface ScriptStudioProps {
   srsMap: Record<string, SRSState>;
   bookmarks: string[];
   showRomaji: boolean;
+  battleProgress?: KanjiBattleProgress;
+  onUpdateBattleProgress?: (next: KanjiBattleProgress) => void;
   onRecordSRS: (itemId: string, itemType: 'vocab' | 'grammar' | 'kanji', quality: SRSQuality) => void;
   onSaveSession: (session: SessionRecord) => void;
   onToggleBookmark: (itemId: string) => void;
@@ -164,6 +169,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   srsMap,
   bookmarks,
   showRomaji,
+  battleProgress,
+  onUpdateBattleProgress,
   onRecordSRS,
   onSaveSession,
   onToggleBookmark,
@@ -479,6 +486,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
         startKanjiWrite(focusKanjiIds);
       } else if (initialMode === 'kanji-match') {
         startKanjiMatch(focusKanjiIds);
+      } else if (initialMode === 'kanji-game') {
+        onFocusModeChange(false);
       } else if (initialMode === 'drill') {
         startDrill(initialDrillKind);
       }
@@ -502,6 +511,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
       startKanjiWrite();
     } else if (next === 'kanji-match') {
       startKanjiMatch();
+    } else if (next === 'kanji-game') {
+      onFocusModeChange(false);
     } else if (next === 'drill') {
       startDrill(drillKind);
     }
@@ -582,6 +593,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
                 { id: 'kanji', label: '250 Kanji' },
                 { id: 'kanji-write', label: lang === 'id' ? 'Menulis Kanji' : 'Write Kanji' },
                 { id: 'kanji-match', label: lang === 'id' ? 'Pasangkan Kanji' : 'Match Kanji' },
+                { id: 'kanji-game', label: lang === 'id' ? 'Game Duel Kanji' : 'Kanji Battle' },
                 { id: 'kanji-srs', label: t.tabSrs(dueKanjiCount) },
                 { id: 'drill', label: t.tabDrill },
               ] as { id: ScriptSubMode; label: string }[]
@@ -1606,6 +1618,19 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             </div>
           ) : null}
         </>
+      )}
+
+      {/* MODE 8: GAME DUEL KANJI (SOLO BOSS & 2-PLAYER SPLIT DUEL) */}
+      {mode === 'kanji-game' && (
+        <KanjiBattleGame
+          lang={lang}
+          srsMap={srsMap}
+          battleProgress={battleProgress}
+          onUpdateBattleProgress={onUpdateBattleProgress ?? (() => undefined)}
+          onRecordSRS={onRecordSRS}
+          onSaveSession={onSaveSession}
+          onFocusModeChange={onFocusModeChange}
+        />
       )}
     </div>
   );

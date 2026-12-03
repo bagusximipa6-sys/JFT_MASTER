@@ -175,6 +175,10 @@ export default function App() {
               setActiveSection('grammar');
             }}
             onStartTryout={() => setActiveSection('tryout')}
+            onStartKanjiGame={() => {
+              setScriptTarget({ mode: 'kanji-game', nonce: Date.now() });
+              setActiveSection('scripts');
+            }}
             onOpenScheduleTrack={(track) => {
               updatePreferences({ scheduleTrack: track });
               handleNavigate('schedule');
@@ -225,6 +229,8 @@ export default function App() {
             srsMap={srsMap}
             bookmarks={snapshot.bookmarks}
             showRomaji={snapshot.preferences.showRomaji}
+            battleProgress={snapshot.preferences.kanjiBattleProgress}
+            onUpdateBattleProgress={(next) => updatePreferences({ kanjiBattleProgress: next })}
             onRecordSRS={recordSRSReview}
             onSaveSession={saveSession}
             onToggleBookmark={toggleBookmark}

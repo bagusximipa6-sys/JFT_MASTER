@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -72,7 +72,9 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   const [showScriptHint, setShowScriptHint] = useState<Record<string, boolean>>({});
   const [startedAt, setStartedAt] = useState<number>(Date.now());
   const [completedSession, setCompletedSession] = useState<SessionRecord | null>(null);
-  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect'>('all');
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'correct'>('all');
+  const [reviewSectionFilter, setReviewSectionFilter] = useState<'all' | JftSection>('all');
+  const reviewSectionRef = useRef<HTMLElement | null>(null);
   // Official JFT-Basic CBT sequential section lock & Listening forward-only state (when timedMode === true)
   const [unlockedSectionIdx, setUnlockedSectionIdx] = useState(0);
   const [maxListeningIdx, setMaxListeningIdx] = useState(-1);
@@ -108,8 +110,11 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     record.tryoutId = activeExam.id;
     onSaveSession(record);
     setCompletedSession(record);
+    setReviewFilter('all');
+    setReviewSectionFilter('all');
     setPhase('results');
     onFocusModeChange(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeExam.id, activeExam.title, answers, lang, onFocusModeChange, onSaveSession, questions, startedAt, stop]);
 
   // 60-minute CBT Countdown Timer
@@ -152,6 +157,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     setStartedAt(Date.now());
     setCompletedSession(null);
     setReviewFilter('all');
+    setReviewSectionFilter('all');
     setPhase('active');
     onFocusModeChange(true);
   };
@@ -411,10 +417,23 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   // PHASE 3: INSTANT RESULTS & REVIEW
   // ==========================================
   if (phase === 'results' && completedSession) {
-    const displayedQuestions =
-      reviewFilter === 'incorrect'
-        ? questions.filter((q) => answers[q.id] !== q.correctIndex)
-        : questions;
+    const incorrectCount = questions.length - completedSession.correctItems;
+    const correctCount = completedSession.correctItems;
+
+    const displayedQuestions = questions.filter((q) => {
+      const isRight = answers[q.id] === q.correctIndex;
+      if (reviewFilter === 'incorrect' && isRight) return false;
+      if (reviewFilter === 'correct' && !isRight) return false;
+      if (reviewSectionFilter !== 'all' && q.section !== reviewSectionFilter) return false;
+      return true;
+    });
+
+    const scrollToPembahasan = (filterMode?: 'all' | 'incorrect' | 'correct') => {
+      if (filterMode) setReviewFilter(filterMode);
+      window.setTimeout(() => {
+        reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    };
 
     return (
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
@@ -422,125 +441,366 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           session={completedSession}
           lang={lang}
           onRetry={() => setPhase('briefing')}
+          onReviewMissed={
+            incorrectCount > 0 ? () => scrollToPembahasan('incorrect') : undefined
+          }
           onBackToOverview={onBackToOverview}
         >
-          <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4 dark:border-zinc-800">
-              <div>
-                <h3 className="font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
-                  Pembahasan Soal ({displayedQuestions.length})
-                </h3>
-                <p className="text-xs text-stone-500 dark:text-zinc-400">
-                  Tinjau jawaban Anda beserta penjelasan konteks dan transkrip audio Choukai.
-                </p>
+          {/* Quick Action Strip to jump straight to detailed Pembahasan */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+            <div>
+              <h3 className="text-sm font-bold text-indigo-950 dark:text-indigo-100">
+                Pembahasan Lengkap Benar vs Salah ({questions.length} Soal)
+              </h3>
+              <p className="text-xs text-indigo-800 dark:text-indigo-200/80">
+                Bandingkan pilihan Anda dengan kunci jawaban, bacaan hiragana, arti pilihan, dan alasan tiap soal.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {incorrectCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => scrollToPembahasan('incorrect')}
+                  className="whitespace-nowrap shrink-0 rounded-lg bg-red-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-800 transition-colors dark:bg-red-600 dark:hover:bg-red-500"
+                >
+                  Bedah Soal Salah ({incorrectCount})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => scrollToPembahasan('all')}
+                className="whitespace-nowrap shrink-0 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-900 hover:bg-indigo-50 transition-colors dark:border-indigo-700 dark:bg-zinc-900 dark:text-indigo-200 dark:hover:bg-zinc-800"
+              >
+                Lihat Semua Pembahasan
+              </button>
+            </div>
+          </div>
+
+          <section
+            id="tryout-pembahasan"
+            ref={reviewSectionRef}
+            className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]"
+          >
+            <div className="space-y-4 border-b border-stone-100 pb-5 dark:border-zinc-800">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-stone-900 dark:text-zinc-100">
+                    Pembahasan Jawaban ({displayedQuestions.length} ditampilkan)
+                  </h3>
+                  <p className="text-xs text-stone-500 dark:text-zinc-400">
+                    Pilihan Anda (jika salah) ditandai merah, jawaban benar ditandai hijau, beserta pembahasan & tips JFT.
+                  </p>
+                </div>
+
+                {/* Status Filter */}
+                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('all')}
+                    className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      reviewFilter === 'all'
+                        ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    Semua ({questions.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('incorrect')}
+                    className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      reviewFilter === 'incorrect'
+                        ? 'bg-white text-red-700 shadow-xs dark:bg-zinc-800 dark:text-red-300'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    Salah / Kosong ({incorrectCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('correct')}
+                    className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      reviewFilter === 'correct'
+                        ? 'bg-white text-emerald-700 shadow-xs dark:bg-zinc-800 dark:text-emerald-300'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    Benar ({correctCount})
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-1 dark:bg-zinc-900">
+
+              {/* Section Filter */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setReviewFilter('all')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    reviewFilter === 'all'
-                      ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
-                      : 'text-stone-600 dark:text-zinc-400'
+                  onClick={() => setReviewSectionFilter('all')}
+                  className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    reviewSectionFilter === 'all'
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
+                      : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
                   }`}
                 >
-                  Semua ({questions.length})
+                  Semua Bagian
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setReviewFilter('incorrect')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    reviewFilter === 'incorrect'
-                      ? 'bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white'
-                      : 'text-stone-600 dark:text-zinc-400'
-                  }`}
-                >
-                  Salah / Kosong ({questions.length - completedSession.correctItems})
-                </button>
+                {SECTION_ORDER.map((sec, sIdx) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => setReviewSectionFilter(sec)}
+                    className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      reviewSectionFilter === sec
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
+                        : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
+                    }`}
+                  >
+                    Bagian {sIdx + 1}: {sec === 'Script & Vocabulary' ? '文字と語彙' : sec === 'Conversation & Expression' ? '会話と表現' : sec === 'Listening Comprehension' ? '聴解' : '読解'}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="mt-5 divide-y divide-stone-200 dark:divide-zinc-800">
-              {displayedQuestions.map((q) => {
-                const chosen = answers[q.id];
-                const isCorrect = chosen === q.correctIndex;
-                const qNum = questions.findIndex((item) => item.id === q.id) + 1;
+            {displayedQuestions.length === 0 ? (
+              <div className="py-10 text-center text-sm text-stone-500 dark:text-zinc-400">
+                Tidak ada soal pada filter ini. Pilih tab filter lain di atas untuk melihat pembahasan soal.
+              </div>
+            ) : (
+              <div className="mt-5 divide-y divide-stone-200 dark:divide-zinc-800">
+                {displayedQuestions.map((q) => {
+                  const chosen = answers[q.id];
+                  const isCorrect = chosen === q.correctIndex;
+                  const qNum = questions.findIndex((item) => item.id === q.id) + 1;
+                  const hasOptionVisuals = q.options.some((o) => Boolean(o.visual));
+                  const isPlayingRev = isSpeaking && activeKey === `rev-${q.id}`;
 
-                return (
-                  <div key={q.id} className="py-5 first:pt-2 last:pb-0 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-mono-num font-semibold text-stone-700 dark:text-zinc-300">
-                        Soal {qNum} · {SECTION_LABELS[q.section]}
-                      </span>
-                      {isCorrect ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Benar
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-semibold text-red-700 dark:text-red-400">
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          {chosen === undefined ? 'Tidak dijawab' : 'Kurang tepat'}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="font-jp whitespace-pre-line text-sm font-medium text-stone-900 dark:text-zinc-100">
-                      {q.stemJp}
-                    </p>
-
-                    {q.visual && (
-                      <div className="py-1">
-                        <QuestionVisual visualId={q.visual} noticeBox={q.noticeBox} />
-                      </div>
-                    )}
-
-                    {q.audioDialogue && (
-                      <div className="rounded-lg bg-[#FAF9F6] p-3 text-xs space-y-1 dark:bg-[#10131A]">
-                        <div className="flex items-center justify-between font-medium text-stone-500 dark:text-zinc-400">
-                          <span>Transkrip Audio Choukai</span>
-                          <button
-                            type="button"
-                            onClick={() => speakDialogue(q.audioDialogue!, `rev-${q.id}`)}
-                            className="inline-flex items-center gap-1 text-indigo-700 hover:underline dark:text-indigo-400"
-                          >
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Putar Ulang
-                          </button>
+                  return (
+                    <div key={q.id} className="py-6 first:pt-2 last:pb-0 space-y-4">
+                      {/* Header status */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs">
+                          <span className="font-mono-num font-bold text-stone-900 dark:text-zinc-100">
+                            Soal {qNum}
+                          </span>
+                          <span className="mx-1.5 text-stone-400">·</span>
+                          <span className="text-stone-600 dark:text-zinc-400">
+                            {SECTION_LABELS[q.section]}
+                          </span>
                         </div>
-                        {q.audioDialogue.map((turn, i) => (
-                          <p key={i} className="font-jp text-stone-800 dark:text-zinc-200">
-                            <span className="font-mono-num mr-1.5 text-stone-500">{turn.speaker}:</span>
-                            {turn.jp}
+                        {isCorrect ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Jawaban Anda Benar
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300">
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            {chosen === undefined
+                              ? 'Tidak Dijawab (Salah)'
+                              : `Pilihan Anda (${q.options[chosen]?.label}) Kurang Tepat`}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Instruction */}
+                      <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                        {q.promptInstruction}
+                      </p>
+
+                      {/* Reading Passage (Dokkai) */}
+                      {q.passageJp && (
+                        <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+                          {q.passageTitle && (
+                            <h4 className="font-jp mb-2 border-b border-stone-200 pb-2 text-xs font-bold text-stone-900 dark:border-zinc-800 dark:text-zinc-100">
+                              {q.passageTitle}
+                            </h4>
+                          )}
+                          <p className="font-jp whitespace-pre-line text-sm leading-relaxed text-stone-900 dark:text-zinc-100">
+                            {q.passageJp}
                           </p>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="grid gap-2 text-xs sm:grid-cols-2">
-                      <div className="rounded-md bg-emerald-50/80 px-3 py-2 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200">
-                        <span className="font-semibold">Jawaban benar:</span>{' '}
-                        <span className="font-jp">{q.options[q.correctIndex].jp}</span>
-                        {q.options[q.correctIndex].en ? ` (${q.options[q.correctIndex].en})` : ''}
-                      </div>
-                      {!isCorrect && chosen !== undefined && (
-                        <div className="rounded-md bg-red-50/80 px-3 py-2 text-red-950 dark:bg-red-950/30 dark:text-red-200">
-                          <span className="font-semibold">Pilihan Anda:</span>{' '}
-                          <span className="font-jp">{q.options[chosen].jp}</span>
+                          {q.passageEn && (
+                            <p className="mt-2 border-t border-stone-200/80 pt-2 text-xs leading-relaxed text-stone-600 dark:border-zinc-800 dark:text-zinc-400">
+                              Terjemahan: {q.passageEn}
+                            </p>
+                          )}
                         </div>
                       )}
-                    </div>
 
-                    <p className="text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
-                      {q.explanation}{' '}
-                      <span className="font-medium text-stone-800 dark:text-zinc-200">
-                        Tip: {q.takeaway}
-                      </span>
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+                      {/* Visual Sign / Floor Plan / Notice Box */}
+                      {q.visual ? (
+                        <div className="py-1">
+                          <QuestionVisual visualId={q.visual} noticeBox={q.noticeBox} />
+                        </div>
+                      ) : (
+                        q.noticeBox && (
+                          <div className="mx-auto max-w-md rounded-lg border-2 border-stone-700 bg-white p-4 text-center dark:border-zinc-400 dark:bg-[#10131A]">
+                            <div className="font-jp text-lg font-bold tracking-wide text-stone-900 dark:text-white">
+                              {q.noticeBox.title}
+                            </div>
+                            {q.noticeBox.lines.map((line, i) => (
+                              <div key={i} className="font-jp mt-1 text-xs text-stone-600 dark:text-zinc-400">
+                                {line}
+                              </div>
+                            ))}
+                          </div>
+                        )
+                      )}
+
+                      {/* Audio Dialogue Transcript (Choukai) */}
+                      {q.audioDialogue && (
+                        <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs space-y-2 dark:border-zinc-800 dark:bg-[#10131A]">
+                          <div className="flex items-center justify-between font-medium text-stone-600 dark:text-zinc-400">
+                            <span>Transkrip Audio Choukai</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isPlayingRev) {
+                                  stop();
+                                } else {
+                                  speakDialogue(q.audioDialogue!, `rev-${q.id}`);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+                            >
+                              {isPlayingRev ? (
+                                <>
+                                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Stop
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Putar Ulang
+                                </>
+                              )}
+                            </button>
+                          </div>
+                          <div className="space-y-1.5">
+                            {q.audioDialogue.map((turn, i) => (
+                              <div key={i} className="space-y-0.5">
+                                <p className="font-jp text-stone-900 dark:text-zinc-100">
+                                  <span className="font-mono-num mr-1.5 font-semibold text-stone-500">
+                                    {turn.speaker}:
+                                  </span>
+                                  {turn.jp}
+                                </p>
+                                {turn.reading && (
+                                  <p className="font-jp pl-5 text-[11px] text-stone-500 dark:text-zinc-400">
+                                    {turn.reading}
+                                  </p>
+                                )}
+                                <p className="pl-5 text-[11px] text-stone-600 dark:text-zinc-400">
+                                  {turn.en}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Stem + Reading */}
+                      <div>
+                        <p className="font-jp whitespace-pre-line text-sm sm:text-base font-semibold text-stone-900 dark:text-zinc-100">
+                          {q.stemJp}
+                        </p>
+                        {q.stemReading && (
+                          <p className="font-jp mt-1 text-xs text-stone-500 dark:text-zinc-400">
+                            {q.stemReading}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* All 4 Options Comparison (Right vs Wrong Chosen vs Others) */}
+                      <div className={hasOptionVisuals ? 'grid gap-2.5 sm:grid-cols-2' : 'space-y-2'}>
+                        {q.options.map((opt, oIdx) => {
+                          const isRightOpt = oIdx === q.correctIndex;
+                          const isChosenOpt = oIdx === chosen;
+                          const isWrongChosen = isChosenOpt && !isRightOpt;
+
+                          return (
+                            <div
+                              key={oIdx}
+                              className={`rounded-lg border px-3.5 py-2.5 text-xs transition-colors ${
+                                isRightOpt
+                                  ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/30 dark:text-emerald-100'
+                                  : isWrongChosen
+                                    ? 'border-red-300 bg-red-50/70 text-red-950 dark:border-red-700/70 dark:bg-red-950/30 dark:text-red-100'
+                                    : 'border-stone-200 bg-white text-stone-700 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start gap-2.5 min-w-0">
+                                  <span
+                                    className={`font-mono-num mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold ${
+                                      isRightOpt
+                                        ? 'bg-emerald-700 text-white dark:bg-emerald-600'
+                                        : isWrongChosen
+                                          ? 'bg-red-700 text-white dark:bg-red-600'
+                                          : 'bg-stone-100 text-stone-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </span>
+                                  <div className="min-w-0 space-y-0.5">
+                                    <div className="font-jp text-sm font-medium">{opt.jp}</div>
+                                    {opt.reading && (
+                                      <div className="font-jp text-[11px] opacity-80">{opt.reading}</div>
+                                    )}
+                                    {opt.en && (
+                                      <div className="text-[11px] opacity-85">{opt.en}</div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0 text-right font-semibold text-[11px]">
+                                  {isRightOpt && isChosenOpt && (
+                                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Pilihan Anda · Benar
+                                    </span>
+                                  )}
+                                  {isRightOpt && !isChosenOpt && (
+                                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Jawaban Benar
+                                    </span>
+                                  )}
+                                  {isWrongChosen && (
+                                    <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-300">
+                                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Pilihan Anda (Salah)
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {opt.visual && (
+                                <div className="mt-2">
+                                  <OptionVisual visualId={opt.visual} />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Explanation & JFT Tip */}
+                      <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs leading-relaxed space-y-1.5 dark:border-zinc-800 dark:bg-[#10131A]">
+                        <p className="text-stone-800 dark:text-zinc-200">
+                          <span className="font-bold text-stone-900 dark:text-white">
+                            Pembahasan:{' '}
+                          </span>
+                          {q.explanation}
+                        </p>
+                        <p className="text-indigo-900 dark:text-indigo-300">
+                          <span className="font-semibold">Tips JFT: </span>
+                          {q.takeaway}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
         </SessionFeedbackCard>
       </div>

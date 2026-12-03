@@ -228,6 +228,7 @@ export interface SessionRecord {
     | 'kana-quiz'
     | 'kanji-srs'
     | 'kanji-quiz'
+    | 'kanji-battle'
     | 'tryout-jft-1'
     | 'tryout-jft-2'
     | 'tryout-jft-3'
@@ -293,6 +294,22 @@ export interface ScheduleDay {
   checklistTasks: string[];
 }
 
+export interface KanjiBattleLevelStats {
+  stars: number; // 0..3
+  bestAccuracy: number;
+  clears: number;
+}
+
+export interface KanjiBattleProgress {
+  xp: number;
+  highestUnlockedLevel: number; // 1..10
+  wins: number;
+  totalBattles: number;
+  bestCombo: number;
+  masteredItemIds: string[];
+  levelStats: Record<number, KanjiBattleLevelStats>;
+}
+
 export interface UserPreferences {
   theme: ThemeMode;
   language?: AppLanguage;
@@ -301,6 +318,7 @@ export interface UserPreferences {
   dailyGoal: number;
   scheduleTrack?: ScheduleTrackId;
   completedScheduleDays?: string[];
+  kanjiBattleProgress?: KanjiBattleProgress;
   updatedAt: number;
 }
 

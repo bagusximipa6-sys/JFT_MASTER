@@ -4,6 +4,7 @@ import { VOCAB_EXTRA_2 } from './vocabExtra2';
 import { VOCAB_EXTRA_3 } from './vocabExtra3';
 import { VOCAB_FOUNDATION_1 } from './vocabFoundation1';
 import { VOCAB_FOUNDATION_2 } from './vocabFoundation2';
+import { VOCAB_TRYOUT_SUPPLEMENT } from './vocabTryoutSupplement';
 
 const VOCAB_BASE: VocabItem[] = [
   // Workplace (8)
@@ -550,4 +551,5 @@ export const VOCAB_DATA: VocabItem[] = [
   ...A2_CORE,
   ...VOCAB_FOUNDATION_1,
   ...VOCAB_FOUNDATION_2,
+  ...VOCAB_TRYOUT_SUPPLEMENT,
 ];
