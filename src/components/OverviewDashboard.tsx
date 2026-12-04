@@ -35,6 +35,7 @@ interface OverviewDashboardProps {
   onStartGrammarDrill: () => void;
   onStartTryout: () => void;
   onStartKanjiGame?: () => void;
+  onStartPolaKalimatTest?: () => void;
   onOpenScheduleTrack: (track: ScheduleTrackId) => void;
 }
 
@@ -53,6 +54,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   onStartGrammarDrill,
   onStartTryout,
   onStartKanjiGame,
+  onStartPolaKalimatTest,
   onOpenScheduleTrack,
 }) => {
   const t = UI_TEXT[lang].overview;
@@ -324,21 +326,30 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                 {t.grammarDesc}
               </p>
             </div>
-            <div className="mt-5 flex items-center gap-2 border-t border-stone-100 pt-4 dark:border-zinc-800/80">
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4 dark:border-zinc-800/80">
               <button
                 type="button"
                 onClick={() => onNavigate('grammar')}
-                className="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 transition-colors whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 {t.grammarRefCta}
               </button>
               <button
                 type="button"
                 onClick={onStartGrammarDrill}
-                className="flex-1 rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 transition-colors dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="flex-1 rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {t.grammarQuizCta}
               </button>
+              {onStartPolaKalimatTest && (
+                <button
+                  type="button"
+                  onClick={onStartPolaKalimatTest}
+                  className="w-full rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                >
+                  {lang === 'id' ? 'Tes Pola Kalimat (50 Soal · 60 Menit)' : 'Sentence Pattern Test (50Q · 60m)'}
+                </button>
+              )}
             </div>
           </article>
 

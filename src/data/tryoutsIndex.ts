@@ -4,6 +4,7 @@ import { TRYOUT_JFT2_QUESTIONS } from './tryoutJft2Data';
 import { TRYOUT_JFT3_QUESTIONS } from './tryoutJft3Data';
 import { TRYOUT_JFT4_QUESTIONS } from './tryoutJft4Data';
 import { TRYOUT_JFT5_QUESTIONS } from './tryoutJft5Data';
+import { TRYOUT_POLA_KALIMAT_QUESTIONS } from './tryoutPolaKalimatData';
 
 export interface TryoutExamConfig {
   id:
@@ -11,7 +12,9 @@ export interface TryoutExamConfig {
     | 'tryout-jft-2'
     | 'tryout-jft-3'
     | 'tryout-jft-4'
-    | 'tryout-jft-5';
+    | 'tryout-jft-5'
+    | 'tryout-pola-kalimat-1';
+  examKind?: 'jft-cbt' | 'grammar-pattern';
   shortLabel: string;
   title: string;
   focusDescription: string;
@@ -24,6 +27,7 @@ export interface TryoutExamConfig {
 export const TRYOUT_EXAMS: TryoutExamConfig[] = [
   {
     id: 'tryout-jft-1',
+    examKind: 'jft-cbt',
     shortLabel: 'Tryout JFT 1',
     title: 'Tryout JFT 1 — Dasar & Kehidupan Sehari-hari (50 Soal)',
     focusDescription:
@@ -35,6 +39,7 @@ export const TRYOUT_EXAMS: TryoutExamConfig[] = [
   },
   {
     id: 'tryout-jft-2',
+    examKind: 'jft-cbt',
     shortLabel: 'Tryout JFT 2',
     title: 'Tryout JFT 2 — Simulasi Standar CBT A2 (50 Soal)',
     focusDescription:
@@ -46,6 +51,7 @@ export const TRYOUT_EXAMS: TryoutExamConfig[] = [
   },
   {
     id: 'tryout-jft-3',
+    examKind: 'jft-cbt',
     shortLabel: 'Tryout JFT 3',
     title: 'Tryout JFT 3 — Kerja Lapangan & Prosedur Lanjutan (50 Soal)',
     focusDescription:
@@ -57,6 +63,7 @@ export const TRYOUT_EXAMS: TryoutExamConfig[] = [
   },
   {
     id: 'tryout-jft-4',
+    examKind: 'jft-cbt',
     shortLabel: 'Tryout JFT 4',
     title: 'Tryout JFT 4 — Layanan Publik, Transportasi & Komunitas (50 Soal)',
     focusDescription:
@@ -68,6 +75,7 @@ export const TRYOUT_EXAMS: TryoutExamConfig[] = [
   },
   {
     id: 'tryout-jft-5',
+    examKind: 'jft-cbt',
     shortLabel: 'Tryout JFT 5',
     title: 'Tryout JFT 5 — Simulasi Akhir Gabungan A1–A2 (50 Soal)',
     focusDescription:
@@ -77,6 +85,26 @@ export const TRYOUT_EXAMS: TryoutExamConfig[] = [
     maxScore: 250,
     passingScore: 200,
   },
+];
+
+export const POLA_KALIMAT_EXAMS: TryoutExamConfig[] = [
+  {
+    id: 'tryout-pola-kalimat-1',
+    examKind: 'grammar-pattern',
+    shortLabel: 'Tes Pola Kalimat 1',
+    title: 'Tes Pola Kalimat — Latihan Soal Minna 1 (50 Soal)',
+    focusDescription:
+      'Evaluasi komprehensif tata bahasa Minna no Nihongo I (Bab 14–25): bentuk て, larangan/kewajiban, kemampuan, pengalaman (た), bentuk biasa, kutipan と思います, modifikasi kata benda, とき/と, memberi/menerima, serta pengandaian たら/ても.',
+    questions: TRYOUT_POLA_KALIMAT_QUESTIONS,
+    durationMinutes: 60,
+    maxScore: 100,
+    passingScore: 80,
+  },
+];
+
+export const ALL_SIMULATION_EXAMS: TryoutExamConfig[] = [
+  ...TRYOUT_EXAMS,
+  ...POLA_KALIMAT_EXAMS,
 ];
 
 export function isTryoutSession(s: SessionRecord): boolean {

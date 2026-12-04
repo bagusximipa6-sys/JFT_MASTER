@@ -114,7 +114,8 @@ export type TryoutQuestionType =
   | 'sign-notice'
   | 'dialogue-response'
   | 'listening-qa'
-  | 'reading-passage';
+  | 'reading-passage'
+  | 'grammar-pattern';
 
 export type QuestionVisualId =
   | 'sign-closed-wed'
@@ -212,6 +213,7 @@ export interface TryoutOption {
 export interface TryoutQuestion {
   id: string;
   section: JftSection;
+  topicLabel?: string;
   questionType: TryoutQuestionType;
   promptInstruction: string;
   stemJp: string;
@@ -273,7 +275,8 @@ export interface SessionRecord {
     | 'tryout-jft-2'
     | 'tryout-jft-3'
     | 'tryout-jft-4'
-    | 'tryout-jft-5';
+    | 'tryout-jft-5'
+    | 'tryout-pola-kalimat-1';
   tryoutId?: string;
   title: string;
   startedAt: number;

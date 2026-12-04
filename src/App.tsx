@@ -179,6 +179,10 @@ export default function App() {
               setScriptTarget({ mode: 'kanji-game', nonce: Date.now() });
               setActiveSection('scripts');
             }}
+            onStartPolaKalimatTest={() => {
+              setTryoutTarget({ examId: 'tryout-pola-kalimat-1', nonce: Date.now() });
+              setActiveSection('tryout');
+            }}
             onOpenScheduleTrack={(track) => {
               updatePreferences({ scheduleTrack: track });
               handleNavigate('schedule');
@@ -276,6 +280,10 @@ export default function App() {
             onToggleBookmark={toggleBookmark}
             onFocusModeChange={setFocusMode}
             onBackToOverview={() => handleNavigate('overview')}
+            onStartPolaKalimatTest={() => {
+              setTryoutTarget({ examId: 'tryout-pola-kalimat-1', nonce: Date.now() });
+              setActiveSection('tryout');
+            }}
           />
         )}
 

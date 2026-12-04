@@ -8,7 +8,12 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { TRYOUT_EXAMS, TryoutExamConfig } from '../data/tryoutsIndex';
+import {
+  ALL_SIMULATION_EXAMS,
+  POLA_KALIMAT_EXAMS,
+  TRYOUT_EXAMS,
+  TryoutExamConfig,
+} from '../data/tryoutsIndex';
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio';
 import { generateSessionRecord } from '../lib/feedbackEngine';
 import { AppLanguage, JftSection, SessionRecord, TryoutQuestion } from '../types/study';
@@ -73,7 +78,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   const [startedAt, setStartedAt] = useState<number>(Date.now());
   const [completedSession, setCompletedSession] = useState<SessionRecord | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'correct'>('all');
-  const [reviewSectionFilter, setReviewSectionFilter] = useState<'all' | JftSection>('all');
+  const [reviewSectionFilter, setReviewSectionFilter] = useState<string>('all');
   const reviewSectionRef = useRef<HTMLElement | null>(null);
   // Official JFT-Basic CBT sequential section lock & Listening forward-only state (when timedMode === true)
   const [unlockedSectionIdx, setUnlockedSectionIdx] = useState(0);
@@ -83,9 +88,12 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   const { speakDialogue, stop, isSpeaking, activeKey } = useJapaneseAudio();
 
   const activeExam = useMemo(
-    () => TRYOUT_EXAMS.find((e) => e.id === selectedExamId) ?? TRYOUT_EXAMS[0],
+    () => ALL_SIMULATION_EXAMS.find((e) => e.id === selectedExamId) ?? TRYOUT_EXAMS[0],
     [selectedExamId]
   );
+
+  const isGrammarExam = activeExam.examKind === 'grammar-pattern';
+  const isSequentialCbt = !isGrammarExam;
 
   const questions = activeExam.questions;
   const currentQuestion: TryoutQuestion = questions[currentIndex] ?? questions[0];
@@ -95,7 +103,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     setPendingAction(null);
     const results = questions.map((q) => ({
       itemId: q.id,
-      category: SECTION_LABELS[q.section],
+      category: q.topicLabel ?? SECTION_LABELS[q.section],
       isCorrect: answers[q.id] === q.correctIndex,
     }));
     const record = generateSessionRecord({
@@ -104,7 +112,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       startedAt,
       completedAt: Date.now(),
       results,
-      isTryout: true,
+      isTryout: !isGrammarExam,
       lang,
     });
     record.tryoutId = activeExam.id;
@@ -115,7 +123,18 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     setPhase('results');
     onFocusModeChange(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeExam.id, activeExam.title, answers, lang, onFocusModeChange, onSaveSession, questions, startedAt, stop]);
+  }, [
+    activeExam.id,
+    activeExam.title,
+    answers,
+    isGrammarExam,
+    lang,
+    onFocusModeChange,
+    onSaveSession,
+    questions,
+    startedAt,
+    stop,
+  ]);
 
   // 60-minute CBT Countdown Timer
   useEffect(() => {
@@ -142,7 +161,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
   const startExam = (isTimed: boolean, examId: TryoutExamConfig['id'] = selectedExamId) => {
     stop();
-    const targetExam = TRYOUT_EXAMS.find((e) => e.id === examId) ?? activeExam;
+    const targetExam = ALL_SIMULATION_EXAMS.find((e) => e.id === examId) ?? activeExam;
     setSelectedExamId(targetExam.id);
     setTimedMode(isTimed);
     setSecondsLeft(targetExam.durationMinutes * 60);
@@ -187,26 +206,49 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   };
 
   const sectionCounts = useMemo(() => {
+    if (isGrammarExam) {
+      const groupOrder: string[] = [];
+      const map = new Map<string, { q: TryoutQuestion; idx: number }[]>();
+      questions.forEach((q, idx) => {
+        const key = q.topicLabel ?? SECTION_LABELS[q.section];
+        if (!map.has(key)) {
+          groupOrder.push(key);
+          map.set(key, []);
+        }
+        map.get(key)!.push({ q, idx });
+      });
+      return groupOrder.map((key) => ({
+        key,
+        section: 'Script & Vocabulary' as JftSection,
+        label: key,
+        items: map.get(key)!,
+      }));
+    }
     return SECTION_ORDER.map((sec) => ({
+      key: sec,
       section: sec,
       label: SECTION_LABELS[sec],
       items: questions
         .map((q, idx) => ({ q, idx }))
         .filter(({ q }) => q.section === sec),
     }));
-  }, [questions]);
+  }, [isGrammarExam, questions]);
 
   const currentSectionOrderIdx = SECTION_ORDER.indexOf(currentQuestion.section);
   const currentSectionBounds = useMemo(() => {
+    if (!isSequentialCbt) {
+      return { first: 0, last: Math.max(0, questions.length - 1) };
+    }
     const first = questions.findIndex((q) => q.section === currentQuestion.section);
     let last = first;
     for (let i = first; i < questions.length; i++) {
       if (questions[i].section === currentQuestion.section) last = i;
     }
     return { first, last };
-  }, [currentQuestion.section, questions]);
+  }, [currentQuestion.section, isSequentialCbt, questions]);
 
-  const isListeningStrict = timedMode && currentQuestion.section === 'Listening Comprehension';
+  const isListeningStrict =
+    timedMode && isSequentialCbt && currentQuestion.section === 'Listening Comprehension';
 
   const navigateToQuestion = useCallback(
     (nextIdx: number) => {
@@ -214,7 +256,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       const targetQ = questions[nextIdx];
       const targetSecIdx = SECTION_ORDER.indexOf(targetQ.section);
 
-      if (timedMode) {
+      if (timedMode && isSequentialCbt) {
         if (targetSecIdx !== unlockedSectionIdx) return;
         if (targetQ.section === 'Listening Comprehension' && nextIdx < maxListeningIdx) return;
       }
@@ -222,14 +264,18 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       stop();
       setPendingAction(null);
       setCurrentIndex(nextIdx);
-      if (targetQ.section === 'Listening Comprehension') {
+      if (isSequentialCbt && targetQ.section === 'Listening Comprehension') {
         setMaxListeningIdx((prev) => Math.max(prev, nextIdx));
       }
     },
-    [maxListeningIdx, questions, stop, timedMode, unlockedSectionIdx]
+    [isSequentialCbt, maxListeningIdx, questions, stop, timedMode, unlockedSectionIdx]
   );
 
   const confirmAdvanceSection = useCallback(() => {
+    if (!isSequentialCbt) {
+      finishExam();
+      return;
+    }
     const nextSecIdx = unlockedSectionIdx + 1;
     if (nextSecIdx >= SECTION_ORDER.length) {
       finishExam();
@@ -248,7 +294,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     if (nextSec === 'Listening Comprehension') {
       setMaxListeningIdx(nextFirstIdx);
     }
-  }, [finishExam, questions, stop, unlockedSectionIdx]);
+  }, [finishExam, isSequentialCbt, questions, stop, unlockedSectionIdx]);
 
   // ==========================================
   // PHASE 1: BRIEFING & 5 TRYOUT PACKAGES
@@ -328,6 +374,75 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           })}
         </div>
 
+        {/* Pola Kalimat / Tata Bahasa Tests (50 Soal · 60 Menit) */}
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                Tes Pola Kalimat (Bunpou · 50 Soal · 60 Menit)
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-zinc-400">
+                Latihan tata bahasa dan partikel terpadu untuk memantapkan pola kalimat dasar A1–A2.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {POLA_KALIMAT_EXAMS.map((exam) => {
+              const isSelected = exam.id === selectedExamId;
+              const latest = sessions.find(
+                (s) => s.mode === exam.id || s.tryoutId === exam.id
+              );
+              return (
+                <button
+                  key={exam.id}
+                  type="button"
+                  onClick={() => setSelectedExamId(exam.id)}
+                  className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-colors ${
+                    isSelected
+                      ? 'border-indigo-600 bg-white ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-[#14171E] dark:ring-indigo-500'
+                      : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-zinc-800 dark:bg-[#14171E] dark:hover:bg-zinc-800/40'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                        {exam.shortLabel}
+                      </span>
+                      <span className="font-mono-num text-stone-500 dark:text-zinc-400">
+                        {exam.questions.length} soal · {exam.durationMinutes} menit
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                      {exam.title.replace(`${exam.shortLabel} — `, '')}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
+                      {exam.focusDescription}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 border-t border-stone-100 pt-3 text-xs dark:border-zinc-800">
+                    {latest ? (
+                      <span
+                        className={`font-mono-num font-semibold ${
+                          latest.accuracyPct >= exam.passingScore
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-amber-700 dark:text-amber-400'
+                        }`}
+                      >
+                        Nilai terakhir: {latest.accuracyPct} ({latest.correctItems}/{latest.totalItems} benar)
+                      </span>
+                    ) : (
+                      <span className="text-stone-500 dark:text-zinc-500">
+                        Belum dikerjakan
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Selected Exam Details */}
         <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
           <h2 className="font-display text-xl font-bold text-stone-900 dark:text-zinc-100">
@@ -345,21 +460,21 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-stone-500 dark:text-zinc-400">Durasi CBT</dt>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Durasi Ujian</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
                 {activeExam.durationMinutes} menit
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-stone-500 dark:text-zinc-400">Skala Skor</dt>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Skala Nilai</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
-                0 – {activeExam.maxScore}
+                {isGrammarExam ? '0 – 100 (2 poin/soal)' : `0 – ${activeExam.maxScore}`}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-stone-500 dark:text-zinc-400">Batas Lulus</dt>
+              <dt className="text-xs text-stone-500 dark:text-zinc-400">Target Lulus</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                {activeExam.passingScore} poin
+                {isGrammarExam ? `${activeExam.passingScore} (40/50 benar)` : `${activeExam.passingScore} poin`}
               </dd>
             </div>
           </dl>
@@ -367,8 +482,8 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {sectionCounts.map((sec, idx) => (
               <div
-                key={sec.section}
-                className="flex items-center justify-between rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-4 py-2.5 dark:border-zinc-800 dark:bg-[#10131A]"
+                key={sec.key}
+                className="flex items-center justify-between gap-2 rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-4 py-2.5 dark:border-zinc-800 dark:bg-[#10131A]"
               >
                 <span className="text-xs font-medium text-stone-800 dark:text-zinc-200">
                   0{idx + 1}. {sec.label}
@@ -381,15 +496,31 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           </div>
 
           <div className="mt-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs text-stone-600 space-y-1 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
-            <p className="font-semibold text-stone-800 dark:text-zinc-100">
-              Aturan Simulasi CBT Resmi (sesuai Japan Foundation / Prometric):
-            </p>
-            <p>
-              • Ujian berjalan berurutan dari Bagian 1 → 2 → 3 → 4. Setelah lanjut ke bagian berikutnya, bagian sebelumnya terkunci.
-            </p>
-            <p>
-              • Pada Bagian 3 (聴解 / Listening), audio maksimal diputar 2x per soal dan tidak dapat mundur ke soal sebelumnya.
-            </p>
+            {isGrammarExam ? (
+              <>
+                <p className="font-semibold text-stone-800 dark:text-zinc-100">
+                  Aturan Tes Pola Kalimat (50 Soal · 60 Menit):
+                </p>
+                <p>
+                  • Timer berjalan 60 menit untuk 50 soal pola kalimat Minna no Nihongo I (Bab 14–25).
+                </p>
+                <p>
+                  • Bebas melompat antar nomor soal dan menandai soal ragu selama waktu berjalan; hasil langsung menampilkan nilai, analisis per kelompok bab, dan pembahasan lengkap.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold text-stone-800 dark:text-zinc-100">
+                  Aturan Simulasi CBT Resmi (sesuai Japan Foundation / Prometric):
+                </p>
+                <p>
+                  • Ujian berjalan berurutan dari Bagian 1 → 2 → 3 → 4. Setelah lanjut ke bagian berikutnya, bagian sebelumnya terkunci.
+                </p>
+                <p>
+                  • Pada Bagian 3 (聴解 / Listening), audio maksimal diputar 2x per soal dan tidak dapat mundur ke soal sebelumnya.
+                </p>
+              </>
+            )}
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -398,14 +529,16 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               onClick={() => startExam(true, activeExam.id)}
               className="rounded-lg bg-indigo-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
-              Mulai {activeExam.shortLabel} (CBT Resmi 60 Menit)
+              {isGrammarExam
+                ? `Mulai ${activeExam.shortLabel} (${activeExam.durationMinutes} Menit)`
+                : `Mulai ${activeExam.shortLabel} (CBT Resmi 60 Menit)`}
             </button>
             <button
               type="button"
               onClick={() => startExam(false, activeExam.id)}
               className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              Mode Latihan (Bebas Navigasi & Furigana)
+              {isGrammarExam ? 'Mode Latihan (Tanpa Timer)' : 'Mode Latihan (Bebas Navigasi & Furigana)'}
             </button>
           </div>
         </div>
@@ -422,9 +555,10 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
     const displayedQuestions = questions.filter((q) => {
       const isRight = answers[q.id] === q.correctIndex;
+      const qGroupKey = isGrammarExam ? (q.topicLabel ?? SECTION_LABELS[q.section]) : q.section;
       if (reviewFilter === 'incorrect' && isRight) return false;
       if (reviewFilter === 'correct' && !isRight) return false;
-      if (reviewSectionFilter !== 'all' && q.section !== reviewSectionFilter) return false;
+      if (reviewSectionFilter !== 'all' && qGroupKey !== reviewSectionFilter) return false;
       return true;
     });
 
@@ -530,7 +664,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                 </div>
               </div>
 
-              {/* Section Filter */}
+              {/* Section / Topic Filter */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
@@ -541,20 +675,30 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                       : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
                   }`}
                 >
-                  Semua Bagian
+                  {isGrammarExam ? 'Semua Bab' : 'Semua Bagian'}
                 </button>
-                {SECTION_ORDER.map((sec, sIdx) => (
+                {sectionCounts.map((sec, sIdx) => (
                   <button
-                    key={sec}
+                    key={sec.key}
                     type="button"
-                    onClick={() => setReviewSectionFilter(sec)}
+                    onClick={() => setReviewSectionFilter(sec.key)}
                     className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      reviewSectionFilter === sec
+                      reviewSectionFilter === sec.key
                         ? 'border-indigo-600 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
                         : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
                     }`}
                   >
-                    Bagian {sIdx + 1}: {sec === 'Script & Vocabulary' ? '文字と語彙' : sec === 'Conversation & Expression' ? '会話と表現' : sec === 'Listening Comprehension' ? '聴解' : '読解'}
+                    {isGrammarExam
+                      ? sec.label.split(' · ')[0]
+                      : `Bagian ${sIdx + 1}: ${
+                          sec.section === 'Script & Vocabulary'
+                            ? '文字と語彙'
+                            : sec.section === 'Conversation & Expression'
+                              ? '会話と表現'
+                              : sec.section === 'Listening Comprehension'
+                                ? '聴解'
+                                : '読解'
+                        }`}
                   </button>
                 ))}
               </div>
@@ -583,7 +727,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                           </span>
                           <span className="mx-1.5 text-stone-400">·</span>
                           <span className="text-stone-600 dark:text-zinc-400">
-                            {SECTION_LABELS[q.section]}
+                            {q.topicLabel ?? SECTION_LABELS[q.section]}
                           </span>
                         </div>
                         {isCorrect ? (
@@ -820,7 +964,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white px-5 py-3.5 dark:border-zinc-800 dark:bg-[#14171E]">
         <div>
           <div className="text-xs text-stone-500 dark:text-zinc-400">
-            {activeExam.shortLabel} · {SECTION_LABELS[currentQuestion.section]}
+            {activeExam.shortLabel} · {currentQuestion.topicLabel ?? SECTION_LABELS[currentQuestion.section]}
           </div>
           <div className="font-mono-num text-sm font-semibold text-stone-900 dark:text-zinc-100">
             Soal {currentIndex + 1} / {totalCount} · Terjawab {answeredCount}/{totalCount}
@@ -1130,6 +1274,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               disabled={
                 currentIndex === 0 ||
                 (timedMode &&
+                  isSequentialCbt &&
                   (currentIndex <= currentSectionBounds.first || isListeningStrict))
               }
               onClick={() => navigateToQuestion(currentIndex - 1)}
@@ -1138,7 +1283,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               Sebelumnya
             </button>
             {currentIndex + 1 < totalCount ? (
-              timedMode && currentIndex === currentSectionBounds.last ? (
+              timedMode && isSequentialCbt && currentIndex === currentSectionBounds.last ? (
                 <button
                   type="button"
                   onClick={() => setPendingAction('next-section')}
@@ -1180,8 +1325,8 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
           <div className="space-y-4">
             {sectionCounts.map((sec, secIdx) => {
-              const secLocked = timedMode && secIdx !== unlockedSectionIdx;
-              const secStatus = !timedMode
+              const secLocked = timedMode && isSequentialCbt && secIdx !== unlockedSectionIdx;
+              const secStatus = !timedMode || !isSequentialCbt
                 ? ''
                 : secIdx < unlockedSectionIdx
                   ? ' · Terkunci (Selesai)'
@@ -1189,7 +1334,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                     ? ' · Belum Dibuka'
                     : ' · Aktif';
               return (
-                <div key={sec.section}>
+                <div key={sec.key}>
                   <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-stone-500 dark:text-zinc-400">
                     <span className="truncate">{sec.label}</span>
                     {secStatus && <span className="shrink-0">{secStatus}</span>}
@@ -1201,6 +1346,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                       const isFlag = !!flagged[q.id];
                       const isListeningPast =
                         timedMode &&
+                        isSequentialCbt &&
                         sec.section === 'Listening Comprehension' &&
                         idx < maxListeningIdx;
                       const isDisabled = secLocked || isListeningPast;
@@ -1242,7 +1388,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
           <div className="border-t border-stone-100 pt-3 text-[11px] text-stone-500 space-y-1 dark:border-zinc-800 dark:text-zinc-400">
             <p>Hijau: Sudah dijawab · Kuning: Ditandai · Biru: Aktif</p>
-            {timedMode && (
+            {timedMode && isSequentialCbt && (
               <p>Mode CBT Resmi: Bagian tidak bisa mundur & Listening maju searah.</p>
             )}
           </div>

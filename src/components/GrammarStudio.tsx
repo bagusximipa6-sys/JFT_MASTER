@@ -41,6 +41,7 @@ interface GrammarStudioProps {
   onToggleBookmark: (itemId: string) => void;
   onFocusModeChange: (focus: boolean) => void;
   onBackToOverview: () => void;
+  onStartPolaKalimatTest?: () => void;
 }
 
 const GRAMMAR_CATEGORIES: ('All' | GrammarCategory)[] = [
@@ -96,6 +97,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
   onToggleBookmark,
   onFocusModeChange,
   onBackToOverview,
+  onStartPolaKalimatTest,
 }) => {
   const [mode, setMode] = useState<GrammarSubMode>(initialMode);
   const { speak } = useJapaneseAudio();
@@ -230,7 +232,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
             aria-label={t.tabsAria}
@@ -263,6 +265,16 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
               {t.tabDrill}
             </button>
           </div>
+
+          {mode === 'reference' && onStartPolaKalimatTest && (
+            <button
+              type="button"
+              onClick={onStartPolaKalimatTest}
+              className="rounded-lg bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            >
+              {lang === 'id' ? 'Tes Pola Kalimat (50 Soal · 60 Menit)' : 'Pattern Test (50Q · 60m)'}
+            </button>
+          )}
 
           {mode === 'drill' && (
             <button
