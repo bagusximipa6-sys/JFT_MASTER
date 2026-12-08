@@ -80,6 +80,7 @@ export interface GrammarExample {
 export interface GrammarExercise {
   id: string;
   grammarId: string;
+  skmExamStyle?: 'grammar-choice' | 'star-sort' | 'text-grammar';
   promptBefore: string;
   promptAfter: string;
   promptReading: string;
@@ -91,10 +92,19 @@ export interface GrammarExercise {
 
 export interface GrammarItem {
   id: string;
+  curriculum?: 'minna' | 'chuukyuu-skm';
   pattern: string;
   title: string;
   category: GrammarCategory;
-  level?: 'A1' | 'A2';
+  level?: 'A1' | 'A2' | 'N3';
+  minnaChapter?: number;
+  minnaBook?: 1 | 2;
+  chuukyuuChapter?: number;
+  skmUnit?: string;
+  sharedWithSkm?: boolean;
+  readingContextJp?: string;
+  readingContextReading?: string;
+  readingContextId?: string;
   formation: string;
   explanation: string;
   contextNote: string;
@@ -267,6 +277,8 @@ export interface SessionRecord {
     | 'vocab-srs'
     | 'vocab-quiz'
     | 'grammar-drill'
+    | 'grammar-chapter-test'
+    | 'grammar-section-test'
     | 'kana-quiz'
     | 'kanji-srs'
     | 'kanji-quiz'
@@ -276,7 +288,8 @@ export interface SessionRecord {
     | 'tryout-jft-3'
     | 'tryout-jft-4'
     | 'tryout-jft-5'
-    | 'tryout-pola-kalimat-1';
+    | 'tryout-pola-kalimat-1'
+    | 'tryout-n3-skm-1';
   tryoutId?: string;
   title: string;
   startedAt: number;

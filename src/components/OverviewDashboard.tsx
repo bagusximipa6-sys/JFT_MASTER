@@ -347,7 +347,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                   onClick={onStartPolaKalimatTest}
                   className="w-full rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                 >
-                  {lang === 'id' ? 'Tes Pola Kalimat (50 Soal · 60 Menit)' : 'Sentence Pattern Test (50Q · 60m)'}
+                  {lang === 'id' ? 'Tes Pola Kalimat & Mock N3 (50 Soal · 60m)' : 'Pattern & N3 Mock Tests (50Q · 60m)'}
                 </button>
               )}
             </div>

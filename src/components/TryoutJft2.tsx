@@ -47,6 +47,42 @@ const SECTION_ORDER: JftSection[] = [
   'Reading Comprehension',
 ];
 
+function formatPromptInstruction(text: string): string {
+  return text
+    .replace(/yang diberi tanda 【\s*】/gi, 'yang digarisbawahi')
+    .replace(/diberi tanda 【\s*】/gi, 'yang digarisbawahi')
+    .replace(/dalam 【\s*】/gi, 'yang digarisbawahi');
+}
+
+function renderStemWithUnderline(stem: string): React.ReactNode {
+  if (!stem.includes('【')) return stem;
+  const parts = stem.split(/(【[^】]+】)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('【') && part.endsWith('】')) {
+      const inner = part.slice(1, -1);
+      if (inner.trim() === '★') {
+        return (
+          <span
+            key={i}
+            className="mx-1 inline-flex items-center justify-center rounded border-b-2 border-indigo-600 bg-indigo-50 px-2.5 py-0.5 text-base font-bold text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-300"
+          >
+            ★
+          </span>
+        );
+      }
+      return (
+        <span
+          key={i}
+          className="mx-0.5 underline decoration-2 underline-offset-4 decoration-stone-900 dark:decoration-zinc-100"
+        >
+          {inner}
+        </span>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   lang = 'id',
   initialExamId,
@@ -379,10 +415,10 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-                Tes Pola Kalimat (Bunpou · 50 Soal · 60 Menit)
+                Tes Pola Kalimat &amp; Mock Test N3 (50 Soal · 60 Menit)
               </h2>
               <p className="text-xs text-stone-500 dark:text-zinc-400">
-                Latihan tata bahasa dan partikel terpadu untuk memantapkan pola kalimat dasar A1–A2.
+                Evaluasi pola kalimat Minna I (A1–A2) dan gabungan Chuukyuu 24 Bab + Shin Kanzen Master N3 (Mondai 1–3).
               </p>
             </div>
           </div>
@@ -499,13 +535,16 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             {isGrammarExam ? (
               <>
                 <p className="font-semibold text-stone-800 dark:text-zinc-100">
-                  Aturan Tes Pola Kalimat (50 Soal · 60 Menit):
+                  Aturan {activeExam.shortLabel} ({activeExam.questions.length} Soal · {activeExam.durationMinutes} Menit):
                 </p>
                 <p>
-                  • Timer berjalan 60 menit untuk 50 soal pola kalimat Minna no Nihongo I (Bab 14–25).
+                  • Timer berjalan {activeExam.durationMinutes} menit untuk {activeExam.questions.length} soal:{' '}
+                  {activeExam.id === 'tryout-n3-skm-1'
+                    ? 'gabungan soal pilihan pola (Mondai 1), susun kalimat bintang ★ (Mondai 2), dan wacana konteks Chuukyuu & SKM N3 (Mondai 3).'
+                    : 'pola kalimat Minna no Nihongo I (Bab 14–25).'}
                 </p>
                 <p>
-                  • Bebas melompat antar nomor soal dan menandai soal ragu selama waktu berjalan; hasil langsung menampilkan nilai, analisis per kelompok bab, dan pembahasan lengkap.
+                  • Bebas melompat antar nomor soal dan menandai soal ragu selama waktu berjalan; hasil langsung menampilkan nilai, analisis per kelompok, dan pembahasan lengkap.
                 </p>
               </>
             ) : (
@@ -747,7 +786,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
                       {/* Instruction */}
                       <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                        {q.promptInstruction}
+                        {formatPromptInstruction(q.promptInstruction)}
                       </p>
 
                       {/* Reading Passage (Dokkai) */}
@@ -844,7 +883,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                       {/* Stem + Reading */}
                       <div>
                         <p className="font-jp whitespace-pre-line text-sm sm:text-base font-semibold text-stone-900 dark:text-zinc-100">
-                          {q.stemJp}
+                          {renderStemWithUnderline(q.stemJp)}
                         </p>
                         {q.stemReading && (
                           <p className="font-jp mt-1 text-xs text-stone-500 dark:text-zinc-400">
@@ -1038,7 +1077,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
         <div className="lg:col-span-8 space-y-5 rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
           <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3 dark:border-zinc-800">
             <span className="text-xs font-medium text-stone-600 dark:text-zinc-300">
-              {currentQuestion.promptInstruction}
+              {formatPromptInstruction(currentQuestion.promptInstruction)}
             </span>
             {!isListeningStrict && (
               <button
@@ -1165,7 +1204,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           {/* Question Stem */}
           <div>
             <p className="font-jp whitespace-pre-line text-lg font-semibold leading-relaxed text-stone-900 dark:text-white">
-              {currentQuestion.stemJp}
+              {renderStemWithUnderline(currentQuestion.stemJp)}
             </p>
             {!timedMode && showFurigana && currentQuestion.stemReading && (
               <p className="font-jp mt-1.5 text-xs text-stone-500 dark:text-zinc-400">

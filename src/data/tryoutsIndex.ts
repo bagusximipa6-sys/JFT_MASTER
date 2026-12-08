@@ -4,6 +4,7 @@ import { TRYOUT_JFT2_QUESTIONS } from './tryoutJft2Data';
 import { TRYOUT_JFT3_QUESTIONS } from './tryoutJft3Data';
 import { TRYOUT_JFT4_QUESTIONS } from './tryoutJft4Data';
 import { TRYOUT_JFT5_QUESTIONS } from './tryoutJft5Data';
+import { TRYOUT_N3_SKM_QUESTIONS } from './tryoutN3SkmData';
 import { TRYOUT_POLA_KALIMAT_QUESTIONS } from './tryoutPolaKalimatData';
 
 export interface TryoutExamConfig {
@@ -13,7 +14,8 @@ export interface TryoutExamConfig {
     | 'tryout-jft-3'
     | 'tryout-jft-4'
     | 'tryout-jft-5'
-    | 'tryout-pola-kalimat-1';
+    | 'tryout-pola-kalimat-1'
+    | 'tryout-n3-skm-1';
   examKind?: 'jft-cbt' | 'grammar-pattern';
   shortLabel: string;
   title: string;
@@ -96,6 +98,18 @@ export const POLA_KALIMAT_EXAMS: TryoutExamConfig[] = [
     focusDescription:
       'Evaluasi komprehensif tata bahasa Minna no Nihongo I (Bab 14–25): bentuk て, larangan/kewajiban, kemampuan, pengalaman (た), bentuk biasa, kutipan と思います, modifikasi kata benda, とき/と, memberi/menerima, serta pengandaian たら/ても.',
     questions: TRYOUT_POLA_KALIMAT_QUESTIONS,
+    durationMinutes: 60,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-n3-skm-1',
+    examKind: 'grammar-pattern',
+    shortLabel: 'Mock Test N3 · Chuukyuu & SKM',
+    title: 'Mock Test N3 — Gabungan Chuukyuu (24 Bab) & Shin Kanzen Master N3 (50 Soal)',
+    focusDescription:
+      'Simulasi ujian JLPT N3 format Shin Kanzen Master: 30 soal Pilih Pola (Mondai 1), 15 soal Susun Kalimat Bintang ★ (Mondai 2), dan 5 soal Konteks Wacana Chuukyuu (Mondai 3).',
+    questions: TRYOUT_N3_SKM_QUESTIONS,
     durationMinutes: 60,
     maxScore: 100,
     passingScore: 80,

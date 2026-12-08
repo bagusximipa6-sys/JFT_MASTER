@@ -1,5 +1,7 @@
 import { GrammarItem } from '../types/study';
+import { GRAMMAR_CHUUKYUU_SKM } from './grammarChuukyuuSkm';
 import { GRAMMAR_EXTRA } from './grammarExtra';
+import { GRAMMAR_MINNA_EXTRA } from './grammarMinna2';
 
 const GRAMMAR_BASE: GrammarItem[] = [
   {
@@ -662,7 +664,86 @@ const GRAMMAR_BASE: GrammarItem[] = [
   }
 ];
 
+const MINNA_CHAPTER_BY_ID: Record<string, number> = {
+  g_17: 4,
+  g_16: 5,
+  g_21: 6,
+  g_15: 10,
+  g_27: 12,
+  g_19: 13,
+  g_20: 14,
+  g_18: 14,
+  g_04: 15,
+  g_01: 15,
+  g_02: 17,
+  g_03: 17,
+  g_22: 18,
+  g_23: 18,
+  g_05: 19,
+  g_06: 19,
+  g_28: 21,
+  g_13: 21,
+  g_24: 23,
+  g_29: 24,
+  g_25: 25,
+  g_26: 25,
+  g_34: 26,
+  g_12: 28,
+  g_09: 29,
+  g_35: 30,
+  g_11: 30,
+  g_31: 31,
+  g_10: 32,
+  g_33: 32,
+  g_38: 35,
+  g_32: 36,
+  g_39: 37,
+  g_07: 39,
+  g_37: 40,
+  g_08: 40,
+  g_30: 43,
+  g_36: 44,
+  g_14: 44,
+  g_40: 49,
+};
+
+function enrichWithMinnaMeta(item: GrammarItem): GrammarItem {
+  if (item.curriculum === 'chuukyuu-skm') {
+    return {
+      ...item,
+      curriculum: 'chuukyuu-skm',
+      level: item.level ?? 'N3',
+    };
+  }
+  const chapter = item.minnaChapter ?? MINNA_CHAPTER_BY_ID[item.id] ?? 25;
+  const book: 1 | 2 = item.minnaBook ?? (chapter <= 25 ? 1 : 2);
+  const level: 'A1' | 'A2' | 'N3' = item.level ?? (chapter <= 25 ? 'A1' : 'A2');
+  return {
+    ...item,
+    curriculum: 'minna',
+    minnaChapter: chapter,
+    minnaBook: book,
+    level,
+  };
+}
+
 export const GRAMMAR_DATA: GrammarItem[] = [
-  ...GRAMMAR_BASE.map((g) => ({ ...g, level: g.level ?? ('A2' as const) })),
+  ...GRAMMAR_BASE,
   ...GRAMMAR_EXTRA,
-];
+  ...GRAMMAR_MINNA_EXTRA,
+  ...GRAMMAR_CHUUKYUU_SKM,
+]
+  .map(enrichWithMinnaMeta)
+  .sort((a, b) => {
+    const currA = a.curriculum === 'chuukyuu-skm' ? 1 : 0;
+    const currB = b.curriculum === 'chuukyuu-skm' ? 1 : 0;
+    if (currA !== currB) return currA - currB;
+    if (currA === 0) {
+      return (a.minnaChapter ?? 99) - (b.minnaChapter ?? 99);
+    }
+    const chA = a.chuukyuuChapter ?? 99;
+    const chB = b.chuukyuuChapter ?? 99;
+    if (chA !== chB) return chA - chB;
+    return (a.sharedWithSkm === false ? 1 : 0) - (b.sharedWithSkm === false ? 1 : 0);
+  });
+

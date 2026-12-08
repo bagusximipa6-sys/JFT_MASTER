@@ -328,7 +328,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     stemReading: 'うけつけ：「きょうは どうなさいましたか。」 / あなた：「きのうの よるから（　　　）。」',
     options: [
       { label: '1', jp: 'とてもおいしかったです', en: 'sangat lezat' },
-      { label: '2', jp: '熱がしまって、元気になります', en: 'kalimat tidak tepat' },
+      { label: '2', jp: '毎日薬を飲んでしまいました', en: 'saya terlanjur minum obat setiap hari' },
       { label: '3', jp: '薬を飲んではいけません', en: 'saya tidak boleh minum obat' },
       { label: '4', jp: '熱が出て、頭も痛いんです', en: 'Saya demam dan kepala juga sakit' },
     ],
@@ -483,10 +483,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan antara kepala bagian dan karyawan. Jam berapa karyawan itu akan tiba di kantor besok?',
     stemJp: '質問：男の人は明日、何時に会社に来ますか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'すみません、課長。明日の朝、市役所へ手続きに行かなければなりません。', en: 'Maaf Pak Kepala Bagian. Besok pagi saya harus pergi ke balai kota untuk mengurus prosedur.' },
-      { speaker: 'B', jp: 'そうですか。普段は九時からですが、明日は何時ごろ来られますか。', en: 'Begitu ya. Biasanya mulai jam 9, tapi besok kira-kira bisa datang jam berapa?' },
-      { speaker: 'A', jp: '十時までには終わるので、十時半には会社に着くと思います。', en: 'Karena selesai paling lambat jam 10, saya rasa akan tiba di kantor jam 10.30.' },
-      { speaker: 'B', jp: 'わかりました。じゃあ、気をつけて行ってきてください。', en: 'Baiklah. Kalau begitu, hati-hati di jalan.' }
+      { speaker: 'Narration', jp: '会社で、男の人と課長が話しています。男の人は明日、何時に会社に来ますか。', en: 'Di kantor, seorang karyawan pria dan kepala bagian berbicara. Pukul berapa pria itu tiba di kantor besok?' },
+      { speaker: 'A', jp: 'すみません、課長。今よろしいでしょうか。明日の朝、市役所へ住所の手続きに行かなければなりません。', en: 'Maaf Pak Kepala Bagian, ada waktu sebentar? Besok pagi saya harus ke balai kota untuk mengurus prosedur alamat.' },
+      { speaker: 'B', jp: 'そうですか。普段の始業時間は九時からですが、市役所は何時から開いていますか。', en: 'Begitu ya. Jam masuk biasanya pukul 9, tapi balai kota buka pukul berapa?' },
+      { speaker: 'A', jp: '八時半から開いています。十時までには終わるので、そのあと電車に乗って、十時半には会社に着くと思います。', en: 'Buka mulai 08.30. Karena paling lambat selesai pukul 10.00, setelah itu naik kereta dan saya rasa jam 10.30 tiba di kantor.' },
+      { speaker: 'B', jp: 'わかりました。昼休みは午後一時からですから、着いたらすぐ声をかけてくださいね。', en: 'Baiklah. Istirahat siang mulai jam 1, jadi begitu sampai langsung kabari saya ya.' },
+      { speaker: 'Narration', jp: '質問です。男の人は明日、何時に会社に来ますか。', en: 'Pertanyaan: Pukul berapa pria itu tiba di kantor besok?' }
     ],
     options: [
       { label: '1', jp: '午前 9:00', en: '09.00 pagi' },
@@ -506,8 +508,11 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     stemJp: '質問：東京駅へ行く人は、何番線へ行くのがいいですか。',
     visual: 'map-station-platforms',
     audioDialogue: [
-      { speaker: 'Narration', jp: 'お知らせいたします。ただいま、一番線の電車は大雨の影響で、十分ほど遅れております。', en: 'Pengumuman. Saat ini kereta di Jalur 1 mengalami keterlambatan sekitar 10 menit akibat hujan deras.' },
-      { speaker: 'Narration', jp: 'お急ぎのお客様は、隣りの二番線から出る快速電車をご利用ください。二番線の電車は、東京駅まで先につきます。', en: 'Bagi penumpang yang terburu-buru, silakan gunakan kereta ekspres dari Jalur 2 di sebelahnya. Kereta Jalur 2 akan tiba lebih dulu di Stasiun Tokyo.' }
+      { speaker: 'Narration', jp: '駅で駅員のアナウンスを聞いています。東京駅へ行く人は、何番線へ行くのがいいですか。', en: 'Di stasiun, Anda mendengarkan pengumuman petugas. Penumpang ke Stasiun Tokyo sebaiknya ke peron nomor berapa?' },
+      { speaker: 'A', jp: 'お客様にお知らせいたします。ただいま、一番線に到着する電車は、大雨の影響で十分ほど遅れております。', en: 'Pengumuman kepada penumpang. Saat ini kereta yang tiba di Jalur 1 mengalami keterlambatan sekitar 10 menit akibat hujan deras.' },
+      { speaker: 'A', jp: '東京駅へお急ぎのお客様は、隣りの二番線からまもなく発車する快速電車をご利用ください。二番線の電車は、東京駅まで先に着きます。', en: 'Penumpang yang terburu-buru ke Stasiun Tokyo, silakan gunakan kereta ekspres yang segera berangkat dari Jalur 2 di sebelahnya. Kereta Jalur 2 tiba lebih dulu di Stasiun Tokyo.' },
+      { speaker: 'A', jp: 'なお、三番線と四番線は反対方面の電車ですのでご注意ください。', en: 'Perhatian, Jalur 3 dan Jalur 4 adalah kereta arah berlawanan.' },
+      { speaker: 'Narration', jp: '質問です。東京駅へ行く人は、何番線へ行くのがいいですか。', en: 'Pertanyaan: Sebaiknya pergi ke peron nomor berapa untuk ke Stasiun Tokyo?' }
     ],
     options: [
       { label: '1', jp: '1番線', en: 'Jalur 1' },
@@ -516,7 +521,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '4番線', en: 'Jalur 4' },
     ],
     correctIndex: 1,
-    explanation: 'Jalur 1 terlambat 10 menit, sedangkan kereta dari Jalur 2 (二番線) tiba lebih dulu di Stasiun Tokyo.',
+    explanation: 'Jalur 1 terlambat 10 menit dan Jalur 3–4 arah berlawanan, sedangkan kereta dari Jalur 2 (二番線) tiba lebih dulu di Stasiun Tokyo.',
     takeaway: 'Perhatikan frasa 「お急ぎのお客様は〜をご利用ください」 pada pengumuman stasiun.'
   },
   {
@@ -526,10 +531,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan di restoran. Apa yang dipesan oleh perempuan itu?',
     stemJp: '質問：女の人は何を注文しましたか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'いらっしゃいませ。ご注文はお決まりですか。', en: 'Selamat datang. Sudah menentukan pesanan?' },
-      { speaker: 'B', jp: 'えっと、この日替わり定食をお願いします。ごはんは少なめでいいです。', en: 'Hmm, saya pesan paket menu harian ini. Nasinya sedikit saja.' },
-      { speaker: 'A', jp: 'かしこまりました。飲み物はコーヒーと紅茶、どちらになさいますか。', en: 'Baik. Untuk minumannya mau kopi atau teh?' },
-      { speaker: 'B', jp: '冷たい紅茶をお願いします。', en: 'Es teh, tolong.' }
+      { speaker: 'Narration', jp: 'レストランで、女の人と店員が話しています。女の人は何を注文しましたか。', en: 'Di restoran, seorang wanita dan pelayan berbicara. Apa yang dipesan wanita itu?' },
+      { speaker: 'A', jp: 'いらっしゃいませ。本日のランチはカレーライスと日替わり定食がございますが、ご注文はお決まりですか。', en: 'Selamat datang. Menu makan siang hari ini ada nasi kari dan paket harian, sudah menentukan pesanan?' },
+      { speaker: 'B', jp: 'えっと、カレーもおいしそうですが、今日はこの日替わり定食にします。おなかがあまりすいていないので、ごはんは少なめでいいです。', en: 'Hmm, kari juga kelihatan enak, tapi hari ini saya pilih paket menu harian ini saja. Karena tidak terlalu lapar, nasinya sedikit saja.' },
+      { speaker: 'A', jp: '日替わり定食、ごはん少なめですね。セットの飲み物はコーヒーと紅茶、温かいものと冷たいものがございますが、どちらになさいますか。', en: 'Paket harian nasi sedikit ya. Minuman paketnya ada kopi dan teh, hangat atau dingin, mau yang mana?' },
+      { speaker: 'B', jp: 'じゃあ、冷たい紅茶をお願いします。', en: 'Kalau begitu, es teh tolong.' },
+      { speaker: 'Narration', jp: '質問です。女の人は何を注文しましたか。', en: 'Pertanyaan: Apa yang dipesan wanita tersebut?' }
     ],
     visualOnlyOptions: true,
     options: [
@@ -549,9 +556,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan instruksi atasan di gudang. Apa yang harus dilakukan pekerja itu PERTAMA KALI?',
     stemJp: '質問：男の人はまず何をしなければなりませんか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'アディさん、午後から倉庫の整理をお願いしますね。', en: 'Adi, mulai siang ini tolong rapikan gudang ya.' },
-      { speaker: 'B', jp: 'はい、わかりました。まず大きな箱を二階に運びましょうか。', en: 'Baik, mengerti. Apakah saya bawa kotak besar ke lantai 2 dulu?' },
-      { speaker: 'A', jp: 'いいえ、その前に手袋をして、古いダンボールを外に出してください。それから箱を運びましょう。', en: 'Tidak, sebelum itu pakailah sarung tangan dan keluarkan kardus bekas ke luar. Setelah itu baru bawa kotaknya.' }
+      { speaker: 'Narration', jp: '倉庫の前で、先輩がアディさんに仕事を頼んでいます。アディさんはまず何をしなければなりませんか。', en: 'Di depan gudang, senior memberi tugas kepada Adi. Apa yang harus dilakukan Adi pertama kali?' },
+      { speaker: 'A', jp: 'アディさん、午後から一階の倉庫の整理をお願いしますね。', en: 'Adi, mulai siang ini tolong rapikan gudang lantai 1 ya.' },
+      { speaker: 'B', jp: 'はい、わかりました。まず大きな箱を二階に運びましょうか。そのあとで二階の部屋を掃除します。', en: 'Baik, mengerti. Apakah saya bawa kotak besar ke lantai 2 dulu? Setelah itu membersihkan ruang lantai 2.' },
+      { speaker: 'A', jp: 'いいえ、その前に手袋をして、通路にある古いダンボールを外に出してください。ジャマだからね。', en: 'Tidak, sebelum itu pakailah sarung tangan dan keluarkan kardus bekas di lorong ke luar. Soalnya menghalangi jalan.' },
+      { speaker: 'B', jp: 'わかりました。古いダンボールを出してから、大きな箱を二階に運びますね。', en: 'Mengerti. Setelah mengeluarkan kardus bekas, baru bawa kotak besar ke lantai 2 ya.' },
+      { speaker: 'Narration', jp: '質問です。男の人はまず何をしなければなりませんか。', en: 'Pertanyaan: Apa yang harus dilakukan pria itu terlebih dahulu?' }
     ],
     options: [
       { label: '1', jp: '大きな箱を二階に運ぶ', en: 'Membawa kotak besar ke lantai 2', visual: 'opt-act-box-stairs' },
@@ -570,10 +580,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan tetangga tentang jadwal sampah. Hari apa saja sampah yang bisa dibakar (燃えるゴミ) dibuang?',
     stemJp: '質問：燃えるゴミは何曜日に出しますか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'すみません、先週ここに引っ越してきたばかりなんですが、ゴミの出し方を教えていただけますか。', en: 'Permisi, saya baru pindah ke sini minggu lalu, bisakah beri tahu cara membuang sampah?' },
-      { speaker: 'B', jp: 'ああ、ようこそ！燃えるゴミは火曜日と金曜日ですよ。朝八時までに出してくださいね。', en: 'Oh, selamat datang! Sampah yang bisa dibakar hari Selasa dan Jumat. Keluarkan sebelum jam 8 pagi ya.' },
-      { speaker: 'A', jp: '火曜日と金曜日ですね。ペットボトルは水曜日ですか。', en: 'Selasa dan Jumat ya. Kalau botol PET hari Rabu?' },
-      { speaker: 'B', jp: 'ええ、そうです。水曜日の朝です。', en: 'Ya, betul. Rabu pagi.' }
+      { speaker: 'Narration', jp: 'アパートの前で、男の人と近所の女の人が話しています。燃えるゴミは何曜日に出しますか。', en: 'Di depan apartemen, seorang pria dan tetangga wanita berbicara. Hari apa sampah yang bisa dibakar dikeluarkan?' },
+      { speaker: 'A', jp: 'すみません、先週ここに引っ越してきたばかりなんですが、ゴミの出し方を教えていただけますか。前の町では月曜日と木曜日だったんですが…。', en: 'Permisi, saya baru pindah ke sini minggu lalu, bisakah beri tahu cara buang sampah? Di kota sebelumnya hari Senin dan Kamis...' },
+      { speaker: 'B', jp: 'ああ、ようこそ！ここは違うんですよ。燃えるゴミは火曜日と金曜日です。朝八時までに出してくださいね。', en: 'Oh, selamat datang! Di sini berbeda lho. Sampah yang bisa dibakar hari Selasa dan Jumat. Keluarkan sebelum jam 8 pagi ya.' },
+      { speaker: 'A', jp: '火曜日と金曜日ですね。じゃあ、ペットボトルと缶は何曜日ですか。', en: 'Selasa dan Jumat ya. Kalau botol PET dan kaleng hari apa?' },
+      { speaker: 'B', jp: 'ペットボトルは水曜日で、缶は土曜日ですよ。間違えないように気をつけてくださいね。', en: 'Botol PET hari Rabu, sedangkan kaleng hari Sabtu. Hati-hati jangan sampai salah ya.' },
+      { speaker: 'Narration', jp: '質問です。燃えるゴミは何曜日に出しますか。', en: 'Pertanyaan: Hari apa sampah yang bisa dibakar dikeluarkan?' }
     ],
     options: [
       { label: '1', jp: '月曜日と木曜日', en: 'Senin dan Kamis' },
@@ -582,7 +594,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '水曜日と土曜日', en: 'Rabu dan Sabtu' },
     ],
     correctIndex: 2,
-    explanation: 'Sampah yang bisa dibakar (燃えるゴミ) adalah hari Selasa dan Jumat (火曜日と金曜日), sedangkan hari Rabu untuk botol PET.',
+    explanation: 'Senin dan Kamis adalah jadwal kota sebelumnya; di tempat baru ini, sampah yang bisa dibakar (燃えるゴミ) adalah Selasa dan Jumat (火曜日と金曜日).',
     takeaway: 'Catat pasangan jenis sampah dan harinya saat mendengarkan penjelasan aturan.'
   },
   {
@@ -592,9 +604,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan penjelasan apoteker. Kapan pasien harus meminum obat putih tersebut?',
     stemJp: '質問：この白い薬はいつ飲みますか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'お薬の説明をしますね。この白い薬は一日二回、朝ごはんと晩ごはんのあとに一錠ずつ飲んでください。', en: 'Saya jelaskan obatnya ya. Obat putih ini diminum 2 kali sehari, 1 tablet setelah sarapan dan makan malam.' },
+      { speaker: 'Narration', jp: '薬局で、薬剤師が男の人に薬の説明をしています。この白い薬はいつ飲みますか。', en: 'Di apotek, apoteker menjelaskan obat kepada seorang pria. Kapan obat putih ini diminum?' },
+      { speaker: 'A', jp: 'お待たせいたしました。お薬の説明をしますね。今日お渡しする薬は二種類あります。', en: 'Terima kasih telah menunggu. Saya jelaskan obatnya ya. Obat yang diberikan hari ini ada dua jenis.' },
+      { speaker: 'A', jp: 'まず、この白い薬は一日二回、朝ごはんと晩ごはんのあとに一錠ずつ飲んでください。', en: 'Pertama, obat putih ini diminum 2 kali sehari, 1 tablet setelah sarapan dan setelah makan malam.' },
       { speaker: 'B', jp: '昼ごはんのあとは飲まなくてもいいですか。', en: 'Setelah makan siang tidak perlu minum?' },
-      { speaker: 'A', jp: 'はい、昼は飲まなくていいです。でも、おなかが痛いときは、こちらの黄色い薬を飲んでください。', en: 'Ya, siang tidak perlu minum. Tetapi kalau sakit perut, minum obat kuning yang ini.' }
+      { speaker: 'A', jp: 'はい、昼は飲まなくていいです。でも、もしおなかが痛いときは、こちらの黄色い薬を寝る前に飲んでください。', en: 'Ya, siang tidak perlu minum. Tetapi kalau sakit perut, minum obat kuning yang ini sebelum tidur.' },
+      { speaker: 'Narration', jp: '質問です。この白い薬はいつ飲みますか。', en: 'Pertanyaan: Kapan obat putih ini diminum?' }
     ],
     options: [
       { label: '1', jp: '朝と晩の食後', en: 'Setelah sarapan dan makan malam' },
@@ -613,9 +628,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan tentang rencana akhir pekan. Mengapa mereka batal pergi ke taman?',
     stemJp: '質問：二人はどうして公園へ行きませんか。',
     audioDialogue: [
-      { speaker: 'A', jp: '週末、みんなで桜公園でお花見をしませんか。', en: 'Akhir pekan ini, bagaimana kalau kita melihat bunga sakura bersama di Taman Sakura?' },
-      { speaker: 'B', jp: 'いいですね。でも、天気予報を見たら、土曜日は朝からずっと雨だそうですよ。', en: 'Bagus juga. Tapi saya lihat ramalan cuaca, katanya hari Sabtu hujan terus dari pagi.' },
-      { speaker: 'A', jp: 'ええっ、そうなんですか。じゃあ、雨が降ったら大変ですね。ショッピングモールで映画を見ましょうか。', en: 'Eh, benarkah? Kalau hujan repot ya. Bagaimana kalau kita nonton film di mal saja?' }
+      { speaker: 'Narration', jp: '会社で、女の人と男の人が週末の予定について話しています。二人はどうして公園へ行きませんか。', en: 'Di kantor, wanita dan pria membicarakan rencana akhir pekan. Mengapa mereka tidak jadi pergi ke taman?' },
+      { speaker: 'A', jp: '週末、みんなと一緒に桜公園でお花見をしませんか。日曜日なら仕事も休みですよね。', en: 'Akhir pekan ini, bagaimana kalau melihat sakura bersama di Taman Sakura? Hari Minggu juga libur kerja kan?' },
+      { speaker: 'B', jp: 'いいですね！桜公園は今週も開いているそうですよ。でも、さっき天気予報を見たら、土曜日の夜から日曜日までずっと雨だそうです。', en: 'Bagus ya! Katanya Taman Sakura minggu ini tetap buka. Tapi tadi saya lihat ramalan cuaca, dari Sabtu malam sampai Minggu katanya hujan terus.' },
+      { speaker: 'A', jp: 'ええっ、そうなんですか。雨が降ったら外でお弁当を食べられなくて大変ですね。', en: 'Eh, benarkah? Kalau hujan tidak bisa makan bento di luar, repot juga ya.' },
+      { speaker: 'B', jp: 'ええ。だから、今回は残念ですが公園はやめて、駅前のショッピングモールで映画を見ませんか。', en: 'Ya. Makanya kali ini sayang sekali kita batalkan tamannya dan nonton film di mal depan stasiun saja?' },
+      { speaker: 'Narration', jp: '質問です。二人はどうして公園へ行きませんか。', en: 'Pertanyaan: Mengapa mereka tidak jadi pergi ke taman?' }
     ],
     options: [
       { label: '1', jp: '仕事が忙しいから', en: 'Karena pekerjaan sibuk' },
@@ -624,7 +642,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '電車の切符が高いから', en: 'Karena tiket keretanya mahal' },
     ],
     correctIndex: 2,
-    explanation: 'Berdasarkan ramalan cuaca, hari Sabtu akan hujan terus dari pagi (雨が降るそうだから), sehingga mereka beralih menonton film di mal.',
+    explanation: 'Berdasarkan ramalan cuaca, akan turun hujan terus (雨が降るそうだから), sehingga mereka beralih menonton film di mal.',
     takeaway: 'Pola 〜そうです (bentuk kamus + そうです) menyampaikan informasi dari berita/ramalan cuaca.'
   },
   {
@@ -634,9 +652,13 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan di kantor pos. Berapa biaya pengiriman yang harus dibayar perempuan itu?',
     stemJp: '質問：女の人は全部でいくら払いますか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'すみません、この荷物を大阪まで送りたいんですが、いくらかかりますか。', en: 'Permisi, saya ingin mengirim paket ini ke Osaka, berapa biayanya?' },
-      { speaker: 'B', jp: '重さを量りますね。普通便ですと800円ですが、明日中に届けたいなら速達で1,100円になります。', en: 'Saya timbang dulu ya. Pengiriman biasa 800 yen, tetapi jika ingin sampai besok dengan kilat jadi 1.100 yen.' },
-      { speaker: 'A', jp: '急ぎではないので、普通でお願いします。', en: 'Karena tidak terburu-buru, pakai yang biasa saja.' }
+      { speaker: 'Narration', jp: '郵便局で、女の人と局員が話しています。女の人は全部でいくら払いますか。', en: 'Di kantor pos, seorang wanita dan petugas berbicara. Berapa total yang dibayar wanita itu?' },
+      { speaker: 'A', jp: 'すみません、この荷物を大阪にいる友達まで送りたいんですが、いくらかかりますか。', en: 'Permisi, saya ingin mengirim paket ini ke teman di Osaka, berapa biayanya?' },
+      { speaker: 'B', jp: 'かしこまりました。重さを量りますね。えっと、普通便ですと800円になります。到着はあさってです。', en: 'Baik. Saya timbang dulu ya. Hmm, kalau pos biasa 800 yen. Tiba lusa.' },
+      { speaker: 'A', jp: '明日中に届けたい場合は、もっと高くなりますか。', en: 'Kalau ingin sampai besok, jadi lebih mahal?' },
+      { speaker: 'B', jp: 'はい、明日中に届けたいなら速達になりますので、300円プラスで1,100円になります。', en: 'Ya, kalau ingin sampai besok jadi pengiriman kilat, tambah 300 yen menjadi 1.100 yen.' },
+      { speaker: 'A', jp: 'そうですか。特に急ぎではないので、安い普通のほうでお願いします。', en: 'Begitu ya. Karena tidak terlalu mendesak, saya pilih yang biasa yang murah saja.' },
+      { speaker: 'Narration', jp: '質問です。女の人は全部でいくら払いますか。', en: 'Pertanyaan: Berapa total yang dibayar wanita tersebut?' }
     ],
     options: [
       { label: '1', jp: '1,100円', en: '1.100 yen' },
@@ -655,9 +677,12 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan antara dua teman. Bagaimana cara laki-laki itu pergi ke kantor sekarang?',
     stemJp: '質問：男の人は今、どうやって会社に通っていますか。',
     audioDialogue: [
-      { speaker: 'A', jp: '木村さん、最近も自転車で会社に来ていますか。', en: 'Kimura-san, akhir-akhir ini masih datang ke kantor naik sepeda?' },
-      { speaker: 'B', jp: '先月まではそうでしたが、先週駅の近くに引っ越したんですよ。今は歩いて十分ぐらいです。', en: 'Sampai bulan lalu begitu, tapi minggu lalu saya pindah dekat stasiun. Sekarang jalan kaki sekitar 10 menit.' },
-      { speaker: 'A', jp: 'へえ、近くていいですね！', en: 'Wah, dekat sekali ya, enak!' }
+      { speaker: 'Narration', jp: '駅の近くで、女の人と木村さんが話しています。木村さんは今、どうやって会社に通っていますか。', en: 'Dekat stasiun, wanita dan Kimura berbicara. Bagaimana cara Kimura pergi ke kantor sekarang?' },
+      { speaker: 'A', jp: 'おはようございます、木村さん。あれ、最近もずっと自転車で会社に来ていますか。', en: 'Selamat pagi, Kimura-san. Lho, akhir-akhir ini masih selalu datang ke kantor naik sepeda?' },
+      { speaker: 'B', jp: 'おはようございます。先月までは自転車と電車で三十分かけて来ていたんですが、先週、会社の近くに引っ越したんですよ。', en: 'Selamat pagi. Sampai bulan lalu memang naik sepeda dan kereta makan waktu 30 menit, tapi minggu lalu saya pindah dekat kantor.' },
+      { speaker: 'A', jp: 'へえ、そうなんですか！じゃあ、今はバスか何かで来ているんですか。', en: 'Wah, benarkah! Jadi sekarang datang naik bus atau apa?' },
+      { speaker: 'B', jp: 'いいえ、アパートから会社までとても近いので、今は毎日歩いて十分ぐらいです。朝の運動になっていいですよ。', en: 'Tidak, karena dari apartemen ke kantor sangat dekat, sekarang tiap hari jalan kaki sekitar 10 menit. Bagus buat olahraga pagi.' },
+      { speaker: 'Narration', jp: '質問です。男の人は今、どうやって会社に通っていますか。', en: 'Pertanyaan: Bagaimana cara pria itu berangkat ke kantor sekarang?' }
     ],
     visualOnlyOptions: true,
     options: [
@@ -667,7 +692,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '歩いて', en: 'Dengan berjalan kaki', visual: 'opt-trans-walk' },
     ],
     correctIndex: 3,
-    explanation: 'Dulu naik sepeda (先月まで), tetapi sekarang setelah pindah ia berjalan kaki sekitar 10 menit (今は歩いて十分).',
+    explanation: 'Dulu naik sepeda & kereta (先月まで), tetapi sekarang setelah pindah dekat kantor ia berjalan kaki sekitar 10 menit (今は歩いて十分).',
     takeaway: 'Perhatikan perubahan waktu antara 先月まで (sampai bulan lalu) dan 今は (sekarang).'
   },
   {
@@ -678,8 +703,11 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     stemJp: '質問：二人はどこで会いますか。',
     visual: 'map-station-meeting',
     audioDialogue: [
-      { speaker: 'Narration', jp: 'もしもし、田中です。ごめん、電車が遅れていて五分ぐらい遅れそうです。', en: 'Halo, ini Tanaka. Maaf, keretanya terlambat jadi sepertinya saya telat sekitar 5 menit.' },
-      { speaker: 'Narration', jp: '改札の前は人が多いので、駅の中の本屋の前で待っていてくれませんか。すぐ行きます。', en: 'Karena depan gerbang tiket ramai, bisakah tunggu di depan toko buku di dalam stasiun? Saya segera ke sana.' }
+      { speaker: 'Narration', jp: '女の人の電話に、田中さんから留守番電話が入っています。二人はどこで会いますか。', en: 'Di telepon seorang wanita masuk pesan suara dari Tanaka. Di mana mereka akan bertemu?' },
+      { speaker: 'A', jp: 'あ、もしもし、田中です。ごめんね、今乗っている電車が少し遅れていて、約束の時間より五分ぐらい遅れそうです。', en: 'Ah, halo, ini Tanaka. Maaf ya, kereta yang kunaiki sekarang agak terlambat, sepertinya telat sekitar 5 menit dari waktu janji.' },
+      { speaker: 'A', jp: 'さっきメッセージで「改札の前で会おう」と言ったんだけど、今は帰る人が多くて改札の前がすごく混んでいると思うんだ。', en: 'Tadi di pesan kubilang ketemu di depan gerbang tiket, tapi jam segini orang pulang kerja banyak jadi pasti sangat ramai.' },
+      { speaker: 'A', jp: 'だから、駅の中にある本屋の前で待っていてくれませんか。外に出なくていいから、涼しくて楽だよ。すぐ行きます！', en: 'Jadi bisakah tunggu di depan toko buku di dalam stasiun? Tidak usah keluar gedung, jadi sejuk dan nyaman. Aku segera datang!' },
+      { speaker: 'Narration', jp: '質問です。二人はどこで会いますか。', en: 'Pertanyaan: Di mana mereka akan bertemu?' }
     ],
     options: [
       { label: '1', jp: '改札の前', en: 'Di depan gerbang tiket' },
@@ -688,7 +716,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '駅の中の本屋の前', en: 'Di depan toko buku di dalam stasiun' },
     ],
     correctIndex: 3,
-    explanation: 'Karena depan gerbang tiket ramai, ia meminta menunggu di depan toko buku di dalam stasiun (駅の中の本屋の前).',
+    explanation: 'Janji awal di depan gerbang tiket diubah; ia meminta menunggu di depan toko buku di dalam stasiun (駅の中の本屋の前).',
     takeaway: 'Jangan langsung memilih kata tempat pertama yang disebut jika diikuti alasan penolakan.'
   },
   {
@@ -698,9 +726,13 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan percakapan tentang barang yang tertinggal. Apa yang tertinggal di ruang rapat?',
     stemJp: '質問：女の人は会議室に何を忘れましたか。',
     audioDialogue: [
-      { speaker: 'A', jp: 'あ、しまった！さっきの会議室に傘を忘れたかもしれません。', en: 'Ah, gawat! Jangan-jangan saya lupa payung di ruang rapat tadi.' },
-      { speaker: 'B', jp: 'ちょっと待って。傘はさっきロッカーに入れましたよ。でも、会議室の机の上に青いノートが置いてありましたよ。', en: 'Tunggu sebentar. Payungnya tadi kan sudah kamu taruh di loker. Tapi di atas meja ruang rapat ada buku catatan biru.' },
-      { speaker: 'A', jp: 'あ、本当だ！それは私のです。ありがとう！', en: 'Oh, benar! Itu milik saya. Terima kasih!' }
+      { speaker: 'Narration', jp: '会社で、女の人と男の人が話しています。女の人は会議室に何を忘れましたか。', en: 'Di kantor, seorang wanita dan pria berbicara. Apa yang lupa ditinggalkan wanita itu di ruang rapat?' },
+      { speaker: 'A', jp: 'あ、しまった！さっき使っていた会議室に、私の傘を忘れたかもしれません。', en: 'Ah, gawat! Jangan-jangan payung saya tertinggal di ruang rapat yang dipakai tadi.' },
+      { speaker: 'B', jp: 'ちょっと待ってください。あなたの傘なら、さっき自分でロッカーに入れていましたよ。青いバッグも机の下にありますね。', en: 'Tunggu sebentar. Kalau payungmu, tadi sudah kamu masukkan sendiri ke loker lho. Tas biru juga ada di bawah meja.' },
+      { speaker: 'A', jp: 'あ、本当だ、よかった！…あれ、でもまだ何か足りないような気がします。', en: 'Oh benar, syukurlah! ...Eh, tapi rasanya masih ada yang kurang.' },
+      { speaker: 'B', jp: 'そういえば、会議室の白い机の上に、青いノートが置いてありましたよ。さっきまでそれでメモを取っていましたよね。', en: 'Ngomong-ngomong, di atas meja putih ruang rapat ada buku catatan biru lho. Tadi kan kamu mencatat pakai itu.' },
+      { speaker: 'A', jp: 'あっ、それです！すぐ取りに行ってきます。ありがとう！', en: 'Oh, itu dia! Saya segera pergi mengambilnya. Terima kasih!' },
+      { speaker: 'Narration', jp: '質問です。女の人は会議室に何を忘れましたか。', en: 'Pertanyaan: Apa yang lupa ditinggalkan wanita itu di ruang rapat?' }
     ],
     visualOnlyOptions: true,
     options: [
@@ -710,7 +742,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '黒いバッグ', en: 'Tas hitam', visual: 'opt-black-bag' },
     ],
     correctIndex: 1,
-    explanation: 'Payungnya ternyata sudah disimpan di loker; barang yang tertinggal di ruang rapat adalah buku catatan biru (青いノート).',
+    explanation: 'Payungnya sudah disimpan di loker; barang yang tertinggal di atas meja ruang rapat adalah buku catatan biru (青いノート).',
     takeaway: 'Cermati koreksi lawan bicara dalam dialog soal barang tertinggal.'
   },
   {
@@ -720,8 +752,11 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     promptInstruction: 'Dengarkan pengumuman di supermarket. Barang apa yang menjadi setengah harga (半額) sekarang?',
     stemJp: '質問：今、何が半額になっていますか。',
     audioDialogue: [
-      { speaker: 'Narration', jp: 'ご来店ありがとうございます。ただいま午後六時より、お総菜コーナーのコロッケと唐揚げが半額になっております。', en: 'Terima kasih telah berkunjung. Mulai pukul 6 sore ini, kroket dan ayam goreng karaage di sudut lauk siap saji menjadi setengah harga.' },
-      { speaker: 'Narration', jp: 'なお、パンと牛乳は通常の値段ですのでご注意ください。', en: 'Perlu diperhatikan bahwa roti dan susu tetap harga normal.' }
+      { speaker: 'Narration', jp: 'スーパーで、店員のアナウンスを聞いています。今、何が半額になっていますか。', en: 'Di supermarket, Anda mendengarkan pengumuman pegawai. Barang apa yang saat ini diskon setengah harga?' },
+      { speaker: 'A', jp: '本日もさくらスーパーにご来店いただき、まことにありがとうございます。', en: 'Terima kasih banyak telah berkunjung ke Sakura Super hari ini.' },
+      { speaker: 'A', jp: 'ただいま午後六時より、タイムサービスを行います。お総菜コーナーの温かいコロッケと唐揚げが、ただいま半額になっております！', en: 'Mulai pukul 6 sore ini kami adakan promo waktu. Kroket hangat dan ayam goreng karaage di sudut lauk siap saji sekarang diskon setengah harga!' },
+      { speaker: 'A', jp: 'なお、パンと牛乳、お米や野菜は通常の値段となっておりますのでご注意ください。なくなり次第終了いたします。', en: 'Perlu diperhatikan bahwa roti, susu, beras, dan sayur tetap harga normal. Promo berakhir bila persediaan habis.' },
+      { speaker: 'Narration', jp: '質問です。今、何が半額になっていますか。', en: 'Pertanyaan: Apa yang saat ini didiskon setengah harga?' }
     ],
     options: [
       { label: '1', jp: 'コロッケと唐揚げ', en: 'Kroket dan karaage' },
@@ -730,7 +765,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '飲み物全部', en: 'Semua minuman' },
     ],
     correctIndex: 0,
-    explanation: 'Mulai pukul 18.00, kroket dan karaage didiskon 50% (半額), sedangkan roti dan susu harga normal.',
+    explanation: 'Mulai pukul 18.00, kroket dan karaage didiskon 50% (半額), sedangkan roti, susu, beras, dan sayur tetap harga normal.',
     takeaway: '半額 (はんがく) = setengah harga / diskon 50%.'
   },
 
@@ -743,8 +778,8 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'reading-passage',
     promptInstruction: 'Baca memo tempat kerja berikut dan jawab pertanyaannya.',
     passageTitle: '連絡メモ（休憩室について）',
-    passageJp: 'スタッフのみなさんへ\n\n今週の木曜日（15日）の午後1時から3時まで、休憩室のエアコンを修理（しゅうり）します。\nその時間、休憩室は使うことができません。2階の会議室を休憩のために開けておきますので、そちらを使ってください。\n冷蔵庫の中の飲み物はそのまま置いておいても大丈夫です。\n\n店長・山本',
-    passageEn: 'Kepada seluruh staf: Kamis ini (tgl 15) pukul 13.00–15.00, AC ruang istirahat akan diperbaiki. Selama waktu itu ruang istirahat tidak bisa dipakai. Ruang rapat lantai 2 dibuka untuk istirahat, silakan gunakan ruangan itu. Minuman di kulkas boleh dibiarkan di dalam.',
+    passageJp: 'スタッフのみなさんへ\n\n毎日お仕事をありがとうございます。\n今週の木曜日（15日）の午後1時から3時まで、1階休憩室のエアコンを修理（しゅうり）します。\nその時間、休憩室は音がうるさくて使えません。2階の第2会議室を休憩のために開けておきますので、お茶を飲んだり休んだりしたいときは、そちらを使ってください。\n冷蔵庫の中の飲み物やお弁当は、そのまま置いておいても大丈夫です。\n※ 修理が終わったら、すぐにお知らせします。 店長・山本',
+    passageEn: 'Kepada seluruh staf: Terima kasih telah bekerja keras setiap hari. Kamis ini (tgl 15) pukul 13.00–15.00, AC ruang istirahat lantai 1 akan diperbaiki. Selama waktu itu ruang istirahat bising dan tidak bisa dipakai. Ruang Rapat 2 di lantai 2 dibuka untuk istirahat, jadi jika ingin minum teh atau beristirahat, silakan gunakan ruangan itu. Minuman dan bento di kulkas boleh dibiarkan saja di dalam. *Setelah perbaikan selesai akan segera diberitahukan. Manajer Yamamoto.',
     stemJp: '質問：木曜日の午後2時に休憩したいスタッフは、どうしなければなりませんか。',
     options: [
       { label: '1', jp: '休憩室のエアコンの電源を切る。', en: 'Mematikan AC ruang istirahat.' },
@@ -762,8 +797,8 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'reading-passage',
     promptInstruction: 'Baca email dari rekan kerja berikut dan jawab pertanyaannya.',
     passageTitle: 'メール：歓迎会（かんげいかい）のお知らせ',
-    passageJp: 'ミンさん\n\nお疲れさまです。佐藤です。\n来週の金曜日、新しく入ったグエンさんの歓迎会をします。場所は駅前の「さくら居酒屋」で、午後6時半からです。\n会費（かいひ）は一人3,000円ですが、食べ放題と飲み放題です。\n参加できる人は、今週の水曜日までに私にメールで連絡してください。\n\n佐藤',
-    passageEn: 'Min-san, terima kasih kerja kerasnya. Ini Sato. Jumat depan akan diadakan pesta penyambutan untuk Nguyen-san yang baru masuk. Tempatnya di Sakura Izakaya depan stasiun mulai 18.30. Biaya 3.000 yen per orang (makan & minum sepuasnya). Yang bisa ikut, hubungi saya via email paling lambat Rabu ini.',
+    passageJp: '差出人：佐藤 健太 <k-sato@sakura-food.jp>\n件名：グエンさんの歓迎会について\n\nミンさん、お疲れさまです。佐藤です。\n来週の金曜日（23日）に、新しく入ったグエンさんの歓迎会をします。場所は駅前の「さくら居酒屋」で、午後6時半からです（8時半ごろ終了予定）。\n会費（かいひ）は一人3,000円で、当日集めます。料理の食べ放題と飲み放題が付いています。\nお店の予約人数を決めたいので、参加できる人も、できない人も、今週の水曜日までにこのメールで私に連絡してください。',
+    passageEn: 'Dari: Kenta Sato. Subjek: Pesta Penyambutan Nguyen. Min-san, terima kasih kerja kerasnya. Jumat depan (tgl 23) kita adakan pesta penyambutan untuk Nguyen yang baru bergabung. Lokasinya di Sakura Izakaya depan stasiun mulai pukul 18.30 (perkiraan selesai 20.30). Biaya 3.000 yen per orang dikumpulkan hari-H, termasuk makan & minum sepuasnya. Karena harus menentukan jumlah reservasi restoran, baik yang bisa ikut maupun tidak harap hubungi saya lewat email ini paling lambat Rabu minggu ini.',
     stemJp: '質問：ミンさんが歓迎会に参加したいとき、まず何をしなければなりませんか。',
     options: [
       { label: '1', jp: '居酒屋を予約する。', en: 'Memesan tempat di izakaya.' },
@@ -772,7 +807,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '来週の金曜日に電話をする。', en: 'Menelepon Jumat depan.' },
     ],
     correctIndex: 2,
-    explanation: 'Email meminta peserta yang bisa hadir menghubungi Sato via email paling lambat Rabu minggu ini (今週の水曜日までに).',
+    explanation: 'Email meminta peserta menghubungi Sato via email paling lambat Rabu minggu ini (今週の水曜日までに); iuran baru dibayar hari-H.',
     takeaway: 'Penanda tenggat waktu 〜までに (paling lambat) hampir selalu menjadi inti pertanyaan Dokkai.'
   },
   {
@@ -781,8 +816,8 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'reading-passage',
     promptInstruction: 'Baca poster promo supermarket berikut dan pilih pernyataan yang benar.',
     passageTitle: 'スーパー「みどり」春のセールのお知らせ',
-    passageJp: '4月10日（土）〜 4月12日（月）\n営業時間：午前9時〜午後9時\n\n★ お野菜・果物：全品 2割引！\n★ 3,000円以上お買い上げのお客様：配達無料！（通常500円）\n※ お酒とお米は割引になりません。\n※ セール期間中はポイントカードが使えません。',
-    passageEn: '10–12 April, Buka 09.00–21.00. Sayur & buah diskon 20%! Belanja minimal 3.000 yen gratis ongkos kirim (biasanya 500 yen). *Alkohol dan beras tidak didiskon. *Kartu poin tidak berlaku selama promo.',
+    passageJp: 'いつもご来店ありがとうございます！3日間限定の特別セールです。\n期間：4月10日（土）〜 4月12日（月）\n営業時間：午前9時〜午後9時（日曜日は午後8時まで）\n\n★ お野菜・果物：全品 2割引！（お一人様1点限りの商品もあります）\n★ 3,000円以上お買い上げのお客様：配達無料！（通常は1回500円）\n※ お酒とお米、たばこは割引の対象になりません。\n※ セール期間中はポイントカードが使えませんのでご了承ください。',
+    passageEn: 'Supermarket Midori — Promo Musim Semi 3 Hari! Periode: 10–12 April. Jam buka: 09.00–21.00 (Minggu s/d 20.00). Sayur & buah diskon 20% semua! Belanja minimal 3.000 yen gratis ongkos kirim (normal 500 yen). *Alkohol, beras, dan rokok tidak masuk promo diskon. *Kartu poin tidak dapat dipakai selama masa promo.',
     stemJp: '質問：このポスターの説明と合っているものはどれですか。',
     options: [
       { label: '1', jp: '2,000円買い物したら、配達が無料になる。', en: 'Belanja 2.000 yen gratis ongkos kirim.' },
@@ -799,9 +834,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca pengumuman apartemen berikut dan jawab pertanyaannya.',
-    passageTitle: 'マンション住人のみなさまへ',
-    passageJp: '最近、夜11時以降に洗濯機を使ったり、大きな声で話したりする方がいます。近所の人の迷惑になりますので、夜10時からは静かにしてください。\nまた、自転車は決められた自転車置き場に止めてください。入り口の前に止めると、他の人が通れません。\n\n管理人',
-    passageEn: 'Kepada penghuni apartemen: Akhir-akhir ini ada yang memakai mesin cuci atau bicara keras setelah jam 11 malam. Karena mengganggu tetangga, harap tenang mulai jam 10 malam. Selain itu, parkirkan sepeda di tempat parkir sepeda yang telah ditentukan.',
+    passageTitle: 'マンション住人のみなさまへ（生活ルールのお願い）',
+    passageJp: 'みなさんが毎日気持ちよく住めるよう、次のことをお守りください。\n1. 最近、夜11時以降に洗濯機を使ったり、電話で大きな声で話したりする方がいます。下の階や隣の部屋の迷惑になりますので、夜10時からは静かにしてください。\n2. 自転車やバイクは、決められた1階の自転車置き場に止めてください。建物の入り口の前に止めると、他の人が通れず危ないです。\n※ ルールについて困ったことがあれば、管理人室までご連絡ください。',
+    passageEn: 'Kepada penghuni apartemen, harap patuhi aturan berikut agar semua nyaman: 1. Akhir-akhir ini ada yang memakai mesin cuci atau berbicara keras di telepon setelah jam 11 malam. Karena mengganggu lantai bawah dan tetangga sebelah, harap tenang mulai jam 10 malam. 2. Parkirkan sepeda dan motor di area parkir sepeda lantai 1 yang telah ditentukan; memarkir di depan pintu masuk membahayakan orang lewat. *Hubungi kantor pengelola bila ada kendala.',
     stemJp: '質問：このマンションで守らなければならないルールはどれですか。',
     options: [
       { label: '1', jp: '夜10時からは大きな音を出さないようにする。', en: 'Tidak membuat suara keras mulai jam 10 malam.' },
@@ -819,8 +854,8 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'reading-passage',
     promptInstruction: 'Baca pesan chat dari teman berikut dan jawab pertanyaannya.',
     passageTitle: 'LINEメッセージ：週末のハイキング',
-    passageJp: 'ラニさん、明日のハイキングだけど、天気予報によると朝から雨が降るみたいだね。山道がすべりやすくて危ないから、明日は中止にして、駅前の美術館へ行かない？\n美術展は10時から開いているから、9時半に東口の改札の前で会おう。昼ごはんは近くで食べようね。',
-    passageEn: 'Rani, soal hiking besok, menurut ramalan cuaca sepertinya hujan dari pagi. Jalan gunung jadi licin dan bahaya, jadi besok kita batalkan dan pergi ke museum seni dekat stasiun saja? Pameran buka jam 10, jadi ketemu jam 9.30 di depan gerbang tiket Pintu Timur.',
+    passageJp: 'ケンジ：ラニさん、おはよう！明日のハイキングなんだけど、さっき天気予報を見たら、朝から雨が降るみたいだね。\nケンジ：山道がぬれてすべりやすいし危ないから、明日の山登りは中止にしようと思うんだ。その代わり、駅前の新しい美術館へ行かない？今、日本の古い写真の展覧会（てんらんかい）をやっているよ。\nケンジ：美術展は10時から開いているから、9時半に東口の改札の前で会おう。昼ごはんは美術館の近くのパスタ屋で食べようね。返事待ってます！',
+    passageEn: 'Kenji: Rani, selamat pagi! Soal hiking besok, tadi kulihat ramalan cuaca sepertinya hujan dari pagi. Jalan gunung basah, licin, dan berbahaya, jadi kurasa pendakian besok dibatalkan saja. Sebagai gantinya, mau ke museum seni baru di depan stasiun? Sekarang ada pameran foto Jepang lama. Pameran buka jam 10, jadi kita ketemu jam 9.30 di depan gerbang tiket Pintu Timur. Makan siangnya di kedai pasta dekat museum ya. Kutunggu balasannya!',
     stemJp: '質問：二人は明日、どこで何時に会いますか。',
     options: [
       { label: '1', jp: '10時に美術館の入り口', en: 'Jam 10.00 di pintu masuk museum' },
@@ -837,9 +872,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca aturan perubahan shift part-time berikut dan jawab pertanyaannya.',
-    passageTitle: 'アルバイト シフト変更について',
-    passageJp: '来月のシフトを提出する締切（しめきり）は、毎月20日です。\nもし急に休みたい日ができたら、少なくとも3日前までに自分で代わりの人を探して、店長に連絡してください。\n当日に熱が出て休む場合は、朝7時までに必ず電話で連絡してください（メールやLINEは不可）。',
-    passageEn: 'Batas pengajuan shift bulan depan adalah tanggal 20 setiap bulan. Jika mendadak ingin libur, cari pengganti sendiri minimal 3 hari sebelumnya dan hubungi manajer toko. Jika hari-H demam dan harus libur, wajib menelepon paling lambat jam 7 pagi (email/LINE tidak diperbolehkan).',
+    passageTitle: 'アルバイト シフト変更・お休みのルール',
+    passageJp: 'スタッフのみなさまへ\n・来月のシフト希望を提出する締切（しめきり）は、毎月20日の夕方5時です。専用の用紙に書いて店長に渡してください。\n・シフトが決まったあとで急に休みたい日ができたら、少なくとも3日前までに自分で代わりの人を探して、店長に連絡してください。\n・働く当日の朝、急に熱が出たりおなかが痛くなったりして休む場合は、朝7時までに必ずお店へ電話で連絡してください（メールやLINEはすぐ見られないので不可です）。',
+    passageEn: 'Aturan Perubahan Shift: Batas pengajuan jadwal bulan depan adalah tanggal 20 jam 17.00 di formulir khusus. Jika setelah jadwal terbit mendadak ingin libur, cari pengganti sendiri minimal 3 hari sebelumnya dan hubungi manajer. Jika pada hari-H bekerja mendadak demam atau sakit perut, wajib menelepon toko paling lambat jam 7 pagi (email/LINE tidak dapat diterima karena tidak langsung terbaca).',
     stemJp: '質問：働く当日の朝、急に熱が出ました。どうしなければなりませんか。',
     options: [
       { label: '1', jp: '20日にメールで連絡する。', en: 'Mengirim email pada tanggal 20.' },
@@ -856,9 +891,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca panduan perpustakaan kota berikut dan jawab pertanyaannya.',
-    passageTitle: '市立図書館 利用案内',
-    passageJp: '【本を借りるとき】\n・一人で10冊まで、2週間借りることができます。\n・借りたい本と利用カードをカウンターへお持ちください。\n\n【本を返すとき】\n・図書館が閉まっているときは、入り口の横にある「返却ポスト」に入れてください。ただし、CDとDVDはポストに入れないでください。',
-    passageEn: 'Meminjam buku: maksimal 10 buku per orang selama 2 minggu. Bawa buku dan kartu anggota ke konter. Mengembalikan: saat perpustakaan tutup, masukkan ke kotak pengembalian di samping pintu masuk. Namun, jangan masukkan CD dan DVD ke kotak.',
+    passageTitle: 'さくら市立図書館 利用案内',
+    passageJp: '【開館時間・休館日】午前9:30〜午後7:00（毎週月曜日と月末はお休みです）\n【本を借りるとき】\n・本は一人で10冊まで、2週間借りることができます（CD・DVDは2点まで）。\n・借りたい本と利用カードを1階のカウンターへお持ちください。\n【本を返すとき】\n・図書館が閉まっている夜間や休館日は、入り口の横にある白い「返却（へんきゃく）ポスト」に本を入れてください。ただし、こわれやすいのでCDとDVDはポストに入れないでください。開いている時間にカウンターへお返しください。',
+    passageEn: 'Perpustakaan Kota Sakura: Buka 09.30–19.00 (tutup Senin & akhir bulan). Meminjam: maksimal 10 buku per orang selama 2 minggu (CD/DVD maks 2 item). Bawa ke konter Lt. 1 bersama kartu anggota. Mengembalikan: saat tutup, masukkan buku ke kotak pengembalian putih di samping pintu masuk. Namun karena mudah pecah, jangan masukkan CD dan DVD ke kotak; kembalikan ke konter saat jam buka.',
     stemJp: '質問：図書館が閉まっている夜に、借りた本とCDを返したいです。正しいのはどれですか。',
     options: [
       { label: '1', jp: '本だけ返却ポストに入れて、CDは図書館が開いているときに返す。', en: 'Masukkan buku saja ke kotak pengembalian, CD dikembalikan saat buka.' },
@@ -875,9 +910,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca email konfirmasi belanja online berikut dan jawab pertanyaannya.',
-    passageTitle: 'メール：ご注文ありがとうございます',
-    passageJp: '田中様\n\nこのたびは「さくらネットショップ」をご利用いただき、ありがとうございます。\nご注文の商品は、明日（5月8日）の午後2時〜4時の間に配達いたします。\nもし不在（ふざい）の場合は、ポストに「不在連絡票」を入れますので、一週間以内に再配達（さいはいたつ）の連絡をしてください。',
-    passageEn: 'Kepada Tanaka: Terima kasih telah berbelanja di Sakura Net Shop. Pesanan Anda akan dikirim besok (8 Mei) pukul 14.00–16.00. Jika tidak ada di rumah, kurir akan memasukkan slip pemberitahuan ke kotak surat; harap hubungi pengiriman ulang dalam 1 minggu.',
+    passageTitle: 'メール：ご注文と発送のお知らせ',
+    passageJp: '差出人：さくらネットショップ <info@sakura-shop.jp>\n件名：【ご注文番号 2048】商品を発送いたしました\n\n田中様\nいつも「さくらネットショップ」をご利用いただき、ありがとうございます。\nご注文いただいたスニーカーは、本日発送いたしました。明日（5月8日）の午後2時〜4時の間に配達いたします。\nもしその時間に不在（ふざい）の場合は、ポストに「不在連絡票」を入れますので、紙に書いてあるQRコードまたはお電話で、一週間以内に再配達（さいはいたつ）のご連絡をお願いいたします。',
+    passageEn: 'Dari: Sakura Net Shop. Subjek: Barang Telah Dikirim. Kepada Tanaka: Terima kasih telah berbelanja di Sakura Net Shop. Sepatu kets pesanan Anda telah dikirim hari ini dan akan diantar besok (8 Mei) pukul 14.00–16.00. Jika sedang tidak di rumah, kurir akan memasukkan slip pemberitahuan ke kotak surat; harap ajukan pengiriman ulang dalam 1 minggu via QR code atau telepon yang tertera.',
     stemJp: '質問：田中さんが5月8日の午後3時に家にいなかったら、どうなりますか。',
     options: [
       { label: '1', jp: '商品はすぐに店へ返される。', en: 'Barang langsung dikembalikan ke toko.' },
@@ -886,7 +921,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '一週間後に店へ取りに行く。', en: 'Mengambil ke toko setelah 1 minggu.' },
     ],
     correctIndex: 1,
-    explanation: 'Jika sedang tidak di rumah (不在), slip 不在連絡票 dimasukkan ke kotak surat dan penerima harus mengatur pengiriman ulang (再配達) dalam 1 minggu.',
+    explanation: 'Jika sedang tidak di rumah (不在), slip 不在連絡票 dimasukkan ke kotak surat dan penerima harus meminta pengiriman ulang (再配達) dalam 1 minggu.',
     takeaway: '不在連絡票 (ふざいれんらくひょう) = slip pemberitahuan paket saat penerima tidak di rumah.'
   },
   {
@@ -894,9 +929,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca label petunjuk makanan berikut dan jawab pertanyaannya.',
-    passageTitle: '冷凍チャーハン（作り方）',
-    passageJp: '【電子レンジの場合】\n1. 袋の端（はし）を2cmほど切ってください。\n2. お皿に乗せて、電子レンジで温めてください（500W：約4分30秒 / 600W：約4分）。\n※ 袋のまま温めると破裂（はれつ）することがありますので、必ず少し切ってください。\n※ 加熱後は大変熱くなりますので、やけどに注意してください。',
-    passageEn: 'Nasi Goreng Beku (Microwave): 1. Gunting ujung kemasan sekitar 2 cm. 2. Taruh di piring dan panaskan (500W: ~4 menit 30 detik / 600W: ~4 menit). *Memanaskan tanpa menggunting bisa meledak, jadi wajib gunting sedikit. *Sangat panas setelah dipanaskan, hati-hati luka bakar.',
+    passageTitle: '冷凍チャーハン（おいしい作り方）',
+    passageJp: '冷凍庫から取り出して、凍ったまま温めてください（1人前 250g）。\n【電子レンジを使う場合】\n1. はさみで袋の端（はし）を2cmほど切ってください（中身はお皿に出しません）。\n2. 袋のまま平らなお皿に乗せて、電子レンジで温めてください（500W：約4分30秒 / 600W：約4分）。\n※ 袋を切らないで温めると破裂（はれつ）することがありますので、必ず少し切ってください。\n※ 加熱後は袋も中身も大変熱くなりますので、やけどに十分注意してください。',
+    passageEn: 'Nasi Goreng Beku (1 porsi 250g): Keluarkan dari freezer dan panaskan dalam keadaan beku. [Dengan Microwave]: 1. Gunting ujung kemasan sekitar 2 cm (isi tidak dikeluarkan ke piring). 2. Taruh kemasan di piring datar dan panaskan (500W: ~4 menit 30 detik / 600W: ~4 menit). *Memanaskan tanpa menggunting bisa meledak, jadi wajib gunting sedikit. *Sangat panas setelah dipanaskan, hati-hati luka bakar.',
     stemJp: '質問：600Wの電子レンジで作るとき、正しいやり方はどれですか。',
     options: [
       { label: '1', jp: '500Wで4分温める。', en: 'Panaskan 4 menit di 500W.' },
@@ -913,9 +948,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Baca papan informasi jadwal klinik berikut dan jawab pertanyaannya.',
-    passageTitle: 'あおば内科クリニック 診療時間',
-    passageJp: '午前：9:00 〜 12:30\n午後：14:30 〜 18:00\n休診日（きゅうしんび）：木曜日の午後・日曜日・祝日\n\n※ 初めて受診（じゅしん）される方は、保険証を必ずお持ちください。\n※ 受付は診療終了の30分前までです。',
-    passageEn: 'Klinik Aoba: Pagi 09.00–12.30, Sore 14.30–18.00. Tutup: Kamis sore, Minggu, Hari Libur Nasional. *Pasien baru wajib membawa kartu asuransi kesehatan. *Pendaftaran ditutup 30 menit sebelum jam praktik berakhir.',
+    passageTitle: 'あおば内科クリニック 診療時間のご案内',
+    passageJp: '地域のみなさまのかかりつけ医です。\n・午前診療：9:00 〜 12:30（月・火・水・木・金・土）\n・午後診療：14:30 〜 18:00（月・火・水・金）\n・休診日（きゅうしんび）：木曜日の午後・土曜日（12:30以降）・日曜日・祝日\n\n※ 初めて受診（じゅしん）される方は、マイナンバーカードまたは保険証を必ずお持ちください。\n※ 受付は午前・午後とも診療終了の30分前までです。電話予約もできます（03-4444-1122）。',
+    passageEn: 'Klinik Penyakit Dalam Aoba: Praktik Pagi 09.00–12.30 (Sen–Sab). Praktik Sore 14.30–18.00 (Sen, Sel, Rab, Jum). Tutup: Kamis sore, Sabtu setelah 12.30, Minggu, dan Libur Nasional. *Pasien baru wajib membawa Kartu My Number atau kartu asuransi kesehatan. *Pendaftaran tutup 30 menit sebelum jam praktik berakhir.',
     stemJp: '質問：木曜日の午後3時に病院へ行きたいです。診てもらえますか。',
     options: [
       { label: '1', jp: '午後6時までなので、診てもらえる。', en: 'Bisa, karena buka sampai jam 6 sore.' },
@@ -933,8 +968,8 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     questionType: 'reading-passage',
     promptInstruction: 'Baca pengumuman kursus bahasa Jepang berikut dan jawab pertanyaannya.',
     passageTitle: '外国人向け 日本語教室のご案内',
-    passageJp: '市内に住んでいる、または市内の会社で働いている外国人のための日本語教室です。\n・日時：毎週日曜日 午前10:00〜11:30\n・場所：市民センター 3階\n・料金：無料（ただし、テキスト代として最初に1,000円かかります）\n・申し込み：参加したい日の前の金曜日までに、電話かメールで申し込んでください。',
-    passageEn: 'Kelas Bahasa Jepang bagi warga asing yang tinggal atau bekerja di kota ini. Waktu: Tiap Minggu 10.00–11.30. Tempat: Balai Warga Lt. 3. Biaya: Gratis (namun biaya buku teks 1.000 yen di awal). Pendaftaran: Daftar via telepon/email paling lambat Jumat sebelum hari ikut.',
+    passageJp: 'さくら市に住んでいる、または市内の会社で働いている外国人のための日本語教室です。生活や仕事で使う言葉を楽しく勉強しませんか。\n・日時：毎週日曜日 午前10:00〜11:30\n・場所：さくら市民センター 3階 第1学習室\n・料金：授業料は無料です（ただし、テキスト代として最初の日に1,000円だけかかります）。\n・申し込み：参加したい日の前の金曜日までに、市民センターへ電話かメールで申し込んでください。',
+    passageEn: 'Kelas Bahasa Jepang untuk warga asing yang tinggal atau bekerja di Kota Sakura. Mari belajar kosakata kehidupan dan kerja dengan menyenangkan! Waktu: Tiap Minggu 10.00–11.30. Tempat: Balai Warga Sakura Lt. 3 Ruang Belajar 1. Biaya: Kelas gratis (namun pada hari pertama dikenakan biaya buku teks 1.000 yen saja). Pendaftaran: Daftar via telepon/email paling lambat Jumat sebelum hari keikutsertaan.',
     stemJp: '質問：この日本語教室に参加する人は、お金をいくら払いますか。',
     options: [
       { label: '1', jp: '最初にテキスト代の1,000円だけ払う。', en: 'Hanya membayar 1.000 yen di awal untuk buku teks.' },
@@ -943,7 +978,7 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
       { label: '4', jp: '市民センターに毎月3,000円払う。', en: 'Membayar 3.000 yen tiap bulan ke balai warga.' },
     ],
     correctIndex: 0,
-    explanation: 'Kelasnya gratis (無料), namun ada keterangan 「ただし、テキスト代として最初に1,000円かかります」 (hanya biaya buku 1.000 yen di awal).',
+    explanation: 'Kelasnya gratis (無料), namun ada keterangan 「ただし、テキスト代として最初の日に1,000円だけ」 (hanya biaya buku 1.000 yen di hari pertama).',
     takeaway: 'Perhatikan kata 最初 (さいしょ = pertama kali/di awal) vs 毎週 (まいしゅう = tiap minggu).'
   },
   {
@@ -951,9 +986,9 @@ export const TRYOUT_JFT2_QUESTIONS: TryoutQuestion[] = [
     section: 'Reading Comprehension',
     questionType: 'reading-passage',
     promptInstruction: 'Cari informasi pada brosur pengiriman bento berikut untuk menjawab pertanyaan.',
-    passageTitle: 'お弁当屋「さくら」配達メニュー',
-    passageJp: '・からあげ弁当：600円 ｜ ・やきざかな弁当：700円 ｜ ・カレー弁当：550円\n※ 1,500円以上のご注文で配達無料（1,500円未満は配達料 300円）\n※ 毎週火曜日は「全品100円引き」サービスデー！（水曜日は定休日）',
-    passageEn: 'Menu Delivery Bento Sakura: Karaage 600 yen | Ikan Bakar 700 yen | Kari 550 yen. Gratis ongkir minimal belanja 1.500 yen (kurang dari 1.500 yen ongkir 300 yen). Tiap Selasa semua menu diskon 100 yen! (Rabu tutup).',
+    passageTitle: 'お弁当屋「さくら」配達（はいたつ）メニュー',
+    passageJp: '会社やご自宅へ温かいお弁当をお届けします！（受付 10:00〜19:00）\n・からあげ弁当：600円（人気No.1！）\n・やきざかな弁当：700円（ごはん大盛り無料）\n・カレー弁当：550円（中辛のみ）\n※ ご注文金額の合計が1,500円以上で配達料が無料になります（1,500円未満の場合は配達料 300円）。\n※ 毎週火曜日は「全品100円引き」サービスデー！（水曜日は定休日です）',
+    passageEn: 'Menu Delivery Bento Sakura (terima order 10.00–19.00): Bento Karaage 600 yen | Bento Ikan Bakar 700 yen | Bento Kari 550 yen. *Total belanja 1.500 yen ke atas gratis ongkos kirim (di bawah 1.500 yen dikenakan ongkir 300 yen). *Setiap hari Selasa adalah Hari Layanan "Semua Menu Diskon 100 Yen"! (Rabu tutup rutin).',
     stemJp: '質問：火曜日にからあげ弁当を2つ配達で注文しました。全部でいくら払いますか。',
     options: [
       { label: '1', jp: '1,200円', en: '1.200 yen' },

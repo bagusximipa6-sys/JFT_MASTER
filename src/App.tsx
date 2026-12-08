@@ -284,6 +284,10 @@ export default function App() {
               setTryoutTarget({ examId: 'tryout-pola-kalimat-1', nonce: Date.now() });
               setActiveSection('tryout');
             }}
+            onStartN3SkmTest={() => {
+              setTryoutTarget({ examId: 'tryout-n3-skm-1', nonce: Date.now() });
+              setActiveSection('tryout');
+            }}
           />
         )}
 
