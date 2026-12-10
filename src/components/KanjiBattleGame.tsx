@@ -1444,7 +1444,6 @@ export const KanjiBattleGame: React.FC<KanjiBattleGameProps> = ({
                         >
                           {opt.text}
                         </div>
-                        {opt.sub && <div className="font-jp text-xs text-zinc-400">{opt.sub}</div>}
                       </div>
                     </div>
 

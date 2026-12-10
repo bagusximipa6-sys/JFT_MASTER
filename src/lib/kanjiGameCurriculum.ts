@@ -448,7 +448,7 @@ export function getPoolForScope(
 export function buildQuestionForItem(
   target: GameKanjiItem,
   formats: BattleQuestionFormat[],
-  hintLevel: number = target.levelNumber
+  _hintLevel: number = target.levelNumber
 ): BattlePromptQuestion {
   const format = formats[Math.floor(Math.random() * formats.length)];
 
@@ -492,7 +492,7 @@ export function buildQuestionForItem(
       format,
       promptLabel: 'Pilih arti yang tepat',
       promptMain: target.kanji,
-      promptSub: hintLevel <= 3 ? target.reading : undefined,
+      promptSub: undefined,
       options: rawOpts,
       correctIndex: rawOpts.findIndex((o) => o.isCorrect),
     };
@@ -518,12 +518,12 @@ export function buildQuestionForItem(
   const rawOpts = shuffleArr([
     {
       text: target.kanji,
-      sub: hintLevel <= 4 ? target.reading : undefined,
+      sub: undefined,
       isCorrect: true,
     },
     ...distractors.map((d) => ({
       text: d.kanji,
-      sub: hintLevel <= 4 ? d.reading : undefined,
+      sub: undefined,
       isCorrect: false,
     })),
   ]);
@@ -532,7 +532,7 @@ export function buildQuestionForItem(
     format,
     promptLabel: 'Pilih Kanji yang sesuai dengan arti ini',
     promptMain: target.meaning,
-    promptSub: hintLevel <= 5 ? `Bacaan: ${target.reading}` : undefined,
+    promptSub: undefined,
     options: rawOpts,
     correctIndex: rawOpts.findIndex((o) => o.isCorrect),
   };
