@@ -57,6 +57,42 @@ const STROKE_BY_CHAR = new Map<string, number>(
 
 const NUMBER_COUNTER_KANJI = new Set(['一', '二', '三', '四', '五', '六', '七', '八', '九']);
 
+const PRIMARY_ONYOMI_READINGS: Record<string, string> = {
+  千: 'せん',
+  円: 'えん',
+  半: 'はん',
+  回: 'かい',
+  度: 'ど',
+  自: 'じ',
+  病: 'びょう',
+  天: 'てん',
+  温: 'おん',
+  社: 'しゃ',
+  図: 'ず',
+  館: 'かん',
+  公: 'こう',
+  園: 'えん',
+  市: 'し',
+  門: 'もん',
+  室: 'しつ',
+  転: 'てん',
+  仕: 'し',
+  業: 'ぎょう',
+  刻: 'こく',
+  交: 'こう',
+  説: 'せつ',
+  記: 'き',
+  注: 'ちゅう',
+  全: 'ぜん',
+  用: 'よう',
+};
+
+function toHiragana(text: string): string {
+  return text.replace(/[\u30a1-\u30f6]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60)
+  );
+}
+
 function cleanKunyomiReading(kun: string, kanjiChar: string): string {
   if (!kun || kun === '—') return '';
   const parts = kun.split('・').filter(Boolean);
@@ -340,10 +376,12 @@ export const ALL_GAME_KANJI_ITEMS: GameKanjiItem[] = (() => {
 
   // 1. All 250 Core Kanji (KANJI_250_DATA)
   for (const k of KANJI_250_DATA) {
-    const cleanReading =
-      k.kunyomi !== '—'
+    const rawReading =
+      PRIMARY_ONYOMI_READINGS[k.kanji] ??
+      (k.kunyomi !== '—'
         ? cleanKunyomiReading(k.kunyomi, k.kanji)
-        : k.onyomi.split('・')[0];
+        : k.onyomi.split('・')[0]);
+    const cleanReading = toHiragana(rawReading);
     const ex = k.compounds[0];
     items.push({
       id: k.id,
