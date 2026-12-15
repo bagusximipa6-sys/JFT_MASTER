@@ -289,7 +289,8 @@ export interface SessionRecord {
     | 'tryout-jft-4'
     | 'tryout-jft-5'
     | 'tryout-pola-kalimat-1'
-    | 'tryout-n3-skm-1';
+    | 'tryout-n3-skm-1'
+    | 'tryout-n4-latihan-1';
   tryoutId?: string;
   title: string;
   startedAt: number;

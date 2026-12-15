@@ -83,7 +83,7 @@ export function localizePos(pos: string, lang: AppLanguage): string {
 export const UI_TEXT = {
   id: {
     loadingWorkspace: 'Memuat ruang belajar lokal Anda...',
-    footerTagline: 'Kotonoha JFT A2 · Ruang belajar SRS & simulasi ujian JFT-Basic A2',
+    footerTagline: 'NihonGo! JFT–N3 Mastery · Ruang belajar SRS, Minna 1–50, Chuukyuu/SKM N3 & simulasi ujian',
     nav: {
       overview: 'Beranda',
       scripts: 'Huruf & Kanji',
@@ -124,7 +124,7 @@ export const UI_TEXT = {
     },
     overview: {
       eyebrow: 'Ruang Belajar JFT-Basic A2 · CEFR A2 / Bahasa Jepang Sehari-hari',
-      heroTitle: 'Persiapan harian terfokus untuk kerja dan kehidupan sehari-hari di Jepang',
+      heroTitle: 'Kuasai Bahasa Jepang dari JFT-Basic A2 hingga N3 — Siap Kerja & Lulus Ujian',
       heroDesc: (h: number, k: number, kj: number, v: number, g: number, t: number) =>
         `Materi lengkap A1–A2 dengan ${h} Hiragana, ${k} Katakana, ${kj} kanji dasar, ${v} kosakata dasar & dunia kerja, ${g} pola tata bahasa, dan ${t} paket tryout CBT 50 soal.`,
       startDueVocab: (n: number) => `Mulai Ulas Kotoba (${n})`,
@@ -364,7 +364,7 @@ export const UI_TEXT = {
       exportJson: 'Ekspor JSON',
       importMerge: 'Impor & Gabung',
       exportedMsg: 'Berkas sinkronisasi berhasil diunduh ke perangkat Anda.',
-      invalidFileMsg: 'Format berkas tidak valid. Pilih file cadangan JSON Kotonoha A2.',
+      invalidFileMsg: 'Format berkas tidak valid. Pilih file cadangan JSON NihonGo! JFT–N3.',
       mergedMsg: (cards: number, sess: number) =>
         `Berhasil menggabungkan ${cards} status kartu dan ${sess} riwayat sesi.`,
       readErrorMsg: 'Tidak dapat membaca file JSON yang dipilih.',
@@ -381,7 +381,7 @@ export const UI_TEXT = {
   },
   en: {
     loadingWorkspace: 'Loading your local study workspace...',
-    footerTagline: 'Kotonoha JFT A2 · Spaced-repetition & JFT-Basic A2 practice workspace',
+    footerTagline: 'NihonGo! JFT–N3 Mastery · Spaced-repetition, Minna 1–50, Chuukyuu/N3 & exam simulator',
     nav: {
       overview: 'Overview',
       scripts: 'Kana & Kanji',
@@ -422,7 +422,7 @@ export const UI_TEXT = {
     },
     overview: {
       eyebrow: 'JFT-Basic A2 Study Workspace · CEFR A2 / Real-World Japanese',
-      heroTitle: 'Focused daily preparation for Japanese workplace and daily life',
+      heroTitle: 'Master Japanese from JFT-Basic A2 to N3 — Ready for Work & Exam Success',
       heroDesc: (h: number, k: number, kj: number, v: number, g: number, t: number) =>
         `Complete A1–A2 preparation with ${h} Hiragana, ${k} Katakana, ${kj} basic kanji, ${v} foundational & workplace words, ${g} grammar patterns, and ${t} full 50-question CBT tryouts.`,
       startDueVocab: (n: number) => `Start Due Vocab Review (${n})`,
@@ -661,7 +661,7 @@ export const UI_TEXT = {
       exportJson: 'Export JSON',
       importMerge: 'Import & Merge',
       exportedMsg: 'Exported portable sync bundle to your device.',
-      invalidFileMsg: 'Invalid sync file format. Please select a Kotonoha A2 backup JSON.',
+      invalidFileMsg: 'Invalid sync file format. Please select a NihonGo! JFT–N3 backup JSON.',
       mergedMsg: (cards: number, sess: number) =>
         `Merged ${cards} card states and ${sess} sessions seamlessly.`,
       readErrorMsg: 'Could not read the selected JSON file.',

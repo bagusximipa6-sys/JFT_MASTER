@@ -415,10 +415,10 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
-                Tes Pola Kalimat &amp; Mock Test N3 (50 Soal · 60 Menit)
+                Latihan Soal Tambahan, Pola Kalimat &amp; Mock Test N3
               </h2>
               <p className="text-xs text-stone-500 dark:text-zinc-400">
-                Evaluasi pola kalimat Minna I (A1–A2) dan gabungan Chuukyuu 24 Bab + Shin Kanzen Master N3 (Mondai 1–3).
+                Latihan tertulis Moji-Goi-Bunpo (27 soal), evaluasi pola kalimat Minna I (50 soal), dan gabungan Chuukyuu + Shin Kanzen Master N3 (50 soal).
               </p>
             </div>
           </div>
@@ -504,13 +504,19 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             <div>
               <dt className="text-xs text-stone-500 dark:text-zinc-400">Skala Nilai</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
-                {isGrammarExam ? '0 – 100 (2 poin/soal)' : `0 – ${activeExam.maxScore}`}
+                {isGrammarExam
+                  ? activeExam.questions.length === 50
+                    ? '0 – 100 (2 poin/soal)'
+                    : '0 – 100 (Skor %)'
+                  : `0 – ${activeExam.maxScore}`}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500 dark:text-zinc-400">Target Lulus</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                {isGrammarExam ? `${activeExam.passingScore} (40/50 benar)` : `${activeExam.passingScore} poin`}
+                {isGrammarExam
+                  ? `${activeExam.passingScore} (${Math.ceil((activeExam.passingScore / 100) * activeExam.questions.length)}/${activeExam.questions.length} benar)`
+                  : `${activeExam.passingScore} poin`}
               </dd>
             </div>
           </dl>
@@ -541,7 +547,9 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                   • Timer berjalan {activeExam.durationMinutes} menit untuk {activeExam.questions.length} soal:{' '}
                   {activeExam.id === 'tryout-n3-skm-1'
                     ? 'gabungan soal pilihan pola (Mondai 1), susun kalimat bintang ★ (Mondai 2), dan wacana konteks Chuukyuu & SKM N3 (Mondai 3).'
-                    : 'pola kalimat Minna no Nihongo I (Bab 14–25).'}
+                    : activeExam.id === 'tryout-n4-latihan-1'
+                      ? 'soal Moji-Goi (bacaan kanji & pilih kanji) dan Bunpo (tata bahasa & percakapan) sesuai lembar latihan.'
+                      : 'pola kalimat Minna no Nihongo I (Bab 14–25).'}
                 </p>
                 <p>
                   • Bebas melompat antar nomor soal dan menandai soal ragu selama waktu berjalan; hasil langsung menampilkan nilai, analisis per kelompok, dan pembahasan lengkap.

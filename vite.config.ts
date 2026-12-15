@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Kotonoha JFT A2 Master',
-          short_name: 'Kotonoha A2',
+          name: 'NihonGo! JFT–N3 Mastery',
+          short_name: 'NihonGo! JFT–N3',
           description: 'Aplikasi persiapan JFT-Basic A2 dengan flashcard SM-2, huruf Kana & 250 Kanji, tata bahasa, sinkronisasi offline, dan 5 paket Tryout JFT.',
           theme_color: '#3730A3',
           background_color: '#FAF9F6',

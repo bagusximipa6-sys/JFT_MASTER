@@ -5,6 +5,7 @@ import { TRYOUT_JFT3_QUESTIONS } from './tryoutJft3Data';
 import { TRYOUT_JFT4_QUESTIONS } from './tryoutJft4Data';
 import { TRYOUT_JFT5_QUESTIONS } from './tryoutJft5Data';
 import { TRYOUT_N3_SKM_QUESTIONS } from './tryoutN3SkmData';
+import { TRYOUT_N4_LATIHAN_QUESTIONS } from './tryoutN4LatihanData';
 import { TRYOUT_POLA_KALIMAT_QUESTIONS } from './tryoutPolaKalimatData';
 
 export interface TryoutExamConfig {
@@ -15,7 +16,8 @@ export interface TryoutExamConfig {
     | 'tryout-jft-4'
     | 'tryout-jft-5'
     | 'tryout-pola-kalimat-1'
-    | 'tryout-n3-skm-1';
+    | 'tryout-n3-skm-1'
+    | 'tryout-n4-latihan-1';
   examKind?: 'jft-cbt' | 'grammar-pattern';
   shortLabel: string;
   title: string;
@@ -111,6 +113,18 @@ export const POLA_KALIMAT_EXAMS: TryoutExamConfig[] = [
       'Simulasi ujian JLPT N3 format Shin Kanzen Master: 30 soal Pilih Pola (Mondai 1), 15 soal Susun Kalimat Bintang ★ (Mondai 2), dan 5 soal Konteks Wacana Chuukyuu (Mondai 3).',
     questions: TRYOUT_N3_SKM_QUESTIONS,
     durationMinutes: 60,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-n4-latihan-1',
+    examKind: 'grammar-pattern',
+    shortLabel: 'Latihan Moji & Bunpo (27 Soal)',
+    title: 'Latihan Soal Moji-Goi & Bunpo — Paket N4 / A2+ (27 Soal)',
+    focusDescription:
+      'Latihan paket soal tertulis lengkap: 8 soal Bacaan Kanji (Mondai 1), 6 soal Pilih Kanji (Mondai 2), dan 13 soal Tata Bahasa & Percakapan (Bunpo Mondai 1).',
+    questions: TRYOUT_N4_LATIHAN_QUESTIONS,
+    durationMinutes: 30,
     maxScore: 100,
     passingScore: 80,
   },

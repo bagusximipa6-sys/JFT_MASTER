@@ -69,7 +69,7 @@ export const SyncDrawer: React.FC<SyncDrawerProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kotonoha-jft-a2-sync-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nihongo-jft-n3-sync-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setStatusMessage(t.exportedMsg);

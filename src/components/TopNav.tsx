@@ -48,7 +48,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={() => onNavigate('overview')}
           className="font-display text-lg font-bold tracking-tight text-stone-900 whitespace-nowrap shrink-0 hover:text-indigo-700 dark:text-zinc-100 dark:hover:text-indigo-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 rounded"
         >
-          Kotonoha A2
+          NihonGo! JFT–N3
         </button>
 
         {/* Zone 2: 5 Clean Single-Line Text Navigation Links */}
