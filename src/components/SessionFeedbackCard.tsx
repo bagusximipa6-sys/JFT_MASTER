@@ -33,6 +33,7 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
         : `${secs}s`;
 
   const isTryout = session.mode.startsWith('tryout-jft') && session.scaledScore !== undefined;
+  const hotelEval = session.hotelEvalBreakdown;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -75,6 +76,28 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
                   )}
                 </div>
               </>
+            ) : hotelEval ? (
+              <>
+                <div className="font-mono-num text-3xl font-bold text-stone-900 dark:text-white">
+                  {session.accuracyPct}%
+                </div>
+                <p className="mt-0.5 font-mono-num text-xs text-stone-500 dark:text-zinc-400">
+                  {t.correctCount(session.correctItems, session.totalItems)}
+                </p>
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold">
+                  {session.passed ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      Lulus Prometric (≥ {hotelEval.passThresholdPct}% per Bagian)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                      <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                      Belum Lulus (Min. {hotelEval.passThresholdPct}% per Bagian)
+                    </span>
+                  )}
+                </div>
+              </>
             ) : (
               <>
                 <div className="font-mono-num text-3xl font-bold text-stone-900 dark:text-white">
@@ -87,6 +110,83 @@ export const SessionFeedbackCard: React.FC<SessionFeedbackCardProps> = ({
             )}
           </div>
         </div>
+
+        {/* Prometric Dual-Gate Breakdown (学科試験 & 実技試験) */}
+        {hotelEval && (
+          <div className="mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
+                Kelulusan Resmi Prometric (Minimal {hotelEval.passThresholdPct}% di Masing-Masing Bagian)
+              </h3>
+              <span className="text-xs text-stone-500 dark:text-zinc-400">
+                学科試験 &amp; 実技試験 dinilai terpisah
+              </span>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[
+                {
+                  key: 'gakka',
+                  title: '学科試験（Teori / Pengetahuan）',
+                  correct: hotelEval.gakkaCorrect,
+                  total: hotelEval.gakkaTotal,
+                  pct: hotelEval.gakkaPct,
+                },
+                {
+                  key: 'jitsugi',
+                  title: '実技試験（Praktik & Kasus）',
+                  correct: hotelEval.jitsugiCorrect,
+                  total: hotelEval.jitsugiTotal,
+                  pct: hotelEval.jitsugiPct,
+                },
+              ].map((part) => {
+                const ok = part.pct >= hotelEval.passThresholdPct;
+                return (
+                  <div
+                    key={part.key}
+                    className={`rounded-lg border p-4 ${
+                      ok
+                        ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/20'
+                        : 'border-amber-200 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                        {part.title}
+                      </span>
+                      <span
+                        className={`font-mono-num font-bold ${
+                          ok
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-amber-700 dark:text-amber-400'
+                        }`}
+                      >
+                        {ok ? 'LULUS' : 'BELUM'} (≥ {hotelEval.passThresholdPct}%)
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-baseline justify-between font-mono-num">
+                      <span className="text-xl font-bold text-stone-900 dark:text-white">
+                        {part.pct}%
+                      </span>
+                      <span className="text-xs text-stone-600 dark:text-zinc-400">
+                        {part.correct}/{part.total} benar
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+                      <div
+                        className={`h-full transition-all ${
+                          ok
+                            ? 'bg-emerald-600 dark:bg-emerald-500'
+                            : 'bg-amber-600 dark:bg-amber-500'
+                        }`}
+                        style={{ width: `${part.pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Category / Section Breakdown */}
         {session.sectionBreakdowns.length > 0 && (

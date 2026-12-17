@@ -147,7 +147,13 @@ export type QuestionVisualId =
   | 'map-living-room'
   | 'map-cityhall-counters'
   | 'map-dept-floors'
-  | 'map-bus-stop';
+  | 'map-bus-stop'
+  | 'hotel-washoku-layout'
+  | 'hotel-youshoku-cutlery'
+  | 'hotel-ojigi-angles'
+  | 'hotel-emergency-evac'
+  | 'hotel-allergen-halal'
+  | 'hotel-checkin-passport';
 
 export type OptionVisualId =
   | 'opt-folding-umbrella'
@@ -224,6 +230,7 @@ export interface TryoutQuestion {
   id: string;
   section: JftSection;
   topicLabel?: string;
+  hotelPart?: 'gakka' | 'jitsugi';
   questionType: TryoutQuestionType;
   promptInstruction: string;
   stemJp: string;
@@ -290,7 +297,15 @@ export interface SessionRecord {
     | 'tryout-jft-5'
     | 'tryout-pola-kalimat-1'
     | 'tryout-n3-skm-1'
-    | 'tryout-n4-latihan-1';
+    | 'tryout-n4-latihan-1'
+    | 'tryout-hotel-fo'
+    | 'tryout-hotel-plan'
+    | 'tryout-hotel-cs'
+    | 'tryout-hotel-rest'
+    | 'tryout-hotel-safety'
+    | 'tryout-hotel-practice'
+    | 'tryout-hotel-sim-1'
+    | 'tryout-hotel-sim-2';
   tryoutId?: string;
   title: string;
   startedAt: number;
@@ -300,7 +315,16 @@ export interface SessionRecord {
   accuracyPct: number;
   durationSec: number;
   scaledScore?: number; // JFT-Basic 0-250 scale
-  passed?: boolean; // 200+ on JFT-Basic
+  passed?: boolean; // 200+ on JFT-Basic or dual 65%+ on Prometric SSW Hotel
+  hotelEvalBreakdown?: {
+    gakkaCorrect: number;
+    gakkaTotal: number;
+    gakkaPct: number;
+    jitsugiCorrect: number;
+    jitsugiTotal: number;
+    jitsugiPct: number;
+    passThresholdPct: number;
+  };
   sectionBreakdowns: CategoryBreakdown[];
   strengths: string[];
   focusAreas: string[];
@@ -308,6 +332,70 @@ export interface SessionRecord {
   recommendations: string[];
   missedItemIds: string[];
   updatedAt: number;
+}
+
+export type HotelModuleId =
+  | 'front-office'
+  | 'planning-promotion'
+  | 'customer-service'
+  | 'restaurant-service'
+  | 'safety-hygiene'
+  | 'service-ethics'
+  | 'theory-practice'
+  | 'exam-simulation';
+
+export type HotelExamId =
+  | 'tryout-hotel-fo'
+  | 'tryout-hotel-plan'
+  | 'tryout-hotel-cs'
+  | 'tryout-hotel-rest'
+  | 'tryout-hotel-safety'
+  | 'tryout-hotel-practice'
+  | 'tryout-hotel-sim-1'
+  | 'tryout-hotel-sim-2';
+
+export interface HotelTermItem {
+  jp: string;
+  reading: string;
+  id: string;
+  note?: string;
+}
+
+export interface HotelMaterialSection {
+  title: string;
+  jpTitle?: string;
+  levelTag: 'SSW 1' | 'SSW 2' | 'SSW 1 & 2';
+  summary: string;
+  keyPoints: string[];
+  exampleJp?: {
+    jp: string;
+    reading: string;
+    id: string;
+  };
+}
+
+export interface HotelQuickCheck {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface HotelStudyDay {
+  id: string;
+  dayNumber: number;
+  moduleId: HotelModuleId;
+  moduleLabel: string;
+  dayRangeLabel: string;
+  title: string;
+  jpTitle: string;
+  estimatedMinutes: number;
+  summary: string;
+  sections: HotelMaterialSection[];
+  glossary: HotelTermItem[];
+  quickChecks: HotelQuickCheck[];
+  recommendedTestId: HotelExamId;
 }
 
 export type ScheduleTrackId = '14d' | '20d' | '30d';
@@ -375,6 +463,7 @@ export interface UserPreferences {
   dailyGoal: number;
   scheduleTrack?: ScheduleTrackId;
   completedScheduleDays?: string[];
+  completedHotelDays?: string[];
   kanjiBattleProgress?: KanjiBattleProgress;
   updatedAt: number;
 }

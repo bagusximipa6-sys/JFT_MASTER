@@ -11,6 +11,7 @@ import {
 import {
   ALL_SIMULATION_EXAMS,
   POLA_KALIMAT_EXAMS,
+  SSW_HOTEL_EXAMS,
   TRYOUT_EXAMS,
   TryoutExamConfig,
 } from '../data/tryoutsIndex';
@@ -129,7 +130,11 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   );
 
   const isGrammarExam = activeExam.examKind === 'grammar-pattern';
-  const isSequentialCbt = !isGrammarExam;
+  const isHotelExam = activeExam.examKind === 'ssw-hotel';
+  const isDualPartHotelSim =
+    isHotelExam && activeExam.questions.some((item) => Boolean(item.hotelPart));
+  const isFlexibleExam = isGrammarExam || isHotelExam;
+  const isSequentialCbt = !isFlexibleExam;
 
   const questions = activeExam.questions;
   const currentQuestion: TryoutQuestion = questions[currentIndex] ?? questions[0];
@@ -148,10 +153,38 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       startedAt,
       completedAt: Date.now(),
       results,
-      isTryout: !isGrammarExam,
+      isTryout: activeExam.examKind === 'jft-cbt',
       lang,
     });
     record.tryoutId = activeExam.id;
+
+    if (isDualPartHotelSim) {
+      const gakkaQs = questions.filter((q) => q.hotelPart === 'gakka');
+      const jitsugiQs = questions.filter((q) => q.hotelPart === 'jitsugi');
+      const gakkaCorrect = gakkaQs.filter((q) => answers[q.id] === q.correctIndex).length;
+      const jitsugiCorrect = jitsugiQs.filter((q) => answers[q.id] === q.correctIndex).length;
+      const gakkaTotal = gakkaQs.length;
+      const jitsugiTotal = jitsugiQs.length;
+      const gakkaPct = gakkaTotal > 0 ? Math.round((gakkaCorrect / gakkaTotal) * 100) : 0;
+      const jitsugiPct = jitsugiTotal > 0 ? Math.round((jitsugiCorrect / jitsugiTotal) * 100) : 0;
+      const passThresholdPct = activeExam.passingScore;
+      const dualPassed = gakkaPct >= passThresholdPct && jitsugiPct >= passThresholdPct;
+
+      record.passed = dualPassed;
+      record.hotelEvalBreakdown = {
+        gakkaCorrect,
+        gakkaTotal,
+        gakkaPct,
+        jitsugiCorrect,
+        jitsugiTotal,
+        jitsugiPct,
+        passThresholdPct,
+      };
+      record.feedbackSummary = dualPassed
+        ? `Lulus standar Prometric (${activeExam.shortLabel}): 学科試験 ${gakkaCorrect}/${gakkaTotal} (${gakkaPct}%) dan 実技試験 ${jitsugiCorrect}/${jitsugiTotal} (${jitsugiPct}%) masing-masing mencapai ≥ ${passThresholdPct}%.`
+        : `Belum lulus standar Prometric (${activeExam.shortLabel}): syarat wajib ≥ ${passThresholdPct}% di masing-masing bagian (学科試験 ${gakkaPct}%, 実技試験 ${jitsugiPct}%).`;
+    }
+
     onSaveSession(record);
     setCompletedSession(record);
     setReviewFilter('all');
@@ -160,10 +193,13 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
     onFocusModeChange(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [
+    activeExam.examKind,
     activeExam.id,
+    activeExam.passingScore,
+    activeExam.shortLabel,
     activeExam.title,
     answers,
-    isGrammarExam,
+    isDualPartHotelSim,
     lang,
     onFocusModeChange,
     onSaveSession,
@@ -242,7 +278,29 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
   };
 
   const sectionCounts = useMemo(() => {
-    if (isGrammarExam) {
+    if (isDualPartHotelSim) {
+      const gakkaItems = questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => q.hotelPart === 'gakka');
+      const jitsugiItems = questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => q.hotelPart === 'jitsugi');
+      return [
+        {
+          key: '学科試験',
+          section: 'Conversation & Expression' as JftSection,
+          label: '学科試験（Teori / Pengetahuan）',
+          items: gakkaItems,
+        },
+        {
+          key: '実技試験',
+          section: 'Conversation & Expression' as JftSection,
+          label: '実技試験（Praktik & Kasus）',
+          items: jitsugiItems,
+        },
+      ];
+    }
+    if (isFlexibleExam) {
       const groupOrder: string[] = [];
       const map = new Map<string, { q: TryoutQuestion; idx: number }[]>();
       questions.forEach((q, idx) => {
@@ -268,7 +326,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
         .map((q, idx) => ({ q, idx }))
         .filter(({ q }) => q.section === sec),
     }));
-  }, [isGrammarExam, questions]);
+  }, [isDualPartHotelSim, isFlexibleExam, questions]);
 
   const currentSectionOrderIdx = SECTION_ORDER.indexOf(currentQuestion.section);
   const currentSectionBounds = useMemo(() => {
@@ -479,6 +537,83 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           </div>
         </div>
 
+        {/* SSW Perhotelan Tests (8 Paket · 236 Soal) */}
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                Tes Materi &amp; Simulasi Ujian SSW Perhotelan (特定技能 宿泊分野 · 8 Paket)
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-zinc-400">
+                5 tes per materi (Front Office, Planning &amp; Promo, Customer Service, Restaurant, Safety &amp; Hygiene), 1 latihan teori &amp; praktik (30 soal), serta 2 simulasi CBT Prometric: SSW 1 (36 soal · 3 opsi) &amp; SSW 2 (70 soal · 4 opsi).
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SSW_HOTEL_EXAMS.map((exam) => {
+              const isSelected = exam.id === selectedExamId;
+              const latest = sessions.find(
+                (s) => s.mode === exam.id || s.tryoutId === exam.id
+              );
+              const latestHotelDual = latest?.hotelEvalBreakdown;
+              const cardPassed = latest
+                ? latestHotelDual
+                  ? Boolean(latest.passed)
+                  : latest.accuracyPct >= exam.passingScore
+                : false;
+              return (
+                <button
+                  key={exam.id}
+                  type="button"
+                  onClick={() => setSelectedExamId(exam.id)}
+                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                    isSelected
+                      ? 'border-[#8B2323] bg-white ring-1 ring-[#8B2323] dark:border-[#E06D6D] dark:bg-[#14171E] dark:ring-[#E06D6D]'
+                      : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-zinc-800 dark:bg-[#14171E] dark:hover:bg-zinc-800/40'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1 text-[11px]">
+                      <span className="font-semibold text-[#8B2323] dark:text-[#E06D6D] truncate">
+                        {exam.shortLabel}
+                      </span>
+                      <span className="font-mono-num shrink-0 text-stone-500 dark:text-zinc-400">
+                        {exam.questions.length} soal · {exam.durationMinutes}m
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-display text-sm font-bold text-stone-900 dark:text-zinc-100 leading-snug">
+                      {exam.title.replace(`${exam.shortLabel} — `, '')}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-zinc-400 line-clamp-3">
+                      {exam.focusDescription}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 border-t border-stone-100 pt-2.5 text-xs dark:border-zinc-800">
+                    {latest ? (
+                      <span
+                        className={`font-mono-num font-semibold ${
+                          cardPassed
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-amber-700 dark:text-amber-400'
+                        }`}
+                      >
+                        {latestHotelDual
+                          ? `学科 ${latestHotelDual.gakkaPct}% · 実技 ${latestHotelDual.jitsugiPct}% (${cardPassed ? 'Lulus' : 'Belum'})`
+                          : `Nilai terakhir: ${latest.accuracyPct}% (${latest.correctItems}/${latest.totalItems})`}
+                      </span>
+                    ) : (
+                      <span className="text-stone-500 dark:text-zinc-500">
+                        Belum dikerjakan
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Selected Exam Details */}
         <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
           <h2 className="font-display text-xl font-bold text-stone-900 dark:text-zinc-100">
@@ -504,19 +639,23 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
             <div>
               <dt className="text-xs text-stone-500 dark:text-zinc-400">Skala Nilai</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-stone-900 dark:text-white">
-                {isGrammarExam
-                  ? activeExam.questions.length === 50
-                    ? '0 – 100 (2 poin/soal)'
-                    : '0 – 100 (Skor %)'
-                  : `0 – ${activeExam.maxScore}`}
+                {isDualPartHotelSim
+                  ? '0 – 100% per Bagian'
+                  : isFlexibleExam
+                    ? activeExam.questions.length === 50
+                      ? '0 – 100 (2 poin/soal)'
+                      : '0 – 100 (Skor %)'
+                    : `0 – ${activeExam.maxScore}`}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500 dark:text-zinc-400">Target Lulus</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                {isGrammarExam
-                  ? `${activeExam.passingScore} (${Math.ceil((activeExam.passingScore / 100) * activeExam.questions.length)}/${activeExam.questions.length} benar)`
-                  : `${activeExam.passingScore} poin`}
+                {isDualPartHotelSim
+                  ? `≥ ${activeExam.passingScore}% (学科 & 実技 masing²)`
+                  : isFlexibleExam
+                    ? `${activeExam.passingScore} (${Math.ceil((activeExam.passingScore / 100) * activeExam.questions.length)}/${activeExam.questions.length} benar)`
+                    : `${activeExam.passingScore} poin`}
               </dd>
             </div>
           </dl>
@@ -538,7 +677,41 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           </div>
 
           <div className="mt-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs text-stone-600 space-y-1 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
-            {isGrammarExam ? (
+            {isDualPartHotelSim ? (
+              <>
+                <p className="font-semibold text-stone-800 dark:text-zinc-100">
+                  Struktur Resmi CBT Prometric — {activeExam.shortLabel} ({activeExam.questions.length} Soal · {activeExam.durationMinutes} Menit):
+                </p>
+                <p>
+                  •{' '}
+                  {activeExam.id === 'tryout-hotel-sim-1'
+                    ? '特定技能1号評価試験: 30 soal 学科試験 (Teori) + 6 soal 実技試験 (Praktik & Visual), masing-masing 3 pilihan jawaban (1・2・3).'
+                    : '特定技能2号評価試験: 50 soal 学科試験 (Teori) + 20 soal 実技試験 (Kasus, Hitungan KPI & Visual), masing-masing 4 pilihan jawaban (1・2・3・4).'}
+                </p>
+                <p>
+                  • Syarat lulus resmi: nilai 学科試験 ≥ 65% DAN 実技試験 ≥ 65% secara terpisah (
+                  {activeExam.id === 'tryout-hotel-sim-1'
+                    ? 'min. 20/30 Teori & 4/6 Praktik'
+                    : 'min. 33/50 Teori & 13/20 Praktik'}
+                  ).
+                </p>
+                <p>
+                  • Pada mode berwaktu (60 menit), instruksi & label bagian ditampilkan dalam bahasa Jepang tanpa furigana menyerupai ujian Prometric asli; mode latihan tetap menyediakan panduan Indonesia & pembahasan lengkap.
+                </p>
+              </>
+            ) : isHotelExam ? (
+              <>
+                <p className="font-semibold text-stone-800 dark:text-zinc-100">
+                  Aturan {activeExam.shortLabel} ({activeExam.questions.length} Soal · {activeExam.durationMinutes} Menit):
+                </p>
+                <p>
+                  • Menguji standar teori &amp; praktik kerja SSW Perhotelan 1 &amp; 2 (特定技能 宿泊分野) berbasis buku resmi: prosedur Front Office, hukum penginapan/biro perjalanan, etika pelayanan &amp; keigo, restoran &amp; F&amp;B, serta K3L/HACCP.
+                </p>
+                <p>
+                  • Bebas navigasi antar soal dan menandai soal ragu; setelah selesai langsung menampilkan nilai akhir, analisis per topik, serta pembahasan lengkap.
+                </p>
+              </>
+            ) : isGrammarExam ? (
               <>
                 <p className="font-semibold text-stone-800 dark:text-zinc-100">
                   Aturan {activeExam.shortLabel} ({activeExam.questions.length} Soal · {activeExam.durationMinutes} Menit):
@@ -576,7 +749,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               onClick={() => startExam(true, activeExam.id)}
               className="rounded-lg bg-indigo-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 transition-colors dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
-              {isGrammarExam
+              {isFlexibleExam
                 ? `Mulai ${activeExam.shortLabel} (${activeExam.durationMinutes} Menit)`
                 : `Mulai ${activeExam.shortLabel} (CBT Resmi 60 Menit)`}
             </button>
@@ -585,7 +758,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
               onClick={() => startExam(false, activeExam.id)}
               className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              {isGrammarExam ? 'Mode Latihan (Tanpa Timer)' : 'Mode Latihan (Bebas Navigasi & Furigana)'}
+              {isFlexibleExam ? 'Mode Latihan (Tanpa Timer)' : 'Mode Latihan (Bebas Navigasi & Furigana)'}
             </button>
           </div>
         </div>
@@ -602,7 +775,13 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
     const displayedQuestions = questions.filter((q) => {
       const isRight = answers[q.id] === q.correctIndex;
-      const qGroupKey = isGrammarExam ? (q.topicLabel ?? SECTION_LABELS[q.section]) : q.section;
+      const qGroupKey = isDualPartHotelSim
+        ? q.hotelPart === 'jitsugi'
+          ? '実技試験'
+          : '学科試験'
+        : isFlexibleExam
+          ? q.topicLabel ?? SECTION_LABELS[q.section]
+          : q.section;
       if (reviewFilter === 'incorrect' && isRight) return false;
       if (reviewFilter === 'correct' && !isRight) return false;
       if (reviewSectionFilter !== 'all' && qGroupKey !== reviewSectionFilter) return false;
@@ -669,7 +848,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                     Pembahasan Jawaban ({displayedQuestions.length} ditampilkan)
                   </h3>
                   <p className="text-xs text-stone-500 dark:text-zinc-400">
-                    Pilihan Anda (jika salah) ditandai merah, jawaban benar ditandai hijau, beserta pembahasan & tips JFT.
+                    Pilihan Anda (jika salah) ditandai merah, jawaban benar ditandai hijau, beserta pembahasan &amp; tips {isHotelExam ? 'SSW Perhotelan' : 'JFT'}.
                   </p>
                 </div>
 
@@ -722,7 +901,13 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                       : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
                   }`}
                 >
-                  {isGrammarExam ? 'Semua Bab' : 'Semua Bagian'}
+                  {isDualPartHotelSim
+                    ? 'Semua Bagian'
+                    : isFlexibleExam
+                      ? isHotelExam
+                        ? 'Semua Topik'
+                        : 'Semua Bab'
+                      : 'Semua Bagian'}
                 </button>
                 {sectionCounts.map((sec, sIdx) => (
                   <button
@@ -735,17 +920,19 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                         : 'border-stone-200 bg-[#FAF9F6] text-stone-600 hover:bg-stone-100 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-400'
                     }`}
                   >
-                    {isGrammarExam
-                      ? sec.label.split(' · ')[0]
-                      : `Bagian ${sIdx + 1}: ${
-                          sec.section === 'Script & Vocabulary'
-                            ? '文字と語彙'
-                            : sec.section === 'Conversation & Expression'
-                              ? '会話と表現'
-                              : sec.section === 'Listening Comprehension'
-                                ? '聴解'
-                                : '読解'
-                        }`}
+                    {isDualPartHotelSim
+                      ? sec.label
+                      : isFlexibleExam
+                        ? sec.label.split(' · ')[0]
+                        : `Bagian ${sIdx + 1}: ${
+                            sec.section === 'Script & Vocabulary'
+                              ? '文字と語彙'
+                              : sec.section === 'Conversation & Expression'
+                                ? '会話と表現'
+                                : sec.section === 'Listening Comprehension'
+                                  ? '聴解'
+                                  : '読解'
+                          }`}
                   </button>
                 ))}
               </div>
@@ -983,7 +1170,9 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                           {q.explanation}
                         </p>
                         <p className="text-indigo-900 dark:text-indigo-300">
-                          <span className="font-semibold">Tips JFT: </span>
+                          <span className="font-semibold">
+                            {isHotelExam ? 'Tips SSW Perhotelan: ' : 'Tips JFT: '}
+                          </span>
                           {q.takeaway}
                         </p>
                       </div>
@@ -1011,7 +1200,12 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white px-5 py-3.5 dark:border-zinc-800 dark:bg-[#14171E]">
         <div>
           <div className="text-xs text-stone-500 dark:text-zinc-400">
-            {activeExam.shortLabel} · {currentQuestion.topicLabel ?? SECTION_LABELS[currentQuestion.section]}
+            {activeExam.shortLabel} ·{' '}
+            {timedMode && isDualPartHotelSim
+              ? currentQuestion.hotelPart === 'jitsugi'
+                ? '実技試験（判断等試験）'
+                : '学科試験'
+              : currentQuestion.topicLabel ?? SECTION_LABELS[currentQuestion.section]}
           </div>
           <div className="font-mono-num text-sm font-semibold text-stone-900 dark:text-zinc-100">
             Soal {currentIndex + 1} / {totalCount} · Terjawab {answeredCount}/{totalCount}
@@ -1085,7 +1279,9 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
         <div className="lg:col-span-8 space-y-5 rounded-xl border border-stone-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#14171E]">
           <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3 dark:border-zinc-800">
             <span className="text-xs font-medium text-stone-600 dark:text-zinc-300">
-              {formatPromptInstruction(currentQuestion.promptInstruction)}
+              {timedMode && isDualPartHotelSim
+                ? 'つぎの 質問に 対して、もっとも 適切な ものを 1つ 選んで ください。'
+                : formatPromptInstruction(currentQuestion.promptInstruction)}
             </span>
             {!isListeningStrict && (
               <button

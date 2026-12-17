@@ -431,6 +431,189 @@ export const QuestionVisual: React.FC<QuestionVisualProps> = ({ visualId, notice
           </svg>
         </div>
       );
+
+    case 'hotel-washoku-layout':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+          <div className="font-jp mb-2 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+            【実技資料】和食（一汁三菜）の配膳配置図
+          </div>
+          <svg viewBox="0 0 360 200" className="w-full h-auto" role="img" aria-label="Diagram posisi penyajian Washoku Ichiju-Sansai berlabel A, B, C, D">
+            <rect x="16" y="12" width="328" height="176" rx="10" className="fill-amber-50/70 stroke-stone-400 dark:fill-zinc-900 dark:stroke-zinc-600" strokeWidth="2" />
+            {/* C: 左奥, D: 右奥 */}
+            <rect x="44" y="26" width="118" height="54" rx="8" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-500" strokeWidth="1.8" />
+            <text x="103" y="50" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[15px] font-bold">C</text>
+            <text x="103" y="68" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[10px]">左奥（ひだりおく）</text>
+
+            <rect x="198" y="26" width="118" height="54" rx="8" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-500" strokeWidth="1.8" />
+            <text x="257" y="50" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[15px] font-bold">D</text>
+            <text x="257" y="68" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[10px]">右奥（みぎおく）</text>
+
+            {/* A: 左手前, B: 右手前 */}
+            <circle cx="103" cy="122" r="32" className="fill-white stroke-stone-500 dark:fill-zinc-800 dark:stroke-zinc-400" strokeWidth="2" />
+            <text x="103" y="120" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[15px] font-bold">A</text>
+            <text x="103" y="135" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">左手前</text>
+
+            <circle cx="257" cy="122" r="32" className="fill-white stroke-stone-500 dark:fill-zinc-800 dark:stroke-zinc-400" strokeWidth="2" />
+            <text x="257" y="120" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[15px] font-bold">B</text>
+            <text x="257" y="135" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">右手前</text>
+
+            {/* 小鉢 */}
+            <circle cx="180" cy="74" r="18" className="fill-white stroke-stone-300 dark:fill-zinc-800 dark:stroke-zinc-600" strokeWidth="1.5" />
+            <text x="180" y="78" textAnchor="middle" className="fill-stone-500 dark:fill-zinc-400 text-[9px]">小鉢</text>
+
+            {/* 箸 */}
+            <line x1="95" y1="168" x2="265" y2="168" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-amber-800 dark:text-amber-400" />
+            <text x="180" y="182" textAnchor="middle" className="fill-stone-700 dark:fill-zinc-300 text-[10px] font-semibold">▲ お客様側（手前）</text>
+          </svg>
+        </div>
+      );
+
+    case 'hotel-youshoku-cutlery':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+          <div className="font-jp mb-2 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+            【実技資料】洋食プレートとカトラリーの置き方
+          </div>
+          <svg viewBox="0 0 360 150" className="w-full h-auto" role="img" aria-label="Tiga pola posisi pisau dan garpu di atas piring Youshoku">
+            {/* Panel 1: ハの字 */}
+            <g transform="translate(12,12)">
+              <rect x="0" y="0" width="104" height="126" rx="8" className="fill-stone-50 stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="1.5" />
+              <text x="52" y="18" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[11px] font-bold">図①</text>
+              <circle cx="52" cy="68" r="34" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-500" strokeWidth="1.8" />
+              <line x1="36" y1="82" x2="47" y2="52" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <line x1="68" y1="82" x2="57" y2="52" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <text x="52" y="118" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[10px]">「ハ」の字</text>
+            </g>
+            {/* Panel 2: 右下に揃える */}
+            <g transform="translate(128,12)">
+              <rect x="0" y="0" width="104" height="126" rx="8" className="fill-stone-50 stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="1.5" />
+              <text x="52" y="18" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[11px] font-bold">図②</text>
+              <circle cx="52" cy="68" r="34" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-500" strokeWidth="1.8" />
+              <line x1="56" y1="90" x2="72" y2="62" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <line x1="64" y1="94" x2="80" y2="66" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <text x="52" y="118" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[10px]">揃えて右下</text>
+            </g>
+            {/* Panel 3: テーブルの上に直接 */}
+            <g transform="translate(244,12)">
+              <rect x="0" y="0" width="104" height="126" rx="8" className="fill-stone-50 stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="1.5" />
+              <text x="52" y="18" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-300 text-[11px] font-bold">図③</text>
+              <circle cx="52" cy="68" r="28" className="fill-white stroke-stone-400 dark:fill-zinc-800 dark:stroke-zinc-500" strokeWidth="1.8" />
+              <line x1="14" y1="44" x2="14" y2="92" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <line x1="90" y1="44" x2="90" y2="92" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-stone-700 dark:text-zinc-200" />
+              <text x="52" y="118" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[10px]">皿の左右に直置き</text>
+            </g>
+          </svg>
+        </div>
+      );
+
+    case 'hotel-ojigi-angles':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+          <div className="font-jp mb-2 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+            【実技資料】おじぎの角度図（約15°・約30°・約45°）
+          </div>
+          <svg viewBox="0 0 360 140" className="w-full h-auto" role="img" aria-label="Diagram sudut membungkuk ojigi 15 derajat, 30 derajat, dan 45 derajat">
+            {[
+              { label: 'A', angle: '約 15°', x: 16, headX: 54, headY: 38, torsoX: 46, torsoY: 74 },
+              { label: 'B', angle: '約 30°', x: 132, headX: 64, headY: 46, torsoX: 46, torsoY: 74 },
+              { label: 'C', angle: '約 45°', x: 248, headX: 74, headY: 58, torsoX: 44, torsoY: 76 },
+            ].map((item) => (
+              <g key={item.label} transform={`translate(${item.x},10)`}>
+                <rect x="0" y="0" width="96" height="120" rx="8" className="fill-stone-50 stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="1.5" />
+                <text x="16" y="20" className="fill-indigo-700 dark:fill-indigo-300 text-[12px] font-bold">{item.label}</text>
+                <text x="84" y="20" textAnchor="end" className="fill-stone-600 dark:fill-zinc-400 text-[10px] font-semibold">{item.angle}</text>
+                {/* Vertical reference line */}
+                <line x1="46" y1="28" x2="46" y2="108" stroke="#9ca3af" strokeWidth="1.2" strokeDasharray="3 2" />
+                {/* Legs */}
+                <line x1="46" y1="76" x2="46" y2="106" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-stone-800 dark:text-zinc-200" />
+                {/* Tilted torso */}
+                <line x1="46" y1="76" x2={item.headX} y2={item.headY} stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-stone-800 dark:text-zinc-200" />
+                {/* Head */}
+                <circle cx={item.headX} cy={item.headY - 4} r="7" className="fill-indigo-700 dark:fill-indigo-400" />
+              </g>
+            ))}
+          </svg>
+        </div>
+      );
+
+    case 'hotel-emergency-evac':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+          <div className="font-jp mb-2 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+            【実技資料】5階客室フロア見取り図（緊急時対応）
+          </div>
+          <svg viewBox="0 0 380 150" className="w-full h-auto" role="img" aria-label="Denah lantai 5 hotel dengan dua tangga darurat dan lift di tengah">
+            <rect x="10" y="10" width="360" height="130" rx="8" className="fill-stone-50 stroke-stone-300 dark:fill-zinc-900 dark:stroke-zinc-700" strokeWidth="1.8" />
+            {/* Left Emergency Stairs */}
+            <rect x="20" y="24" width="76" height="102" rx="6" className="fill-emerald-100 stroke-emerald-700 dark:fill-emerald-950/50 dark:stroke-emerald-500" strokeWidth="1.8" />
+            <text x="58" y="64" textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-200 text-[11px] font-bold">非常階段 A</text>
+            <text x="58" y="82" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[9px]">（左方向避難）</text>
+
+            {/* Center Hallway + EV */}
+            <rect x="108" y="24" width="164" height="44" rx="5" className="fill-amber-100 stroke-amber-600 dark:fill-amber-950/40 dark:stroke-amber-500" strokeWidth="1.5" />
+            <text x="190" y="44" textAnchor="middle" className="fill-amber-950 dark:fill-amber-200 text-[11px] font-bold">EV（エレベーター）</text>
+            <text x="190" y="59" textAnchor="middle" className="fill-red-700 dark:fill-red-300 text-[9px] font-semibold">地震・火災発生中</text>
+
+            <rect x="108" y="78" width="164" height="48" rx="5" className="fill-white stroke-stone-300 dark:fill-zinc-800 dark:stroke-zinc-600" strokeWidth="1.5" />
+            <text x="190" y="100" textAnchor="middle" className="fill-stone-800 dark:fill-zinc-200 text-[11px] font-semibold">廊下・お客様現在地</text>
+            <text x="190" y="116" textAnchor="middle" className="fill-stone-500 dark:fill-zinc-400 text-[9px]">← 誘導方向を確認 →</text>
+
+            {/* Right Emergency Stairs */}
+            <rect x="284" y="24" width="76" height="102" rx="6" className="fill-emerald-100 stroke-emerald-700 dark:fill-emerald-950/50 dark:stroke-emerald-500" strokeWidth="1.8" />
+            <text x="322" y="64" textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-200 text-[11px] font-bold">非常階段 B</text>
+            <text x="322" y="82" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[9px]">（右方向避難）</text>
+          </svg>
+        </div>
+      );
+
+    case 'hotel-allergen-halal':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border-2 border-stone-700 bg-white p-4 dark:border-zinc-500 dark:bg-[#10131A]">
+          <div className="font-jp border-b border-stone-200 pb-2 text-xs font-bold text-stone-900 dark:border-zinc-700 dark:text-zinc-100">
+            【実技資料】レストラン注文確認メモ（原材料・お客様要望）
+          </div>
+          <div className="font-jp mt-3 space-y-1.5 text-xs text-stone-800 dark:text-zinc-200">
+            <div className="flex justify-between rounded bg-stone-50 px-2.5 py-1.5 dark:bg-zinc-900">
+              <span className="font-semibold">メニュー名</span>
+              <span>特製天ぷらうどん（小鉢・みそ汁付）</span>
+            </div>
+            <div className="flex justify-between rounded bg-stone-50 px-2.5 py-1.5 dark:bg-zinc-900">
+              <span className="font-semibold">使用原材料</span>
+              <span>小麦・えび・しょう油・みりん（アルコール）</span>
+            </div>
+            <div className="flex justify-between rounded bg-amber-50 px-2.5 py-1.5 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <span className="font-semibold">お客様申告</span>
+              <span>メニュー名だけでは成分が分からない</span>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'hotel-checkin-passport':
+      return (
+        <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#10131A]">
+          <div className="font-jp mb-2 text-xs font-semibold text-stone-700 dark:text-zinc-300">
+            【実技資料】フロントチェックイン手続き書類一式
+          </div>
+          <svg viewBox="0 0 360 120" className="w-full h-auto" role="img" aria-label="Dokumen check-in di resepsionis: Kartu Registrasi Tamu, Paspor WNA, dan Kunci Kamar">
+            <rect x="12" y="14" width="104" height="92" rx="7" className="fill-indigo-50 stroke-indigo-400 dark:fill-indigo-950/30 dark:stroke-indigo-700" strokeWidth="1.8" />
+            <text x="64" y="46" textAnchor="middle" className="fill-indigo-900 dark:fill-indigo-200 text-[11px] font-bold">宿帳（名簿）</text>
+            <text x="64" y="66" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">氏名・住所・連絡先</text>
+            <text x="64" y="82" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">職業・宿泊日数</text>
+
+            <rect x="128" y="14" width="104" height="92" rx="7" className="fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/30 dark:stroke-emerald-700" strokeWidth="1.8" />
+            <text x="180" y="46" textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-200 text-[11px] font-bold">パスポート</text>
+            <text x="180" y="66" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">外国人のお客様</text>
+            <text x="180" y="82" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">提示・保管確認</text>
+
+            <rect x="244" y="14" width="104" height="92" rx="7" className="fill-amber-50 stroke-amber-500 dark:fill-amber-950/30 dark:stroke-amber-700" strokeWidth="1.8" />
+            <text x="296" y="46" textAnchor="middle" className="fill-amber-900 dark:fill-amber-200 text-[11px] font-bold">ルームキー</text>
+            <text x="296" y="66" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">お渡し方法</text>
+            <text x="296" y="82" textAnchor="middle" className="fill-stone-600 dark:fill-zinc-400 text-[9px]">館内・非常口案内</text>
+          </svg>
+        </div>
+      );
   }
 };
 

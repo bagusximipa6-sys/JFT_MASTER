@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Building2,
   CalendarDays,
   ClipboardCheck,
   GraduationCap,
@@ -11,6 +12,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { GRAMMAR_DATA } from '../data/grammarData';
+import { HOTEL_21_DAYS } from '../data/hotelCurriculumData';
 import { HIRAGANA_DATA, KANJI_250_DATA, KATAKANA_DATA } from '../data/scriptData';
 import { SCHEDULE_TRACKS } from '../data/studyScheduleData';
 import { isTryoutSession, TRYOUT_EXAMS } from '../data/tryoutsIndex';
@@ -29,11 +31,13 @@ interface OverviewDashboardProps {
   streak: number;
   scheduleTrack: ScheduleTrackId;
   completedScheduleDays: string[];
+  completedHotelDays?: string[];
   onNavigate: (section: AppSection) => void;
   onStartDailyReview: () => void;
   onStartVocabQuiz: () => void;
   onStartGrammarDrill: () => void;
   onStartTryout: () => void;
+  onStartHotelTryout?: () => void;
   onStartKanjiGame?: () => void;
   onStartPolaKalimatTest?: () => void;
   onOpenScheduleTrack: (track: ScheduleTrackId) => void;
@@ -48,11 +52,13 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   streak,
   scheduleTrack,
   completedScheduleDays,
+  completedHotelDays = [],
   onNavigate,
   onStartDailyReview,
   onStartVocabQuiz,
   onStartGrammarDrill,
   onStartTryout,
+  onStartHotelTryout,
   onStartKanjiGame,
   onStartPolaKalimatTest,
   onOpenScheduleTrack,
@@ -377,6 +383,41 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                   ? t.tryoutCtaLast(latestTryout.scaledScore ?? 0)
                   : t.tryoutCtaNew(TRYOUT_EXAMS.length)}
               </button>
+            </div>
+          </article>
+
+          {/* Track 4: SSW Perhotelan 21-Day Curriculum & 8 Tryout Packs */}
+          <article className="md:col-span-2 flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E]">
+            <div>
+              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400">
+                <span>{t.hotelMeta(completedHotelDays.length, HOTEL_21_DAYS.length)}</span>
+                <Building2 className="h-4 w-4 text-[#8B2323] dark:text-[#E06D6D]" aria-hidden="true" />
+              </div>
+              <h3 className="mt-3 font-display text-lg font-semibold text-stone-900 dark:text-zinc-100">
+                {t.hotelTitle}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-zinc-300">
+                {t.hotelDesc}
+              </p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4 dark:border-zinc-800/80">
+              <button
+                type="button"
+                onClick={() => onNavigate('hotel')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#8B2323] dark:bg-[#B23434] px-4 py-2 text-xs font-semibold text-white hover:bg-[#731c1c] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>{t.hotelStudyCta}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {onStartHotelTryout && (
+                <button
+                  type="button"
+                  onClick={onStartHotelTryout}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-800 hover:bg-stone-50 transition-colors whitespace-nowrap shrink-0 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  <span>{t.hotelTryoutCta}</span>
+                </button>
+              )}
             </div>
           </article>
         </div>

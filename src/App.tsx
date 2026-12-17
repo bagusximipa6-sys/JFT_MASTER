@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { GrammarStudio, GrammarSubMode } from './components/GrammarStudio';
+import { HotelStudyStudio } from './components/HotelStudyStudio';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OverviewDashboard } from './components/OverviewDashboard';
 import { ProgressAnalytics } from './components/ProgressAnalytics';
@@ -80,6 +81,7 @@ export default function App() {
   const t = UI_TEXT[lang];
   const scheduleTrack: ScheduleTrackId = snapshot.preferences.scheduleTrack ?? '20d';
   const completedScheduleDays = snapshot.preferences.completedScheduleDays ?? [];
+  const completedHotelDays = snapshot.preferences.completedHotelDays ?? [];
 
   const dueCount = useMemo(() => {
     const now = Date.now();
@@ -106,6 +108,14 @@ export default function App() {
       ? completedScheduleDays.filter((id) => id !== dayId)
       : [...completedScheduleDays, dayId];
     updatePreferences({ completedScheduleDays: next });
+  };
+
+  const handleToggleHotelDay = (dayId: string) => {
+    const exists = completedHotelDays.includes(dayId);
+    const next = exists
+      ? completedHotelDays.filter((id) => id !== dayId)
+      : [...completedHotelDays, dayId];
+    updatePreferences({ completedHotelDays: next });
   };
 
   if (!isLoaded) {
@@ -162,6 +172,7 @@ export default function App() {
             streak={todayStats.streak}
             scheduleTrack={scheduleTrack}
             completedScheduleDays={completedScheduleDays}
+            completedHotelDays={completedHotelDays}
             onNavigate={handleNavigate}
             onStartDailyReview={handleStartDailyReview}
             onStartVocabQuiz={() => {
@@ -175,6 +186,10 @@ export default function App() {
               setActiveSection('grammar');
             }}
             onStartTryout={() => setActiveSection('tryout')}
+            onStartHotelTryout={() => {
+              setTryoutTarget({ examId: 'tryout-hotel-fo', nonce: Date.now() });
+              setActiveSection('tryout');
+            }}
             onStartKanjiGame={() => {
               setScriptTarget({ mode: 'kanji-game', nonce: Date.now() });
               setActiveSection('scripts');
@@ -289,6 +304,21 @@ export default function App() {
               setActiveSection('tryout');
             }}
           />
+        )}
+
+        {activeSection === 'hotel' && (
+          <div className="px-4 py-8 sm:px-6">
+            <HotelStudyStudio
+              completedDays={completedHotelDays}
+              showFurigana={snapshot.preferences.showFurigana}
+              sessions={snapshot.sessions}
+              onToggleDayComplete={handleToggleHotelDay}
+              onLaunchTryout={(examId) => {
+                setTryoutTarget({ examId, nonce: Date.now() });
+                setActiveSection('tryout');
+              }}
+            />
+          </div>
         )}
 
         {activeSection === 'tryout' && (

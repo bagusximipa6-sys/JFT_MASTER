@@ -8,6 +8,7 @@ export type AppSection =
   | 'scripts'
   | 'vocabulary'
   | 'grammar'
+  | 'hotel'
   | 'tryout'
   | 'progress';
 
@@ -36,6 +37,7 @@ export const TopNav: React.FC<TopNavProps> = ({
     { id: 'scripts', label: t.scripts },
     { id: 'vocabulary', label: t.vocabulary },
     { id: 'grammar', label: t.grammar },
+    { id: 'hotel', label: t.hotel },
     { id: 'tryout', label: t.tryout },
   ];
 

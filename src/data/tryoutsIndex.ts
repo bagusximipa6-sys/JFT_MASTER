@@ -7,6 +7,20 @@ import { TRYOUT_JFT5_QUESTIONS } from './tryoutJft5Data';
 import { TRYOUT_N3_SKM_QUESTIONS } from './tryoutN3SkmData';
 import { TRYOUT_N4_LATIHAN_QUESTIONS } from './tryoutN4LatihanData';
 import { TRYOUT_POLA_KALIMAT_QUESTIONS } from './tryoutPolaKalimatData';
+import {
+  TRYOUT_HOTEL_CS_QUESTIONS,
+  TRYOUT_HOTEL_FO_QUESTIONS,
+  TRYOUT_HOTEL_PLAN_QUESTIONS,
+} from './tryoutHotelPart1Data';
+import {
+  TRYOUT_HOTEL_PRACTICE_QUESTIONS,
+  TRYOUT_HOTEL_REST_QUESTIONS,
+  TRYOUT_HOTEL_SAFETY_QUESTIONS,
+} from './tryoutHotelPart2Data';
+import {
+  TRYOUT_HOTEL_SIM1_QUESTIONS,
+  TRYOUT_HOTEL_SIM2_QUESTIONS,
+} from './tryoutHotelSimData';
 
 export interface TryoutExamConfig {
   id:
@@ -17,8 +31,16 @@ export interface TryoutExamConfig {
     | 'tryout-jft-5'
     | 'tryout-pola-kalimat-1'
     | 'tryout-n3-skm-1'
-    | 'tryout-n4-latihan-1';
-  examKind?: 'jft-cbt' | 'grammar-pattern';
+    | 'tryout-n4-latihan-1'
+    | 'tryout-hotel-fo'
+    | 'tryout-hotel-plan'
+    | 'tryout-hotel-cs'
+    | 'tryout-hotel-rest'
+    | 'tryout-hotel-safety'
+    | 'tryout-hotel-practice'
+    | 'tryout-hotel-sim-1'
+    | 'tryout-hotel-sim-2';
+  examKind?: 'jft-cbt' | 'grammar-pattern' | 'ssw-hotel';
   shortLabel: string;
   title: string;
   focusDescription: string;
@@ -130,9 +152,109 @@ export const POLA_KALIMAT_EXAMS: TryoutExamConfig[] = [
   },
 ];
 
+export const SSW_HOTEL_EXAMS: TryoutExamConfig[] = [
+  {
+    id: 'tryout-hotel-fo',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Front Office',
+    title: 'Tes Materi 1: Front Office & 旅館業法 (Hari 1–3 · 20 Soal)',
+    focusDescription:
+      'Evaluasi materi Hari 1–3: UU Perhotelan (Ryokangyouhou), manajemen reservasi, overbooking vs double booking, check-in & salinan paspor WNA, layanan kamar, check-out, kasir, KPI front, dan 遺失物.',
+    questions: TRYOUT_HOTEL_FO_QUESTIONS,
+    durationMinutes: 25,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-plan',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Planning & Promo',
+    title: 'Tes Materi 2: Planning & Promotion (Hari 4–5 · 20 Soal)',
+    focusDescription:
+      'Evaluasi materi Hari 4–5: perencanaan paket & UU Biro Perjalanan (旅行業法), 1泊2食/B&B/PMS/OTA/Direct Booking, rumus OCC/ADR/RevPAR, Revenue & Yield Management, serta Website (6–15 paket, SEO) & SNS.',
+    questions: TRYOUT_HOTEL_PLAN_QUESTIONS,
+    durationMinutes: 25,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-cs',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Customer Service',
+    title: 'Tes Materi 3: Customer Service & Etika Pelayanan (Hari 6–8 & 14 · 20 Soal)',
+    focusDescription:
+      'Evaluasi materi Hari 6–8 & 14: 8 salam tamu & 4 salam staf, postur & 3 jenis ojigi (15°/30°/45°), 3 jenis Keigo, 16 praktik pelayanan & disabilitas, aturan telepon, dan 6 kasus komplain.',
+    questions: TRYOUT_HOTEL_CS_QUESTIONS,
+    durationMinutes: 25,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-rest',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Restaurant Service',
+    title: 'Tes Materi 4: Restaurant Service (Hari 9–11 · 20 Soal)',
+    focusDescription:
+      'Evaluasi materi Hari 9–11: standar senyum & kebersihan, penyajian piring/gelas & Nihonshu/Wine, etika Washoku (一汁三菜/懐石) & Youshoku (cutlery), Halal/Vegan, 8 alergen, sanitasi buka-tutup, dan F&B/FL%/ABC.',
+    questions: TRYOUT_HOTEL_REST_QUESTIONS,
+    durationMinutes: 25,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-safety',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Safety & Hygiene',
+    title: 'Tes Materi 5: Safety & Hygiene (Hari 12–13 · 20 Soal)',
+    focusDescription:
+      'Evaluasi materi Hari 12–13: evakuasi 2 arah, latihan damkar 2x/thn, APAR (batas langit-langit), gempa tanpa lift, 119, 盲導犬, demam 37,5°C, Norovirus + natrium hipoklorit, HACCP 2–5°C, 3 prinsip keracunan makanan, Universal Design & SDGs.',
+    questions: TRYOUT_HOTEL_SAFETY_QUESTIONS,
+    durationMinutes: 25,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-practice',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Hotel · Teori & Praktik',
+    title: 'Tes Terpadu 6: Latihan Soal Teori & Praktik Lintas Bab (Hari 15–17 · 30 Soal)',
+    focusDescription:
+      'Latihan kasus praktik lapangan dan perhitungan KPI (OCC/ADR/RevPAR/FL%), penanganan tamu disabilitas/alergi/Halal, keigo & komplain, serta prosedur darurat terpadu.',
+    questions: TRYOUT_HOTEL_PRACTICE_QUESTIONS,
+    durationMinutes: 40,
+    maxScore: 100,
+    passingScore: 80,
+  },
+  {
+    id: 'tryout-hotel-sim-1',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Simulasi SSW Hotel 1',
+    title: 'Simulasi Ujian SSW Perhotelan 1 — Tingkat Dasar / 特定技能1号 (Hari 18–19 · 36 Soal)',
+    focusDescription:
+      'Simulasi Prometric CBT resmi tingkat Tokutei Ginou 1: 36 soal (30 学科/Teori + 6 実技/Praktik & Visual), masing-masing 3 opsi pilihan, waktu 60 menit, lulus jika ≥ 65% di tiap bagian (min. 20/30 Teori & 4/6 Praktik).',
+    questions: TRYOUT_HOTEL_SIM1_QUESTIONS,
+    durationMinutes: 60,
+    maxScore: 100,
+    passingScore: 65,
+  },
+  {
+    id: 'tryout-hotel-sim-2',
+    examKind: 'ssw-hotel',
+    shortLabel: 'Simulasi SSW Hotel 2',
+    title: 'Simulasi Ujian SSW Perhotelan 2 — Lanjutan & Manajemen / 特定技能2号 (Hari 20–21 · 70 Soal)',
+    focusDescription:
+      'Simulasi Prometric CBT resmi tingkat Tokutei Ginou 2: 70 soal (50 学科/Teori + 20 実技/Praktik, Kasus & Hitungan KPI), masing-masing 4 opsi pilihan, waktu 60 menit, lulus jika ≥ 65% di tiap bagian (min. 33/50 Teori & 13/20 Praktik).',
+    questions: TRYOUT_HOTEL_SIM2_QUESTIONS,
+    durationMinutes: 60,
+    maxScore: 100,
+    passingScore: 65,
+  },
+];
+
 export const ALL_SIMULATION_EXAMS: TryoutExamConfig[] = [
   ...TRYOUT_EXAMS,
   ...POLA_KALIMAT_EXAMS,
+  ...SSW_HOTEL_EXAMS,
 ];
 
 export function isTryoutSession(s: SessionRecord): boolean {
@@ -144,3 +266,4 @@ export function isTryoutSession(s: SessionRecord): boolean {
     s.mode === 'tryout-jft-5'
   );
 }
+
