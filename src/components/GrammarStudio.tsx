@@ -696,6 +696,7 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
     });
     onSaveSession(record);
     setCompletedSession(record);
+    setReviewFilter(record.missedItemIds.length > 0 ? 'wrong' : 'all');
     setDrillPhase('review');
     onFocusModeChange(false);
   }, [
@@ -2415,9 +2416,22 @@ export const GrammarStudio: React.FC<GrammarStudioProps> = ({
                         </div>
                       </div>
 
+                      {!isCorrect && (
+                        <div className="mt-3 rounded-lg border border-red-200 bg-red-50/70 p-3 text-xs leading-relaxed text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100">
+                          <span className="font-bold text-red-800 dark:text-red-300">
+                            Kenapa Pilihan Anda Salah:{' '}
+                          </span>
+                          <span>
+                            {chosenOpt
+                              ? `Pilihan "${chosenOpt.label}"${chosenOpt.en ? ` (${chosenOpt.en})` : ''} kurang tepat karena tidak sesuai pola tata bahasa dan konteks kalimat. Jawaban yang benar adalah "${correctOpt?.label}".`
+                              : `Anda belum memilih jawaban pada soal ini. Jawaban yang benar adalah "${correctOpt?.label}".`}
+                          </span>
+                        </div>
+                      )}
+
                       <p className="mt-3 text-xs leading-relaxed text-stone-700 dark:text-zinc-300">
                         <span className="font-semibold text-stone-900 dark:text-zinc-100">
-                          Pembahasan:{' '}
+                          {isCorrect ? 'Pembahasan: ' : 'Analisis & Pembahasan: '}
                         </span>
                         {q.explanation}
                       </p>

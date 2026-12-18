@@ -1185,16 +1185,48 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                           })}
                         </div>
 
-                        {isAnswered && (
-                          <div className="mt-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-xs leading-relaxed text-stone-700 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
-                            <p>
-                              <strong className="text-stone-900 dark:text-zinc-100">
-                                Pembahasan:
-                              </strong>{' '}
-                              {q.explanation}
-                            </p>
-                          </div>
-                        )}
+                        {isAnswered && (() => {
+                          const isAnsCorrect = chosen === q.correctIndex;
+                          const chosenOpt = chosen !== undefined ? q.options[chosen] : undefined;
+                          const rightOpt = q.options[q.correctIndex];
+                          return (
+                            <div className="mt-3 space-y-2 text-xs leading-relaxed">
+                              {!isAnsCorrect && (
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  <div className="rounded-lg border border-red-200 bg-red-50/70 p-3 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100">
+                                    <span className="font-bold text-red-800 dark:text-red-300">
+                                      Kenapa Pilihan Anda Salah:{' '}
+                                    </span>
+                                    <span>
+                                      {chosenOpt
+                                        ? `${chosenOpt.label}. ${chosenOpt.jp}${chosenOpt.en ? ` (${chosenOpt.en})` : ''} kurang tepat untuk konteks soal ini.`
+                                        : 'Belum memilih jawaban.'}
+                                    </span>
+                                  </div>
+                                  {rightOpt && (
+                                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
+                                      <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                                        Jawaban yang Benar:{' '}
+                                      </span>
+                                      <span className="font-semibold">
+                                        {rightOpt.label}. <span className="font-jp">{rightOpt.jp}</span>
+                                        {rightOpt.en ? ` (${rightOpt.en})` : ''}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-stone-700 dark:border-zinc-800 dark:bg-[#10131A] dark:text-zinc-300">
+                                <p>
+                                  <strong className="text-stone-900 dark:text-zinc-100">
+                                    {isAnsCorrect ? 'Pembahasan: ' : 'Alasan & Pembahasan: '}
+                                  </strong>
+                                  {q.explanation}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })}
@@ -1773,19 +1805,51 @@ export const StudySchedule: React.FC<StudyScheduleProps> = ({
                       })}
                     </div>
 
-                    {isAnswered && (
-                      <div className="mt-3 rounded-lg border border-stone-200 bg-white p-3.5 text-xs leading-relaxed text-stone-700 dark:border-zinc-800 dark:bg-[#14171E] dark:text-zinc-300">
-                        <p>
-                          <strong className="text-stone-900 dark:text-zinc-100">
-                            Pembahasan:
-                          </strong>{' '}
-                          {q.explanation}
-                        </p>
-                        <p className="mt-1 text-indigo-800 dark:text-indigo-300">
-                          <strong>Tips JFT:</strong> {q.takeaway}
-                        </p>
-                      </div>
-                    )}
+                    {isAnswered && (() => {
+                      const isAnsCorrect = chosen === q.correctIndex;
+                      const chosenOpt = chosen !== undefined ? q.options[chosen] : undefined;
+                      const rightOpt = q.options[q.correctIndex];
+                      return (
+                        <div className="mt-3 space-y-2 text-xs leading-relaxed">
+                          {!isAnsCorrect && (
+                            <div className="grid gap-2 sm:grid-cols-2">
+                              <div className="rounded-lg border border-red-200 bg-red-50/70 p-3 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100">
+                                <span className="font-bold text-red-800 dark:text-red-300">
+                                  Kenapa Pilihan Anda Salah:{' '}
+                                </span>
+                                <span>
+                                  {chosenOpt
+                                    ? `${chosenOpt.label}. ${chosenOpt.jp}${chosenOpt.en ? ` (${chosenOpt.en})` : ''} kurang sesuai dengan konteks soal ini.`
+                                    : 'Belum memilih jawaban.'}
+                                </span>
+                              </div>
+                              {rightOpt && (
+                                <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
+                                  <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                                    Jawaban yang Benar:{' '}
+                                  </span>
+                                  <span className="font-semibold">
+                                    {rightOpt.label}. <span className="font-jp">{rightOpt.jp}</span>
+                                    {rightOpt.en ? ` (${rightOpt.en})` : ''}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          <div className="rounded-lg border border-stone-200 bg-white p-3.5 text-stone-700 dark:border-zinc-800 dark:bg-[#14171E] dark:text-zinc-300">
+                            <p>
+                              <strong className="text-stone-900 dark:text-zinc-100">
+                                {isAnsCorrect ? 'Pembahasan: ' : 'Alasan & Pembahasan: '}
+                              </strong>
+                              {q.explanation}
+                            </p>
+                            <p className="mt-1 text-indigo-800 dark:text-indigo-300">
+                              <strong>Tips JFT:</strong> {q.takeaway}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}

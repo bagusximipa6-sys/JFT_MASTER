@@ -1,4 +1,5 @@
 import { HotelExamId, HotelModuleId, HotelStudyDay } from '../types/study';
+import { HOTEL_DAILY_VOCAB } from './hotelVocabExpansion';
 
 export interface HotelModuleBlock {
   id: HotelModuleId;
@@ -93,7 +94,7 @@ export const HOTEL_MODULE_BLOCKS: HotelModuleBlock[] = [
   },
 ];
 
-export const HOTEL_21_DAYS: HotelStudyDay[] = [
+const RAW_HOTEL_21_DAYS: HotelStudyDay[] = [
   // =========================================================================
   // HARI 1-3: FRONT OFFICE
   // =========================================================================
@@ -1713,3 +1714,9 @@ export const HOTEL_21_DAYS: HotelStudyDay[] = [
     ],
   },
 ];
+
+export const HOTEL_21_DAYS: HotelStudyDay[] = RAW_HOTEL_21_DAYS.map((day) => ({
+  ...day,
+  estimatedMinutes: 180,
+  glossary: HOTEL_DAILY_VOCAB[day.id] ?? day.glossary,
+}));

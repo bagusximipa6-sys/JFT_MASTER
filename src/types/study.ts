@@ -354,11 +354,16 @@ export type HotelExamId =
   | 'tryout-hotel-sim-1'
   | 'tryout-hotel-sim-2';
 
+export type HotelRoutineSessionId = 'materi' | 'kosakata' | 'latihan' | 'evaluasi';
+
 export interface HotelTermItem {
   jp: string;
   reading: string;
   id: string;
   note?: string;
+  exampleJp?: string;
+  exampleReading?: string;
+  exampleId?: string;
 }
 
 export interface HotelMaterialSection {

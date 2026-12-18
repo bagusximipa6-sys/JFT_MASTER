@@ -296,6 +296,19 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     { itemId: string; category: string; isCorrect: boolean }[]
   >([]);
   const [quizCompletedSession, setQuizCompletedSession] = useState<SessionRecord | null>(null);
+  const [quizReviewLog, setQuizReviewLog] = useState<
+    {
+      id: string;
+      kanji: string;
+      reading: string;
+      chosenText: string;
+      correctText: string;
+      exampleJp: string;
+      exampleEn: string;
+      contextNote: string;
+      isCorrect: boolean;
+    }[]
+  >([]);
 
   const startQuiz = useCallback(
     (onlyIds?: string[], cat: 'All' | VocabCategory = quizCategory) => {
@@ -305,6 +318,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       setQuizSelectedOption(null);
       setQuizStartedAt(Date.now());
       setQuizResults([]);
+      setQuizReviewLog([]);
       setQuizCompletedSession(null);
       onFocusModeChange(true);
     },
@@ -364,6 +378,20 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
     { itemId: string; category: string; isCorrect: boolean }[]
   >([]);
   const [dictCompletedSession, setDictCompletedSession] = useState<SessionRecord | null>(null);
+  const [dictReviewLog, setDictReviewLog] = useState<
+    {
+      id: string;
+      kanji: string;
+      reading: string;
+      romaji: string;
+      meaning: string;
+      userInput: string;
+      exampleJp: string;
+      exampleEn: string;
+      contextNote: string;
+      isCorrect: boolean;
+    }[]
+  >([]);
 
   const startDictation = useCallback(
     (onlyIds?: string[], cat: 'All' | VocabCategory = quizCategory) => {
@@ -376,6 +404,7 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       setDictHintShown(false);
       setDictStartedAt(Date.now());
       setDictResults([]);
+      setDictReviewLog([]);
       setDictCompletedSession(null);
       onFocusModeChange(true);
     },
@@ -429,6 +458,20 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       {
         itemId: currentQuiz.vocab.id,
         category: currentQuiz.vocab.category,
+        isCorrect,
+      },
+    ]);
+    setQuizReviewLog((prev) => [
+      ...prev,
+      {
+        id: currentQuiz.vocab.id,
+        kanji: currentQuiz.vocab.kanji,
+        reading: currentQuiz.vocab.reading,
+        chosenText: currentQuiz.options[idx] ?? '',
+        correctText: currentQuiz.options[currentQuiz.correctIndex] ?? currentQuiz.vocab.meaning,
+        exampleJp: currentQuiz.vocab.exampleJp,
+        exampleEn: currentQuiz.vocab.exampleEn,
+        contextNote: currentQuiz.vocab.contextNote,
         isCorrect,
       },
     ]);
@@ -547,6 +590,21 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
       {
         itemId: currentDictItem.id,
         category: currentDictItem.category,
+        isCorrect: ok,
+      },
+    ]);
+    setDictReviewLog((prev) => [
+      ...prev,
+      {
+        id: currentDictItem.id,
+        kanji: currentDictItem.kanji,
+        reading: currentDictItem.reading,
+        romaji: currentDictItem.romaji,
+        meaning: currentDictItem.meaning,
+        userInput: dictInput.trim(),
+        exampleJp: currentDictItem.exampleJp,
+        exampleEn: currentDictItem.exampleEn,
+        contextNote: currentDictItem.contextNote,
         isCorrect: ok,
       },
     ]);
@@ -896,7 +954,76 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                 onFocusModeChange(false);
                 onBackToOverview();
               }}
-            />
+            >
+              {quizReviewLog.length > 0 && (() => {
+                const wrongLogs = quizReviewLog.filter((item) => !item.isCorrect);
+                const itemsToShow = wrongLogs.length > 0 ? wrongLogs : quizReviewLog;
+                return (
+                  <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E] space-y-4">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                        {wrongLogs.length > 0
+                          ? `Analisis Jawaban Salah & Jawaban Benar (${wrongLogs.length} Soal)`
+                          : 'Ringkasan Semua Jawaban Benar'}
+                      </h3>
+                      <p className="text-xs text-stone-500 dark:text-zinc-400">
+                        {wrongLogs.length > 0
+                          ? 'Periksa arti yang Anda pilih vs arti yang benar beserta catatan konteks penggunaannya.'
+                          : 'Semua kosakata dijawab tepat! Tinjau kembali contoh kalimat untuk memperkuat ingatan.'}
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      {itemsToShow.map((item, rIdx) => (
+                        <div
+                          key={`${item.id}-${rIdx}`}
+                          className={`rounded-lg border p-4 text-xs space-y-2 ${
+                            item.isCorrect
+                              ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                              : 'border-red-200 bg-red-50/40 dark:border-red-900/50 dark:bg-red-950/20'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="font-jp text-lg font-bold text-stone-900 dark:text-white">
+                              {item.kanji}
+                            </span>
+                            <span className="font-jp text-xs text-stone-500 dark:text-zinc-400">
+                              ({item.reading})
+                            </span>
+                          </div>
+                          {!item.isCorrect ? (
+                            <div className="grid gap-2 sm:grid-cols-2">
+                              <div className="rounded border border-red-200 bg-white/80 p-2.5 text-red-950 dark:border-red-900/60 dark:bg-[#10131A] dark:text-red-200">
+                                <span className="font-bold text-red-700 dark:text-red-300">
+                                  Kenapa Pilihan Anda Salah:{' '}
+                                </span>
+                                Anda memilih "{item.chosenText}", yang bukan arti dari{' '}
+                                <span className="font-jp">{item.kanji}</span>.
+                              </div>
+                              <div className="rounded border border-emerald-200 bg-white/80 p-2.5 text-emerald-950 dark:border-emerald-900/60 dark:bg-[#10131A] dark:text-emerald-200">
+                                <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                                  Jawaban yang Benar:{' '}
+                                </span>
+                                <span className="font-semibold">{item.correctText}</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                              Jawaban Benar: {item.correctText}
+                            </div>
+                          )}
+                          <div className="rounded bg-white/80 p-2.5 text-stone-700 dark:bg-[#10131A] dark:text-zinc-300 space-y-1">
+                            <p>{item.contextNote}</p>
+                            <p className="font-jp font-medium text-stone-900 dark:text-zinc-100">
+                              {item.exampleJp} — <span className="font-sans font-normal text-stone-600 dark:text-zinc-400">{item.exampleEn}</span>
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })()}
+            </SessionFeedbackCard>
           ) : currentQuiz ? (
             <div className="mx-auto max-w-2xl space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1005,6 +1132,28 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
 
                 {quizSelectedOption !== null && (
                   <div className="mt-6 space-y-4 border-t border-stone-200 pt-5 dark:border-zinc-800">
+                    {quizSelectedOption !== currentQuiz.correctIndex && (
+                      <div className="grid gap-2 sm:grid-cols-2 text-xs">
+                        <div className="rounded-lg border border-red-200 bg-red-50/70 p-3 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100">
+                          <span className="font-bold text-red-800 dark:text-red-300">
+                            Kenapa Pilihan Anda Salah:{' '}
+                          </span>
+                          <span>
+                            "{currentQuiz.options[quizSelectedOption]}" bukan arti dari{' '}
+                            <span className="font-jp font-semibold">{currentQuiz.vocab.kanji}</span>{' '}
+                            ({currentQuiz.vocab.reading}).
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
+                          <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                            Jawaban yang Benar:{' '}
+                          </span>
+                          <span className="font-semibold">
+                            {currentQuiz.options[currentQuiz.correctIndex]}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                     <div className="rounded-lg bg-[#FAF9F6] p-4 dark:bg-[#10131A]">
                       <p className="font-jp text-sm font-medium text-stone-900 dark:text-zinc-100">
                         {currentQuiz.vocab.exampleJp}
@@ -1229,7 +1378,68 @@ export const VocabularyStudio: React.FC<VocabularyStudioProps> = ({
                 onFocusModeChange(false);
                 onBackToOverview();
               }}
-            />
+            >
+              {dictReviewLog.length > 0 && (() => {
+                const wrongLogs = dictReviewLog.filter((item) => !item.isCorrect);
+                const itemsToShow = wrongLogs.length > 0 ? wrongLogs : dictReviewLog;
+                return (
+                  <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#14171E] space-y-4">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-stone-900 dark:text-zinc-100">
+                        {wrongLogs.length > 0
+                          ? `Analisis Jawaban Dikte Salah & Penulisan Benar (${wrongLogs.length} Soal)`
+                          : 'Ringkasan Semua Jawaban Dikte Benar'}
+                      </h3>
+                      <p className="text-xs text-stone-500 dark:text-zinc-400">
+                        Bandingkan ketikan Anda dengan bacaan kana, romaji, dan penulisan kanji yang tepat.
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      {itemsToShow.map((item, dIdx) => (
+                        <div
+                          key={`${item.id}-${dIdx}`}
+                          className={`rounded-lg border p-4 text-xs space-y-2 ${
+                            item.isCorrect
+                              ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                              : 'border-red-200 bg-red-50/40 dark:border-red-900/50 dark:bg-red-950/20'
+                          }`}
+                        >
+                          <div className="font-semibold text-stone-900 dark:text-zinc-100">
+                            Arti: {item.meaning}
+                          </div>
+                          {!item.isCorrect ? (
+                            <div className="grid gap-2 sm:grid-cols-2">
+                              <div className="rounded border border-red-200 bg-white/80 p-2.5 text-red-950 dark:border-red-900/60 dark:bg-[#10131A] dark:text-red-200">
+                                <span className="font-bold text-red-700 dark:text-red-300">
+                                  Kenapa Input Anda Salah:{' '}
+                                </span>
+                                Ketikan "<span className="font-jp">{item.userInput || '—'}</span>" tidak
+                                cocok dengan bacaan/tulisan target (<span className="font-jp">{item.reading}</span> /{' '}
+                                {item.romaji}).
+                              </div>
+                              <div className="rounded border border-emerald-200 bg-white/80 p-2.5 text-emerald-950 dark:border-emerald-900/60 dark:bg-[#10131A] dark:text-emerald-200">
+                                <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                                  Jawaban yang Benar:{' '}
+                                </span>
+                                <span className="font-jp font-semibold">{item.kanji}</span> ({item.reading} /{' '}
+                                {item.romaji})
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                              Jawaban Benar: <span className="font-jp">{item.kanji}</span> ({item.reading} / {item.romaji})
+                            </div>
+                          )}
+                          <div className="rounded bg-white/80 p-2.5 text-stone-700 dark:bg-[#10131A] dark:text-zinc-300">
+                            {item.contextNote}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })()}
+            </SessionFeedbackCard>
           ) : currentDictItem ? (
             <div className="mx-auto max-w-2xl space-y-5">
               {!focusIds?.length && (

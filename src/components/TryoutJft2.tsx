@@ -187,7 +187,7 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
 
     onSaveSession(record);
     setCompletedSession(record);
-    setReviewFilter('all');
+    setReviewFilter(record.missedItemIds.length > 0 ? 'incorrect' : 'all');
     setReviewSectionFilter('all');
     setPhase('results');
     onFocusModeChange(false);
@@ -810,10 +810,12 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
             <div>
               <h3 className="text-sm font-bold text-indigo-950 dark:text-indigo-100">
-                Pembahasan Lengkap Benar vs Salah ({questions.length} Soal)
+                Analisis Jawaban Salah &amp; Kunci Jawaban Benar ({questions.length} Soal)
               </h3>
               <p className="text-xs text-indigo-800 dark:text-indigo-200/80">
-                Bandingkan pilihan Anda dengan kunci jawaban, bacaan hiragana, arti pilihan, dan alasan tiap soal.
+                {incorrectCount > 0
+                  ? `Menampilkan ${incorrectCount} soal yang salah/kosong lebih dulu beserta alasan kenapa salah dan jawaban yang benar.`
+                  : 'Semua jawaban benar! Anda tetap bisa meninjau pembahasan lengkap dan tips setiap soal di bawah.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1161,21 +1163,73 @@ export const TryoutJft2: React.FC<TryoutJft2Props> = ({
                         })}
                       </div>
 
-                      {/* Explanation & JFT Tip */}
-                      <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs leading-relaxed space-y-1.5 dark:border-zinc-800 dark:bg-[#10131A]">
-                        <p className="text-stone-800 dark:text-zinc-200">
-                          <span className="font-bold text-stone-900 dark:text-white">
-                            Pembahasan:{' '}
-                          </span>
-                          {q.explanation}
-                        </p>
-                        <p className="text-indigo-900 dark:text-indigo-300">
-                          <span className="font-semibold">
-                            {isHotelExam ? 'Tips SSW Perhotelan: ' : 'Tips JFT: '}
-                          </span>
-                          {q.takeaway}
-                        </p>
-                      </div>
+                      {/* Diagnostic Why Wrong & What Is Right + Explanation */}
+                      {(() => {
+                        const chosenOpt = chosen !== undefined ? q.options[chosen] : undefined;
+                        const rightOpt = q.options[q.correctIndex];
+                        return (
+                          <div className="space-y-2.5">
+                            {!isCorrect && (
+                              <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
+                                <div className="rounded-lg border border-red-200 bg-red-50/70 p-3.5 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100 space-y-1">
+                                  <div className="font-bold text-red-800 dark:text-red-300">
+                                    Kenapa Pilihan Anda Salah
+                                  </div>
+                                  <p className="leading-relaxed">
+                                    {chosenOpt ? (
+                                      <>
+                                        Anda memilih{' '}
+                                        <span className="font-semibold">
+                                          {chosenOpt.label}. {chosenOpt.jp}
+                                        </span>
+                                        {chosenOpt.en ? ` (${chosenOpt.en})` : ''}. Pilihan tersebut
+                                        kurang tepat karena tidak sesuai dengan konteks atau aturan
+                                        pada soal ini.
+                                      </>
+                                    ) : (
+                                      'Anda belum memilih jawaban pada soal ini sehingga dinilai salah.'
+                                    )}
+                                  </p>
+                                </div>
+                                {rightOpt && (
+                                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100 space-y-1">
+                                    <div className="font-bold text-emerald-800 dark:text-emerald-300">
+                                      Jawaban yang Benar
+                                    </div>
+                                    <p className="font-semibold leading-relaxed">
+                                      {rightOpt.label}. <span className="font-jp">{rightOpt.jp}</span>
+                                      {rightOpt.reading && (
+                                        <span className="font-jp font-normal opacity-80">
+                                          {' '}
+                                          ({rightOpt.reading})
+                                        </span>
+                                      )}
+                                      {rightOpt.en && (
+                                        <span className="font-normal"> — {rightOpt.en}</span>
+                                      )}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs leading-relaxed space-y-1.5 dark:border-zinc-800 dark:bg-[#10131A]">
+                              <p className="text-stone-800 dark:text-zinc-200">
+                                <span className="font-bold text-stone-900 dark:text-white">
+                                  {isCorrect ? 'Pembahasan: ' : 'Alasan & Pembahasan: '}
+                                </span>
+                                {q.explanation}
+                              </p>
+                              <p className="text-indigo-900 dark:text-indigo-300">
+                                <span className="font-semibold">
+                                  {isHotelExam ? 'Tips SSW Perhotelan: ' : 'Tips JFT: '}
+                                </span>
+                                {q.takeaway}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })}
